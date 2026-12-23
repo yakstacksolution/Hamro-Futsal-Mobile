@@ -8,7 +8,9 @@ import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
+import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/features/bookings/data/repositories/booking_repository_impl.dart';
+import 'package:hamro_futsal/features/bookings/domain/repository/booking_repository.dart';
 import 'package:hamro_futsal/features/bookings/domain/usecase/get_bookings_use_case.dart';
 import 'package:hamro_futsal/features/bookings/presentation/bloc/booking_bloc/booking_bloc.dart';
 import 'package:hamro_futsal/features/bookings/domain/model/booking_date_filter.dart';
@@ -23,7 +25,11 @@ import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_stat
 enum _BookingTab { futsal, mine }
 
 class BookingsPage extends StatelessWidget {
-  const BookingsPage({super.key});
+  const BookingsPage({super.key, this.repository});
+
+  /// Where the lists come from; the live API unless a test supplies one.
+  @visibleForTesting
+  final BookingRepository? repository;
 
   static final ValueNotifier<BookingListKind?> requestedList =
       ValueNotifier<BookingListKind?>(null);
@@ -59,11 +65,12 @@ class BookingsPage extends StatelessWidget {
 
     return BlocProvider<BookingBloc>(
       create: (_) =>
-          BookingBloc(GetBookingsUseCase(BookingRepositoryImpl()))..add(
-            isCandidate
-                ? const FetchMyBookingsEvent()
-                : const FetchFutsalBookingsEvent(),
-          ),
+          BookingBloc(GetBookingsUseCase(repository ?? BookingRepositoryImpl()))
+            ..add(
+              isCandidate
+                  ? const FetchMyBookingsEvent()
+                  : const FetchFutsalBookingsEvent(),
+            ),
       child: _BookingsView(isCandidate: isCandidate),
     );
   }
@@ -452,6 +459,7 @@ class _BookingsViewState extends State<_BookingsView>
   }
 
   Widget _buildBody(BuildContext context) {
+    if (context.isTabletOrWider) return _buildWideBody(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -474,6 +482,122 @@ class _BookingsViewState extends State<_BookingsView>
       ],
     );
   }
+
+  /// Tablet and desktop: the lists and the statuses move into a panel on the
+  /// left, and the bookings take the rest of the width. The phone keeps its
+  /// tabs and chips across the top.
+  Widget _buildWideBody(BuildContext context) {
+    final double panelWidth = context.isDesktop ? 248 : 200;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: panelWidth,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppDimens.paddingX16,
+              AppDimens.paddingX20,
+              0,
+              AppDimens.paddingX20,
+            ),
+            child: _sidePanel(context),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const SizedBox(height: AppDimens.paddingX20),
+              _searchAndFilterSection(context, showStatusChips: false),
+              const SizedBox(height: AppDimens.paddingX12),
+              Expanded(
+                child: widget.isCandidate
+                    ? _statusPager(BookingListKind.mine)
+                    : TabBarView(
+                        controller: _tabController,
+                        // The panel switches lists; a sideways drag here
+                        // belongs to the status pager inside.
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: <Widget>[
+                          _statusPager(BookingListKind.futsal),
+                          _statusPager(BookingListKind.mine),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sidePanel(BuildContext context) {
+    void selectTab(_BookingTab tab) {
+      if (widget.isCandidate || tab == _activeTab) return;
+      _tabController.index = tab.index;
+    }
+
+    return Container(
+      key: const Key('bookings-side-panel'),
+      padding: const EdgeInsets.all(AppDimens.paddingX8),
+      decoration: BoxDecoration(
+        color: LightColor.cardColor,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
+        border: Border.all(color: LightColor.dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _PanelLabel(StringConstants.bookings),
+          if (!widget.isCandidate)
+            _PanelItem(
+              key: const Key('bookings-panel-futsal'),
+              icon: Icons.stadium_outlined,
+              label: StringConstants.futsalBookings,
+              isSelected: !_showsMyBookings,
+              onTap: () => selectTab(_BookingTab.futsal),
+            ),
+          _PanelItem(
+            key: const Key('bookings-panel-mine'),
+            icon: Icons.event_note_outlined,
+            label: StringConstants.myBookings,
+            isSelected: _showsMyBookings,
+            onTap: () => selectTab(_BookingTab.mine),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppDimens.paddingX8),
+            child: Divider(height: 1, color: LightColor.dividerColor),
+          ),
+          _PanelLabel(StringConstants.status),
+          ValueListenableBuilder<BookingStatusFilter>(
+            valueListenable: _activeFilterVN,
+            builder: (_, BookingStatusFilter selected, __) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (final BookingStatusFilter filter in _visibleFilters)
+                  _PanelItem(
+                    key: Key('bookings-panel-status-${filter.name}'),
+                    icon: _filterIcon(filter),
+                    label: _filterLabel(filter),
+                    isSelected: selected == filter,
+                    onTap: () => _onFilterSelected(filter),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static IconData _filterIcon(BookingStatusFilter filter) => switch (filter) {
+    BookingStatusFilter.all => Icons.list_alt_rounded,
+    BookingStatusFilter.pending => Icons.hourglass_top_rounded,
+    BookingStatusFilter.confirmed => Icons.check_circle_outline_rounded,
+    BookingStatusFilter.completed => Icons.task_alt_rounded,
+    BookingStatusFilter.cancelled => Icons.cancel_outlined,
+    BookingStatusFilter.rejected => Icons.block_rounded,
+  };
 
   Widget _tabBar(BuildContext context) {
     final textTheme = FutsalTheme.getTextTheme(context);
@@ -510,7 +634,10 @@ class _BookingsViewState extends State<_BookingsView>
     );
   }
 
-  Widget _searchAndFilterSection(BuildContext context) {
+  Widget _searchAndFilterSection(
+    BuildContext context, {
+    bool showStatusChips = true,
+  }) {
     final textTheme = FutsalTheme.getTextTheme(context);
     final TextEditingController searchController = _activeSearchController;
     final bool hasQuery = searchController.text.trim().isNotEmpty;
@@ -610,9 +737,10 @@ class _BookingsViewState extends State<_BookingsView>
             ),
           ),
         ],
-        const SizedBox(height: AppDimens.paddingX16),
-
-        _filterRow(context),
+        if (showStatusChips) ...<Widget>[
+          const SizedBox(height: AppDimens.paddingX16),
+          _filterRow(context),
+        ],
       ],
     );
   }
@@ -798,6 +926,107 @@ class _FilterChipItem extends StatelessWidget {
                   : LightColor.secondaryTextColor,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
               fontSize: AppDimens.fontBodySubTitle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small section title inside the tablet/desktop side panel.
+class _PanelLabel extends StatelessWidget {
+  const _PanelLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.paddingX10,
+        AppDimens.paddingX6,
+        AppDimens.paddingX10,
+        AppDimens.paddingX6,
+      ),
+      child: Text(
+        text.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: FutsalTheme.getTextTheme(context).bodyMiniSubTitle?.copyWith(
+          color: LightColor.hintTextColor,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
+        ),
+      ),
+    );
+  }
+}
+
+/// One row of the side panel: a list or a status. The selected row takes the
+/// brand tint, a lighter version of the dashboard rail's active pill so the
+/// two never read as the same level of navigation.
+class _PanelItem extends StatelessWidget {
+  const _PanelItem({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color foreground = isSelected
+        ? LightColor.brandTextColor
+        : LightColor.secondaryTextColor;
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppDimens.radiusX10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimens.paddingX10,
+              vertical: AppDimens.paddingX10,
+            ),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? LightColor.categoryContainer(LightColor.secondaryColor)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppDimens.radiusX10),
+            ),
+            child: Row(
+              children: <Widget>[
+                Icon(icon, size: AppDimens.sizeX18, color: foreground),
+                const SizedBox(width: AppDimens.paddingX10),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FutsalTheme.getTextTheme(context).bodyTextSmall
+                        ?.copyWith(
+                          color: isSelected
+                              ? LightColor.primaryTextColor
+                              : LightColor.secondaryTextColor,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -40,36 +40,24 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
 
   static const double _defaultZoom = 16;
 
-  String? _tilesUrl;
-  bool _tilesResolved = false;
+  // macOS / desktop: Google's tiles when the key may use the Map Tiles API,
+  // otherwise OpenStreetMap's, drawn by flutter_map.
+  DesktopTileSource? _tiles;
   final MapController _tilesController = MapController();
 
-  int _staticZoom = _defaultZoom.toInt();
-
-  bool get _usingTiles => _tilesUrl != null;
-
   Future<void> _resolveTiles() async {
-    final String? url = await GoogleMapTilesSession.urlTemplate();
+    final DesktopTileSource source = await DesktopTileSource.resolve();
     if (!mounted) return;
-    setState(() {
-      _tilesUrl = url;
-      _tilesResolved = true;
-    });
+    setState(() => _tiles = source);
   }
 
-  double get _currentZoom =>
-      _usingTiles ? _defaultZoom : _staticZoom.toDouble();
-
   void _zoomBy(int delta) {
-    if (_usingTiles) {
-      final double zoom = (_tilesController.camera.zoom + delta).clamp(
-        GoogleTilesMap.minZoom,
-        GoogleTilesMap.maxZoom,
-      );
-      _tilesController.move(_tilesController.camera.center, zoom);
-      return;
-    }
-    setState(() => _staticZoom = (_staticZoom + delta).clamp(3, 20));
+    if (_tiles == null) return;
+    final double zoom = (_tilesController.camera.zoom + delta).clamp(
+      GoogleTilesMap.minZoom,
+      GoogleTilesMap.maxZoom,
+    );
+    _tilesController.move(_tilesController.camera.center, zoom);
   }
 
   // Web Mercator cannot project the geographic poles.
@@ -85,14 +73,11 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
 
   void _recenter() {
     if (!supportsNativeGoogleMap) {
-      if (_usingTiles) {
-        _tilesController.move(
-          ll.LatLng(widget.latitude, widget.longitude),
-          _defaultZoom,
-        );
-        return;
-      }
-      setState(() => _staticZoom = _defaultZoom.toInt());
+      if (_tiles == null) return;
+      _tilesController.move(
+        ll.LatLng(widget.latitude, widget.longitude),
+        _defaultZoom,
+      );
       return;
     }
     if (!_showMap) return;
@@ -134,7 +119,7 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
       '&query=${widget.latitude},${widget.longitude}',
     );
     if (_handingOffToMaps) return;
-    // Desktop: the browser opens beside the app, and the static map holds no
+    // Desktop: the browser opens beside the app, and the tile map holds no
     // GL surface worth releasing, so it stays on screen.
     if (!supportsNativeGoogleMap) {
       final bool launched = await launchUrl(
@@ -244,27 +229,22 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
         children: <Widget>[
           Positioned.fill(
             child: !supportsNativeGoogleMap
-                ? (!_tilesResolved
+                ? (_tiles == null
                       ? ColoredBox(color: LightColor.background)
-                      : _usingTiles
-                      ? GoogleTilesMap(
-                          urlTemplate: _tilesUrl!,
+                      : GoogleTilesMap(
+                          urlTemplate: _tiles!.urlTemplate,
                           latitude: widget.latitude,
                           longitude: widget.longitude,
                           controller: _tilesController,
                           initialZoom: _defaultZoom,
+                          attribution: _tiles!.attribution,
+                          maxNativeZoom: _tiles!.maxNativeZoom,
                           // Clear of the floating address card.
                           bottomPadding:
                               (addressText.isEmpty
                                   ? AppDimens.sizeX90
                                   : AppDimens.sizeX130) +
                               bottomInset,
-                        )
-                      : StaticGoogleMap(
-                          latitude: widget.latitude,
-                          longitude: widget.longitude,
-                          zoom: _staticZoom,
-                          placeholderColor: LightColor.background,
                         ))
                 : _showMap
                 ? GoogleMap(
@@ -306,7 +286,7 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
                   ),
           ),
 
-          // ── Zoom controls (desktop static map) ──
+          // ── Zoom controls (desktop map) ──
           if (!supportsNativeGoogleMap)
             Positioned(
               right: AppDimens.sizeX16,
@@ -324,7 +304,7 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
                     tooltip: StringConstants.zoomIn,
                     backgroundColor: LightColor.cardColor,
                     foregroundColor: LightColor.secondaryColor,
-                    onPressed: _currentZoom < 20 ? () => _zoomBy(1) : null,
+                    onPressed: () => _zoomBy(1),
                     child: const Icon(Icons.add_rounded),
                   ),
                   FloatingActionButton.small(
@@ -332,7 +312,7 @@ class _CourtLocationMapPageState extends State<CourtLocationMapPage>
                     tooltip: StringConstants.zoomOut,
                     backgroundColor: LightColor.cardColor,
                     foregroundColor: LightColor.secondaryColor,
-                    onPressed: _currentZoom > 3 ? () => _zoomBy(-1) : null,
+                    onPressed: () => _zoomBy(-1),
                     child: const Icon(Icons.remove_rounded),
                   ),
                 ],

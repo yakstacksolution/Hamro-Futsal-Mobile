@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hamro_futsal/core/widgets/data_card.dart';
-import 'package:hamro_futsal/features/account/data/model/account_models.dart';
-import 'package:hamro_futsal/features/account/presentation/widgets/account_widgets.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_shared_widgets.dart';
 
@@ -32,17 +30,6 @@ BookingModel _booking({
   'player_name': player,
   'player_phone': phone,
   'paid_amount': amount,
-});
-
-AccountEntryModel _entry() => AccountEntryModel.fromJson(<String, dynamic>{
-  'type': 'booking_payment',
-  'title': 'Venue booking payment',
-  'reference': 'BK-TRJSQE1T',
-  'date': '2026-09-14 06:00:00',
-  'created_at': '2026-09-12 19:57:03',
-  'amount': 1200,
-  'direction': 'credit',
-  'venue_name': 'Dhanawantary Sports',
 });
 
 Future<void> _pump(
@@ -222,46 +209,7 @@ void main() {
     });
   });
 
-  group('consistency with the account ledger', () {
-    testWidgets('both cards are built from the shared card language', (
-      tester,
-    ) async {
-      await _pump(tester, BookingCard(booking: _booking()));
-      expect(find.byType(DataCard), findsOneWidget);
-      expect(find.byType(DataCardHeader), findsOneWidget);
-      expect(find.byType(DataCardCell), findsWidgets);
-      expect(find.byType(DataCardChip), findsOneWidget);
-
-      await _pump(tester, AccountEntryTile(entry: _entry()));
-      expect(find.byType(DataCard), findsOneWidget);
-      expect(find.byType(DataCardHeader), findsOneWidget);
-      expect(find.byType(DataCardField), findsWidgets);
-      expect(find.byType(DataCardChip), findsOneWidget);
-    });
-
-    testWidgets('both spell an amount the same way', (tester) async {
-      // The total in the header and the paid figure in the grid.
-      await _pump(tester, BookingCard(booking: _booking()));
-      expect(find.text('NPR 1,200'), findsNWidgets(2));
-
-      await _pump(tester, AccountEntryTile(entry: _entry()));
-      expect(find.text('+ NPR 1,200'), findsOneWidget);
-    });
-
-    testWidgets('the ledger keeps its fixed label column', (tester) async {
-      await _pump(tester, AccountEntryTile(entry: _entry()));
-      final double ledgerLabel = tester
-          .widgetList<SizedBox>(
-            find.descendant(
-              of: find.byType(DataCardField).first,
-              matching: find.byType(SizedBox),
-            ),
-          )
-          .first
-          .width!;
-      expect(ledgerLabel, kDataCardLabelWidth);
-    });
-
+  group('the booking card grid', () {
     testWidgets('an odd number of cells keeps the columns in place', (
       tester,
     ) async {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/utils/currency.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
@@ -318,6 +319,62 @@ class OpsLiveSlotsNotice extends StatelessWidget {
           TextButton(onPressed: onRetry, child: Text(StringConstants.retry)),
         ],
       ),
+    );
+  }
+}
+
+/// A [SliverLayoutBuilder] that only rebuilds its subtree when [select]'s
+/// result for the cross-axis extent changes (or this widget is rebuilt).
+///
+/// A plain [SliverLayoutBuilder] re-runs its builder on every frame of a
+/// scroll, because [SliverConstraints] carry the scroll offset. Every widget it
+/// returns is new, so the whole subtree below it was rebuilt on every frame.
+/// Returning the same widget instance lets the framework skip that subtree.
+///
+/// Anything [builder] reads from an inherited widget must come from the
+/// parent's context, so that a change rebuilds the parent and with it this
+/// widget.
+class OpsSliverWidthBuilder<T> extends StatefulWidget {
+  const OpsSliverWidthBuilder({
+    super.key,
+    required this.select,
+    required this.builder,
+  });
+
+  final T Function(double crossAxisExtent) select;
+  final Widget Function(BuildContext context, T value) builder;
+
+  @override
+  State<OpsSliverWidthBuilder<T>> createState() =>
+      _OpsSliverWidthBuilderState<T>();
+}
+
+class _OpsSliverWidthBuilderState<T> extends State<OpsSliverWidthBuilder<T>> {
+  Widget? _child;
+  T? _value;
+
+  @override
+  void didUpdateWidget(covariant OpsSliverWidthBuilder<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _child = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _child = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverLayoutBuilder(
+      builder: (BuildContext context, SliverConstraints constraints) {
+        final T value = widget.select(constraints.crossAxisExtent);
+        final Widget? cached = _child;
+        if (cached != null && value == _value) return cached;
+        _value = value;
+        return _child = widget.builder(context, value);
+      },
     );
   }
 }

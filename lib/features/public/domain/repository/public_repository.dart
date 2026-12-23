@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:hamro_futsal/core/helper/exception_helper.dart';
-import 'package:hamro_futsal/features/public/data/model/public_package_model.dart';
 import 'package:hamro_futsal/features/public/data/model/category_filter_model.dart';
 import 'package:hamro_futsal/features/public/data/model/help_video_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_faq_model.dart';
@@ -13,7 +12,6 @@ import 'package:hamro_futsal/features/public/presentation/models/venue_filter.da
 
 abstract class PublicRepository {
   Future<Either<AppException, List<PublicServiceModel>>> getServices();
-  Future<Either<AppException, List<PublicPackageModel>>> getPackages();
   Future<Either<AppException, List<PublicOptionModel>>> getCourtTypes();
   Future<Either<AppException, List<PublicOptionModel>>> getMatchFormats();
   Future<Either<AppException, List<PublicOptionModel>>> getAmenities();

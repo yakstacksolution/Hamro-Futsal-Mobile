@@ -22,6 +22,7 @@ class CreateBookingRequest {
     this.paymentStatus,
     this.bookingStatus,
     this.totalAmount,
+    this.paymentAmounts = const <String, double>{},
   });
 
   final int? venueId;
@@ -53,6 +54,11 @@ class CreateBookingRequest {
 
   final double? totalAmount;
 
+  /// Manual bookings: the amount received per method, sent as the same
+  /// `payment` list the operations panel's manual booking sends. Cash and
+  /// online together make a split payment.
+  final Map<String, double> paymentAmounts;
+
   Map<String, dynamic> toFields() => <String, dynamic>{
     'venue_id': venueId,
     'court_id': courtId,
@@ -74,6 +80,19 @@ class CreateBookingRequest {
     'payment_type': paymentType,
     'payment_status': paymentStatus,
     'booking_status': bookingStatus,
-    if (totalAmount != null) 'total_amount': totalAmount,
+    // Whole amounts go out as integers: `0`, not `0.0`.
+    if (totalAmount case final double total)
+      'total_amount': total == total.roundToDouble() ? total.round() : total,
+    if (paymentAmounts.isNotEmpty)
+      'payment': <Map<String, dynamic>>[
+        for (final MapEntry<String, double> e in paymentAmounts.entries)
+          if (e.value > 0)
+            <String, dynamic>{
+              'payment_type': e.key,
+              'value': e.value == e.value.roundToDouble()
+                  ? e.value.round()
+                  : e.value,
+            },
+      ],
   };
 }

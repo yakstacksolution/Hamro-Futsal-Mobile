@@ -446,8 +446,6 @@ class FutsalDraft {
     this.features = const <String>{},
     this.cancellationPolicy = '',
     this.futsalRules = '',
-    this.packageId,
-    this.commissionPercent,
     this.coverImage,
     this.gallery = const <UploadRef>[],
     this.selectedCoverImage,
@@ -467,8 +465,6 @@ class FutsalDraft {
   final Set<String> features;
   final String cancellationPolicy;
   final String futsalRules;
-  final int? packageId;
-  final double? commissionPercent;
   final UploadRef? coverImage;
   final List<UploadRef> gallery;
   final SelectedImageRef? selectedCoverImage;
@@ -488,15 +484,11 @@ class FutsalDraft {
     Set<String>? features,
     String? cancellationPolicy,
     String? futsalRules,
-    int? packageId,
-    double? commissionPercent,
     UploadRef? coverImage,
     List<UploadRef>? gallery,
     SelectedImageRef? selectedCoverImage,
     List<SelectedImageRef>? selectedGalleryImages,
     List<UploadRef>? companyDocuments,
-    bool clearPackageId = false,
-    bool clearCommissionPercent = false,
     bool clearCoverImage = false,
     bool clearSelectedCoverImage = false,
   }) {
@@ -513,10 +505,6 @@ class FutsalDraft {
       features: features ?? this.features,
       cancellationPolicy: cancellationPolicy ?? this.cancellationPolicy,
       futsalRules: futsalRules ?? this.futsalRules,
-      packageId: clearPackageId ? null : packageId ?? this.packageId,
-      commissionPercent: clearCommissionPercent
-          ? null
-          : commissionPercent ?? this.commissionPercent,
       coverImage: clearCoverImage ? null : coverImage ?? this.coverImage,
       gallery: gallery ?? this.gallery,
       selectedCoverImage: clearSelectedCoverImage
@@ -542,8 +530,6 @@ class FutsalDraft {
       'features': features.toList(),
       'cancellationPolicy': cancellationPolicy,
       'futsalRules': futsalRules,
-      'packageId': packageId,
-      'commissionPercent': commissionPercent,
       'coverImage': coverImage?.toJson(),
       'gallery': gallery.map((UploadRef item) => item.toJson()).toList(),
       'selectedCoverImage': selectedCoverImage?.toJson(),
@@ -578,8 +564,6 @@ class FutsalDraft {
       features: _stringSetFromJson(json['features']),
       cancellationPolicy: json['cancellationPolicy'] as String? ?? '',
       futsalRules: json['futsalRules'] as String? ?? '',
-      packageId: _asInt(json['packageId']),
-      commissionPercent: _asDouble(json['commissionPercent']),
       coverImage: parsedCoverImage,
       gallery: parsedGallery,
       selectedCoverImage:

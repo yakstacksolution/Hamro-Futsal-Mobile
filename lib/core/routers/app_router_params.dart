@@ -124,9 +124,15 @@ class AppRouterParams {
     path: '/dashboard/booking-overview',
   );
 
-  static const RouteConfig account = RouteConfig(
-    name: 'account',
-    path: '/dashboard/account',
+  static const RouteConfig services = RouteConfig(
+    name: 'services',
+    path: '/dashboard/services',
+  );
+
+  /// One service payment; opened from a `subscription_payment` notification.
+  static const RouteConfig servicePaymentDetails = RouteConfig(
+    name: 'servicePaymentDetails',
+    path: '/dashboard/services/payments/:id',
   );
 
   static const RouteConfig products = RouteConfig(

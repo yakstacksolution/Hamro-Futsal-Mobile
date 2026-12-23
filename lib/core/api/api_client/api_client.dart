@@ -139,10 +139,6 @@ class ApiClient {
     return _get(url: '$_baseUrl/auth/services');
   }
 
-  Future<Result> getPublicPackages() {
-    return _get(url: '$_baseUrl/auth/packages');
-  }
-
   Future<Result> getCourtTypes() {
     return _get(url: '$_baseUrl/court-types');
   }
@@ -300,42 +296,41 @@ class ApiClient {
     return _post(url: '$_baseUrl/bookings/$bookingId/collect-due', data: data);
   }
 
-  // Vendor ↔ super-admin financial account (balance, ledger, settlements).
-  Future<Result> getSettlementAccount() {
-    return _get(url: '$_baseUrl/auth/settlement-account');
+  // Vendor service plans, paid per venue (Services screen).
+  Future<Result> getServicePackages() {
+    return _get(url: '$_baseUrl/auth/packages');
   }
 
-  Future<Result> getSettlementBreakdown() {
-    return _get(url: '$_baseUrl/auth/settlement-breakdown');
+  Future<Result> getVendorSubscription() {
+    return _get(url: '$_baseUrl/auth/vendor/subscription');
   }
 
-  Future<Result> getQrCodes() {
-    return _get(url: '$_baseUrl/auth/qr-codes');
-  }
-
-  Future<Result> getSettlementPreview({int? venueId}) {
-    return _get(
-      url: '$_baseUrl/auth/settlement-preview',
-      query: venueId == null ? null : <String, dynamic>{'venue_id': venueId},
+  Future<Result> vendorSubscriptionCheckout({
+    required Map<String, dynamic> data,
+  }) {
+    return _post(
+      url: '$_baseUrl/auth/vendor/subscription/checkout',
+      data: data,
     );
   }
 
-  Future<Result> getSettlementRecentActivity({Map<String, dynamic>? query}) {
-    return _get(
-      url: '$_baseUrl/auth/settlement-recent-activity',
-      query: query ?? <String, dynamic>{'page': 1, 'per_page': 10},
+  /// Multipart: the receipt goes as `payment_proof`.
+  Future<Result> submitVendorSubscriptionPayment({required dynamic data}) {
+    return _post(
+      url: '$_baseUrl/auth/vendor/subscription/payments',
+      data: data,
     );
   }
 
-  Future<Result> getSettlements({Map<String, dynamic>? query}) {
+  Future<Result> getVendorSubscriptionPayments({Map<String, dynamic>? query}) {
     return _get(
-      url: '$_baseUrl/auth/settlements',
-      query: query ?? <String, dynamic>{'page': 1, 'per_page': 20},
+      url: '$_baseUrl/auth/vendor/subscription/payments',
+      query: query ?? <String, dynamic>{'per_page': 20},
     );
   }
 
-  Future<Result> createSettlement({required dynamic data}) {
-    return _post(url: '$_baseUrl/auth/settlements', data: data);
+  Future<Result> getVendorSubscriptionPayment({required int paymentId}) {
+    return _get(url: '$_baseUrl/auth/vendor/subscription/payments/$paymentId');
   }
 
   Future<Result> getTransactionHistory({Map<String, dynamic>? query}) {
@@ -761,12 +756,6 @@ class ApiClient {
     );
   }
 
-  Future<Result> deleteVendorOnboardingCourt({required int courtId}) {
-    return _delete(
-      url: '$_baseUrl/auth/vendor/onboarding/delete-court/$courtId',
-    );
-  }
-
   Future<Result> deleteVendorCourt({required Map<String, dynamic> data}) {
     return _post(
       url: '$_baseUrl/auth/vendor/onboarding/delete-court',
@@ -1081,7 +1070,7 @@ class ApiClient {
       method: HttpVerb.get,
       query: query,
       data: data,
-      responseType: responseType,
+      responseType: responseType, 
     );
   }
 

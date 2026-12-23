@@ -7,6 +7,7 @@ class VendorOnboardingResponseModel {
     this.userId,
     this.mainStep = 0,
     this.subStep = 0,
+    this.onboardingCompleted = false,
     this.futsalName = '',
     this.slug = '',
     this.registrationNumber = '',
@@ -20,8 +21,6 @@ class VendorOnboardingResponseModel {
     this.longitude,
     this.cancelledPolicy = '',
     this.futsalRules = '',
-    this.packageId,
-    this.packagePercentage,
     this.coverImage,
     this.galleryImages = const <UploadRef>[],
     this.companyDocuments = const <UploadRef>[],
@@ -32,6 +31,9 @@ class VendorOnboardingResponseModel {
   final int? userId;
   final int mainStep;
   final int subStep;
+
+  /// The venue's onboarding is finished on the server (`onboarding_completed`).
+  final bool onboardingCompleted;
   final String futsalName;
   final String slug;
   final String registrationNumber;
@@ -45,8 +47,6 @@ class VendorOnboardingResponseModel {
   final double? longitude;
   final String cancelledPolicy;
   final String futsalRules;
-  final int? packageId;
-  final double? packagePercentage;
   final UploadRef? coverImage;
   final List<UploadRef> galleryImages;
   final List<UploadRef> companyDocuments;
@@ -62,6 +62,7 @@ class VendorOnboardingResponseModel {
       userId: _asInt(data['user_id']),
       mainStep: _asInt(data['main_step']) ?? 0,
       subStep: _asInt(data['sub_step']) ?? 0,
+      onboardingCompleted: _onboardingCompleted(data),
       futsalName: _asTrimmedString(data['futsal_name'] ?? data['name']),
       slug: _asTrimmedString(data['slug']),
       registrationNumber: _asTrimmedString(data['registration_number']),
@@ -79,10 +80,6 @@ class VendorOnboardingResponseModel {
         data['cancelled_policy'] ?? data['cancellation_policy'],
       ),
       futsalRules: _asTrimmedString(data['futsal_rules'] ?? data['rules']),
-      packageId: _asInt(data['package_id']),
-      packagePercentage: _asDouble(
-        data['package_percentage'] ?? data['commission_percent'],
-      ),
       coverImage: _uploadFromAny(
         data['cover_image_media'] ?? data['cover_image_id'],
       ),
@@ -112,9 +109,6 @@ class VendorOnboardingResponseModel {
       ),
       cancellationPolicy: cancelledPolicy.trim(),
       futsalRules: futsalRules.trim(),
-      packageId: packageId,
-      commissionPercent:
-          packagePercentage ?? _commissionPercentFromPackageId(packageId),
       coverImage: coverImage,
       gallery: galleryImages,
       selectedCoverImage: coverImage == null
@@ -125,17 +119,6 @@ class VendorOnboardingResponseModel {
           .toList(growable: false),
       companyDocuments: companyDocuments,
     );
-  }
-}
-
-double? _commissionPercentFromPackageId(int? packageId) {
-  switch (packageId) {
-    case 1:
-      return 5;
-    case 2:
-      return 10;
-    default:
-      return null;
   }
 }
 
@@ -201,6 +184,32 @@ List<UploadRef> _uploadsFromAny(dynamic value) {
   final single = _uploadFromAny(value);
   if (single == null) return const [];
   return [single];
+}
+
+/// `onboarding_completed` anywhere in the venue payload: on the venue itself,
+/// beside it, or on a nested onboarding record (`vendor_onboarding_data`, …).
+bool _onboardingCompleted(Map<String, dynamic> data) =>
+    hasOnboardingCompletedFlag(data);
+
+/// Looks a few levels deep, so the flag is found wherever the API puts it.
+bool hasOnboardingCompletedFlag(Object? node, [int depth = 0]) {
+  if (depth > 3) return false;
+  if (node is Map) {
+    if (_asBool(node['onboarding_completed'])) return true;
+    for (final Object? value in node.values) {
+      if (value is Map && hasOnboardingCompletedFlag(value, depth + 1)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+bool _asBool(Object? value) {
+  if (value is bool) return value;
+  if (value is num) return value == 1;
+  final String text = value?.toString().trim().toLowerCase() ?? '';
+  return text == 'true' || text == '1';
 }
 
 int? _asInt(Object? value) {

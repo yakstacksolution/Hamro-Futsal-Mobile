@@ -12,9 +12,11 @@ import 'package:hamro_futsal/core/routers/app_router_params.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
+import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/core/widgets/app_message_view.dart';
 import 'package:hamro_futsal/core/widgets/custom_app_bar.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
+import 'package:hamro_futsal/core/widgets/custom_checkbox.dart';
 import 'package:hamro_futsal/core/widgets/custom_dropdown_field.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
 import 'package:hamro_futsal/core/widgets/loading_widget.dart';
@@ -26,10 +28,28 @@ import 'package:hamro_futsal/features/courts/domain/model/venue_court_purpose.da
 import 'package:hamro_futsal/features/courts/domain/usecase/get_venue_court_use_case.dart';
 import 'package:hamro_futsal/features/courts_details/presentation/page/court_details.dart';
 import 'package:hamro_futsal/features/futsal_details/data/model/slots_selection_route_args.dart';
+import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_payment_section.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
+/// Tablet: one centred, wider column. Desktop: venue and customer on the
+/// left, payment and status on the right, with the action bar under both.
+const double _kTabletMaxWidth = 720;
+const double _kDesktopMaxWidth = 1120;
+
 class ManualBookingPage extends StatefulWidget {
-  const ManualBookingPage({super.key});
+  const ManualBookingPage({
+    super.key,
+    this.initialVenues,
+    this.loadCandidatesOnStart = true,
+  });
+
+  /// Skips the venue fetch; for tests.
+  @visibleForTesting
+  final List<VenueCourtModel>? initialVenues;
+
+  /// Off in tests, which have no candidates API.
+  @visibleForTesting
+  final bool loadCandidatesOnStart;
 
   @override
   State<ManualBookingPage> createState() => _ManualBookingPageState();
@@ -45,8 +65,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
     text: StringConstants.paidAtCounter,
   );
 
-  final TextEditingController _totalAmount = TextEditingController();
-
   List<VenueCourtModel> _venues = const <VenueCourtModel>[];
   VenueCourtModel? _venue;
   bool _loading = true;
@@ -61,15 +79,26 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
   String? _candidateError;
   bool _showCandidatePicker = false;
   bool _applyingCandidate = false;
-  String _paymentMethod = 'cash';
-  String _paymentStatus = 'paid';
+  // Cash, online, or split between them — the same payment lines as the
+  // operations panel's manual booking.
+  final ManualPaymentLines _payments = ManualPaymentLines();
+
+  /// Unticked: a free booking — created at NPR 0, nothing to collect.
+  bool _paymentEnabled = true;
   String _bookingStatus = 'confirmed';
 
   @override
   void initState() {
     super.initState();
-    _loadVenues();
-    _loadCandidates();
+    final List<VenueCourtModel>? seeded = widget.initialVenues;
+    if (seeded != null) {
+      _venues = seeded.where((VenueCourtModel v) => v.id != null).toList();
+      _venue = _venues.length == 1 ? _venues.first : null;
+      _loading = false;
+    } else {
+      _loadVenues();
+    }
+    if (widget.loadCandidatesOnStart) _loadCandidates();
   }
 
   Future<void> _loadVenues() async {
@@ -106,8 +135,8 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
     _candidateSearchDebounce?.cancel();
     _name.dispose();
     _phone.dispose();
-    _totalAmount.dispose();
     _note.dispose();
+    _payments.dispose();
     super.dispose();
   }
 
@@ -247,31 +276,24 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
         manualBooking: ManualBookingDetails(
           customerName: _name.text.trim(),
           customerPhone: _phone.text.trim(),
-          totalAmount: _parsedTotalAmount,
-          paymentMethod: _paymentMethod,
-          paymentType: _paymentMethod,
+          // Payment off: a free booking, priced at 0 and settled. Otherwise
+          // the server prices the slots.
+          totalAmount: _paymentEnabled ? null : 0,
+          paymentMethod: _payments.primaryMethod,
+          paymentType: _payments.primaryMethod,
           paymentStatus: _paymentStatus,
+          paymentAmounts: _paymentEnabled
+              ? <String, double>{
+                  for (final line in _payments.paidLines)
+                    line.method: line.amount,
+                }
+              : const <String, double>{},
           bookingStatus: _bookingStatus,
           paymentNote: _note.text.trim(),
         ),
       ),
     );
     if (booked == true && mounted) Navigator.of(context).pop(true);
-  }
-
-  double? get _parsedTotalAmount {
-    final String raw = _totalAmount.text.trim();
-    if (raw.isEmpty) return null;
-    return double.tryParse(raw);
-  }
-
-  String? _optionalAmount(String? value) {
-    final String raw = value?.trim() ?? '';
-    if (raw.isEmpty) return null;
-    final double? amount = double.tryParse(raw);
-    if (amount == null) return StringConstants.enterAmountLikeExample;
-    if (amount <= 0) return StringConstants.enterAmountGreaterThanZero;
-    return null;
   }
 
   @override
@@ -281,7 +303,10 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
       appBar: CustomAppBar(title: StringConstants.manualBookingAndAdjustments),
       bottomNavigationBar: _loading || _error != null || _venues.isEmpty
           ? null
-          : _ManualBookingActionBar(onContinue: _continue),
+          : SizedBox(
+              height: kToolbarHeight + MediaQuery.of(context).padding.bottom,
+              child: _ManualBookingActionBar(onContinue: _continue),
+            ),
       body: _loading
           // The app's loader, as on venue onboarding.
           ? Center(
@@ -313,181 +338,245 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
             )
           : SafeArea(
               top: false,
-              child: Form(
-                key: _formKey,
-                child: ListView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  // The app's page margins, as on venue onboarding.
-                  padding: const EdgeInsets.fromLTRB(
-                    AppDimens.paddingX16,
-                    AppDimens.paddingX16,
-                    AppDimens.paddingX16,
-                    AppDimens.paddingX20,
-                  ),
+              child: Form(key: _formKey, child: _buildForm(context)),
+            ),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
+    final Widget venueCard = _sectionCard(
+      context,
+      title: StringConstants.venue,
+      subtitle: StringConstants.chooseWhereBookingWillBeCreated,
+      icon: Icons.stadium_outlined,
+      children: <Widget>[
+        CustomDropdownField<VenueCourtModel>(
+          labelText: StringConstants.futsalVenue,
+          hintText: StringConstants.selectAVenue,
+          icon: Icons.stadium_outlined,
+          initialValue: _venue,
+          isRequired: true,
+          items: _venues
+              .map(
+                (VenueCourtModel venue) => DropdownMenuItem<VenueCourtModel>(
+                  value: venue,
+                  child: Text(venue.title, overflow: TextOverflow.ellipsis),
+                ),
+              )
+              .toList(),
+          onChanged: (VenueCourtModel? value) => setState(() => _venue = value),
+          validator: (VenueCourtModel? value) =>
+              value == null ? StringConstants.selectAVenueDot : null,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+        ),
+      ],
+    );
+    final Widget nameField = _field(
+      _name,
+      StringConstants.customerName,
+      TextInputType.name,
+      hint: StringConstants.fullNameSentenceCase,
+      icon: Icons.person_outline_rounded,
+      capitalization: TextCapitalization.words,
+      autofillHints: const <String>[AutofillHints.name],
+      onChanged: _onCandidateSearchChanged,
+      validator: (String? v) => (v?.trim().isEmpty ?? true)
+          ? StringConstants.enterCustomerName
+          : null,
+    );
+    final Widget phoneField = _field(
+      _phone,
+      StringConstants.phoneNumberSentenceCase,
+      TextInputType.phone,
+      hint: StringConstants.text98xxxxxxxx,
+      icon: Icons.phone_outlined,
+      autofillHints: const <String>[AutofillHints.telephoneNumber],
+      onChanged: _onCandidateSearchChanged,
+      inputFormatters: <TextInputFormatter>[
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(15),
+      ],
+      validator: (String? v) {
+        final String t = v?.trim() ?? '';
+        if (t.isEmpty) {
+          return StringConstants.enterCustomerPhoneNumber;
+        }
+        if (t.length < 7) {
+          return StringConstants.enterValidPhoneNumber;
+        }
+        return null;
+      },
+    );
+    final Widget customerCard = _sectionCard(
+      context,
+      title: StringConstants.customerDetails,
+      subtitle: StringConstants.walkInCustomerContactInfo,
+      icon: Icons.person_outline_rounded,
+      children: <Widget>[
+        // Tablet's single column is wide enough to pair name and phone.
+        if (context.isTabletOrWider && !context.isDesktop)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(child: nameField),
+              const SizedBox(width: AppDimens.paddingX12),
+              Expanded(child: phoneField),
+            ],
+          )
+        else ...<Widget>[nameField, _gap(), phoneField],
+        _candidatePicker(context),
+      ],
+    );
+    final Widget detailsCard = _sectionCard(
+      context,
+      title: StringConstants.bookingDetailsSentenceCase,
+      subtitle: StringConstants.setInitialPaymentAndBookingStatus,
+      icon: Icons.payments_outlined,
+      children: <Widget>[
+        _paymentToggle(context),
+        if (_paymentEnabled) ...<Widget>[
+          const SizedBox(height: AppDimens.paddingX12),
+          // The bottom sheet's payment section: cash, online
+          // or split, and the status worked out from them.
+          ManualPaymentSection(
+            payments: _payments,
+            // The slots' prices are not known here, so the
+            // payment is never shown as paid in full.
+            total: 0,
+            unpriced: true,
+            onChanged: () => setState(() {}),
+          ),
+        ],
+        _gap(),
+        _dropdown(
+          label: StringConstants.bookingStatus,
+          icon: Icons.event_available_outlined,
+          value: _bookingStatus,
+          values: const <String>['confirmed', 'pending'],
+          onChanged: (String value) => setState(() => _bookingStatus = value),
+        ),
+        _gap(),
+        CustomTextField(
+          labelText: StringConstants.paymentNote,
+          hintText: StringConstants.addPaymentRemark,
+          controller: _note,
+          icon: Icons.notes_rounded,
+          maxLines: 2,
+          isRequired: false,
+          textCapitalization: TextCapitalization.sentences,
+          ensureVisibleOnFocus: true,
+        ),
+      ],
+    );
+
+    if (context.isDesktop) {
+      return SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(
+          AppDimens.paddingX32,
+          AppDimens.paddingX24,
+          AppDimens.paddingX32,
+          AppDimens.paddingX32,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _kDesktopMaxWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _buildHeader(context),
+                const SizedBox(height: AppDimens.paddingX20),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _buildHeader(context),
-                    _sectionGap(),
-                    _sectionCard(
-                      context,
-                      title: StringConstants.venue,
-                      subtitle: StringConstants.chooseWhereBookingWillBeCreated,
-                      icon: Icons.stadium_outlined,
-                      children: <Widget>[
-                        CustomDropdownField<VenueCourtModel>(
-                          labelText: StringConstants.futsalVenue,
-                          hintText: StringConstants.selectAVenue,
-                          icon: Icons.stadium_outlined,
-                          initialValue: _venue,
-                          isRequired: true,
-                          items: _venues
-                              .map(
-                                (VenueCourtModel venue) =>
-                                    DropdownMenuItem<VenueCourtModel>(
-                                      value: venue,
-                                      child: Text(
-                                        venue.title,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                              )
-                              .toList(),
-                          onChanged: (VenueCourtModel? value) =>
-                              setState(() => _venue = value),
-                          validator: (VenueCourtModel? value) => value == null
-                              ? StringConstants.selectAVenueDot
-                              : null,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                        ),
-                      ],
+                    Expanded(
+                      key: const Key('manual-booking-left-column'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          venueCard,
+                          const SizedBox(height: AppDimens.paddingX20),
+                          customerCard,
+                        ],
+                      ),
                     ),
-                    _sectionGap(),
-                    _sectionCard(
-                      context,
-                      title: StringConstants.customerDetails,
-                      subtitle: StringConstants.walkInCustomerContactInfo,
-                      icon: Icons.person_outline_rounded,
-                      children: <Widget>[
-                        _field(
-                          _name,
-                          StringConstants.customerName,
-                          TextInputType.name,
-                          hint: StringConstants.fullNameSentenceCase,
-                          icon: Icons.person_outline_rounded,
-                          capitalization: TextCapitalization.words,
-                          autofillHints: const <String>[AutofillHints.name],
-                          onChanged: _onCandidateSearchChanged,
-                          validator: (String? v) => (v?.trim().isEmpty ?? true)
-                              ? StringConstants.enterCustomerName
-                              : null,
-                        ),
-                        _gap(),
-                        _field(
-                          _phone,
-                          StringConstants.phoneNumberSentenceCase,
-                          TextInputType.phone,
-                          hint: StringConstants.text98xxxxxxxx,
-                          icon: Icons.phone_outlined,
-                          autofillHints: const <String>[
-                            AutofillHints.telephoneNumber,
-                          ],
-                          onChanged: _onCandidateSearchChanged,
-                          inputFormatters: <TextInputFormatter>[
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
-                          ],
-                          validator: (String? v) {
-                            final String t = v?.trim() ?? '';
-                            if (t.isEmpty) {
-                              return StringConstants.enterCustomerPhoneNumber;
-                            }
-                            if (t.length < 7) {
-                              return StringConstants.enterValidPhoneNumber;
-                            }
-                            return null;
-                          },
-                        ),
-                        _candidatePicker(context),
-                      ],
-                    ),
-                    _sectionGap(),
-                    _sectionCard(
-                      context,
-                      title: StringConstants.bookingDetailsSentenceCase,
-                      subtitle:
-                          StringConstants.setInitialPaymentAndBookingStatus,
-                      icon: Icons.payments_outlined,
-                      children: <Widget>[
-                        CustomTextField(
-                          key: const Key('manual-booking-total-amount'),
-                          labelText: StringConstants.totalAmountNpr,
-                          // Optional: blank lets the server price the slots.
-                          hintText: StringConstants.leaveBlankToUseSlotPrices,
-                          controller: _totalAmount,
-                          // CustomTextField marks every label required by
-                          // default; this one genuinely is not.
-                          isRequired: false,
-                          icon: Icons.payments_outlined,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          textInputAction: TextInputAction.next,
-                          ensureVisibleOnFocus: true,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          inputFormatters: <TextInputFormatter>[
-                            // Digits and at most one decimal point, so the
-                            // value always parses.
-                            FilteringTextInputFormatter.allow(
-                              RegExp(r'^\d*\.?\d{0,2}'),
-                            ),
-                            LengthLimitingTextInputFormatter(10),
-                          ],
-                          validator: _optionalAmount,
-                        ),
-                        _gap(),
-                        _dropdown(
-                          label: StringConstants.paymentMethod,
-                          icon: Icons.account_balance_wallet_outlined,
-                          value: _paymentMethod,
-                          values: const <String>['cash', 'online'],
-                          onChanged: (String value) =>
-                              setState(() => _paymentMethod = value),
-                        ),
-                        _gap(),
-                        _dropdown(
-                          label: StringConstants.paymentStatus,
-                          icon: Icons.verified_outlined,
-                          value: _paymentStatus,
-                          values: const <String>['paid', 'pending', 'unpaid'],
-                          onChanged: (String value) =>
-                              setState(() => _paymentStatus = value),
-                        ),
-                        _gap(),
-                        _dropdown(
-                          label: StringConstants.bookingStatus,
-                          icon: Icons.event_available_outlined,
-                          value: _bookingStatus,
-                          values: const <String>['confirmed', 'pending'],
-                          onChanged: (String value) =>
-                              setState(() => _bookingStatus = value),
-                        ),
-                        _gap(),
-                        CustomTextField(
-                          labelText: StringConstants.paymentNote,
-                          hintText: StringConstants.addPaymentRemark,
-                          controller: _note,
-                          icon: Icons.notes_rounded,
-                          maxLines: 2,
-                          isRequired: false,
-                          textCapitalization: TextCapitalization.sentences,
-                          ensureVisibleOnFocus: true,
-                        ),
-                      ],
+                    const SizedBox(width: AppDimens.paddingX24),
+                    Expanded(
+                      key: const Key('manual-booking-right-column'),
+                      child: detailsCard,
                     ),
                   ],
                 ),
-              ),
+              ],
             ),
+          ),
+        ),
+      );
+    }
+
+    final bool tablet = context.isTabletOrWider;
+    final Widget list = ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      // The app's page margins, as on venue onboarding; roomier on tablet.
+      padding: tablet
+          ? const EdgeInsets.fromLTRB(
+              AppDimens.paddingX24,
+              AppDimens.paddingX24,
+              AppDimens.paddingX24,
+              AppDimens.paddingX32,
+            )
+          : const EdgeInsets.fromLTRB(
+              AppDimens.paddingX16,
+              AppDimens.paddingX16,
+              AppDimens.paddingX16,
+              AppDimens.paddingX20,
+            ),
+      children: <Widget>[
+        _buildHeader(context),
+        _sectionGap(),
+        venueCard,
+        _sectionGap(),
+        customerCard,
+        _sectionGap(),
+        detailsCard,
+      ],
+    );
+    if (!tablet) return list;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _kTabletMaxWidth),
+        child: list,
+      ),
+    );
+  }
+
+  /// Nothing paid — advanced payment off (a free booking at NPR 0) or no
+  /// amount received — is `pending`. Otherwise it is worked out from the
+  /// amounts as in the operations panel: partly paid, since the slots'
+  /// prices are not known on this page.
+  String get _paymentStatus {
+    if (!_paymentEnabled || _payments.received <= 0) return 'pending';
+    return _payments.planFor(0, unpriced: true).apiStatus;
+  }
+
+  Widget _paymentToggle(BuildContext context) {
+    final textTheme = FutsalTheme.getTextTheme(context);
+    return CustomCheckbox(
+      key: const Key('manual-booking-enable-payment'),
+      value: _paymentEnabled,
+      onChanged: (bool? v) => setState(() => _paymentEnabled = v ?? true),
+      activeColor: LightColor.secondaryColor,
+      checkColor: LightColor.inverseTextColor,
+      isExpanded: true,
+      // A little more room between the box and its title.
+      spacing: AppDimens.sizeX12,
+      labelWidget: Text(
+        StringConstants.advancedPayment,
+        style: textTheme.bodyTextMedium?.copyWith(
+          color: LightColor.primaryTextColor,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 
@@ -864,6 +953,55 @@ class _ManualBookingActionBar extends StatelessWidget {
 
   final VoidCallback onContinue;
 
+  /// Lined up with the form above it: what comes next on the left, the
+  /// button on the right at a desktop-sized width.
+  Widget _wide(BuildContext context) {
+    final bool desktop = context.isDesktop;
+    // heightFactor 1: a bare Center would grow to the whole window here.
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth:
+              (desktop ? _kDesktopMaxWidth : _kTabletMaxWidth) -
+              // The form's own side padding is inside its max width.
+              (desktop ? 0 : AppDimens.paddingX24 * 2),
+        ),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              Icons.event_available_outlined,
+              size: AppDimens.sizeX18,
+              color: LightColor.secondaryTextColor,
+            ),
+            const SizedBox(width: AppDimens.paddingX8),
+            Expanded(
+              child: Text(
+                StringConstants.nextSelectDateAndTimeSlot,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: FutsalTheme.getTextTheme(
+                  context,
+                ).bodyTextSmall?.copyWith(color: LightColor.secondaryTextColor),
+              ),
+            ),
+            const SizedBox(width: AppDimens.paddingX16),
+            SizedBox(
+              width: 300,
+              height: AppDimens.sizeX46,
+              child: CustomButton(
+                key: const Key('manual-booking-continue'),
+                text: StringConstants.continueToSlotSelection,
+                icon: Icons.arrow_forward_rounded,
+                onPressed: onContinue,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
@@ -874,20 +1012,26 @@ class _ManualBookingActionBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppDimens.paddingX16,
-            AppDimens.paddingX10,
-            AppDimens.paddingX16,
-            AppDimens.paddingX10,
+          padding: EdgeInsets.fromLTRB(
+            context.isDesktop ? AppDimens.paddingX32 : AppDimens.paddingX16,
+            context.isTabletOrWider
+                ? AppDimens.paddingX12
+                : AppDimens.paddingX10,
+            context.isDesktop ? AppDimens.paddingX32 : AppDimens.paddingX16,
+            context.isTabletOrWider
+                ? AppDimens.paddingX12
+                : AppDimens.paddingX10,
           ),
-          child: SizedBox(
-            height: AppDimens.sizeX46,
-            child: CustomButton(
-              text: StringConstants.continueToSlotSelection,
-              icon: Icons.arrow_forward_rounded,
-              onPressed: onContinue,
-            ),
-          ),
+          child: context.isTabletOrWider
+              ? _wide(context)
+              : SizedBox(
+                  height: AppDimens.sizeX46,
+                  child: CustomButton(
+                    text: StringConstants.continueToSlotSelection,
+                    icon: Icons.arrow_forward_rounded,
+                    onPressed: onContinue,
+                  ),
+                ),
         ),
       ),
     );

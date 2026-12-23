@@ -80,6 +80,7 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
   int get currentSubstepIndex => state.cursor.subsectionIndex;
 
   bool get canAccessCourtCategory {
+    if (state.onboardingCompleted) return true;
     if (state.courts.isNotEmpty) return true;
     if (state.remoteFutsalId == null) return false;
     for (
@@ -216,6 +217,9 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
   }
 
   double get overallCompletion {
+    // The server's `onboarding_completed` is final: 100% whatever the local
+    // step checks say.
+    if (state.onboardingCompleted) return 1;
     if (totalSubstepCount == 0) return 0;
     return completedSubstepCount / totalSubstepCount;
   }
@@ -341,6 +345,7 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
             _clearedState().copyWith(
               futsal: data.toDraft(),
               remoteFutsalId: data.id ?? futsalId,
+              onboardingCompleted: data.onboardingCompleted,
               futsalPointer: SectionPointer(
                 sectionIndex: sectionIndex,
                 subsectionIndex: subsectionIndex,
@@ -2177,6 +2182,9 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
             state.copyWith(
               isSubmitting: false,
               remoteFutsalId: data.id ?? state.remoteFutsalId,
+              // A save that finishes onboarding opens courts; never re-locks.
+              onboardingCompleted:
+                  state.onboardingCompleted || data.onboardingCompleted,
               clearErrorMessage: true,
             ),
           );

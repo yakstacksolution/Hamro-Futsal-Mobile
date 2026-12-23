@@ -48,11 +48,6 @@ class _ProfilePageState extends State<ProfilePage> {
       onTap: () => context.pushNamed(AppRouterParams.rewards.name),
     ),
     _ProfileItem(
-      title: StringConstants.settings,
-      icon: Icons.settings_outlined,
-      onTap: () => context.pushNamed(AppRouterParams.settings.name),
-    ),
-    _ProfileItem(
       title: StringConstants.opponentRequests,
       // Outlined, like every other row's icon — `sports_kabaddi` is a filled
       // glyph with no outlined variant, so it read heavier than its neighbours.
@@ -86,9 +81,9 @@ class _ProfilePageState extends State<ProfilePage> {
     ),
     if (!(user?.isTestUser ?? false))
       _ProfileItem(
-        title: StringConstants.financeAndPayouts,
-        icon: Icons.account_balance_outlined,
-        onTap: () => context.pushNamed(AppRouterParams.account.name),
+        title: StringConstants.services,
+        icon: Icons.miscellaneous_services_outlined,
+        onTap: () => context.pushNamed(AppRouterParams.services.name),
       ),
     _ProfileItem(
       title: StringConstants.products,
@@ -246,6 +241,11 @@ class _ProfilePageState extends State<ProfilePage> {
         final Widget account = _SectionGroup(
           label: StringConstants.account,
           items: [
+            _ProfileItem(
+              title: StringConstants.settings,
+              icon: Icons.settings_outlined,
+              onTap: () => context.pushNamed(AppRouterParams.settings.name),
+            ),
             _ProfileItem(
               title: _isLoggingOut
                   ? StringConstants.loggingOut

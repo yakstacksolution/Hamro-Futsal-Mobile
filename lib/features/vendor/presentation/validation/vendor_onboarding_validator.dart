@@ -177,14 +177,6 @@ class VendorOnboardingValidator {
               );
             }
             return VendorValidationResult.valid(key);
-          case 2:
-            if (draft.commissionPercent == null) {
-              return VendorValidationResult.invalid(
-                key,
-                StringConstants.specifyCommissionPercentage,
-              );
-            }
-            return VendorValidationResult.valid(key);
         }
       case 2:
         switch (subsectionIndex) {
@@ -431,8 +423,6 @@ class VendorOnboardingValidator {
             return draft.cancellationPolicy.trim().isNotEmpty;
           case 1:
             return draft.futsalRules.trim().isNotEmpty;
-          case 2:
-            return draft.commissionPercent != null;
         }
       case 2:
         switch (subsectionIndex) {

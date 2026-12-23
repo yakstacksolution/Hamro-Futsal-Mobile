@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/features/services/presentation/widgets/subscription_required_gate.dart';
 import 'package:hamro_futsal/core/date_time/app_calendar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hamro_futsal/core/config/app_environment.dart';
@@ -38,7 +39,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const AppFlavor kAppFlavor = AppFlavor.staging;
+const AppFlavor kAppFlavor =
+    AppFlavor.staging; // Change this to the desired flavor for the build
 
 void main() async {
   final WidgetsBinding widgetsBinding =
@@ -192,7 +194,9 @@ class _MyAppState extends State<MyApp> {
                           builder: (BuildContext context, Widget? child) {
                             return AppTextScaling(
                               child: AppUpdateGate(
-                                child: child ?? const SizedBox.shrink(),
+                                child: SubscriptionRequiredGate(
+                                  child: child ?? const SizedBox.shrink(),
+                                ),
                               ),
                             );
                           },

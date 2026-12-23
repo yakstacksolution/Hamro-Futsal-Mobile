@@ -16,6 +16,7 @@ class VendorOnboardingState {
     required this.isCompleted,
     required this.isLoadingCourts,
     this.isLoadingCourtDetails = false,
+    this.onboardingCompleted = false,
     this.remoteFutsalId,
     this.activeCourtId,
     this.lastSavedAt,
@@ -64,6 +65,10 @@ class VendorOnboardingState {
   final bool isLoadingCourts;
 
   final bool isLoadingCourtDetails;
+
+  /// The server says this venue's onboarding is finished, so its courts are
+  /// open whatever the local step statuses say.
+  final bool onboardingCompleted;
   final String? errorMessage;
   final VendorErrorOrigin? errorOrigin;
 
@@ -101,6 +106,7 @@ class VendorOnboardingState {
     bool? isCompleted,
     bool? isLoadingCourts,
     bool? isLoadingCourtDetails,
+    bool? onboardingCompleted,
     int? remoteFutsalId,
     String? errorMessage,
     VendorErrorOrigin? errorOrigin,
@@ -133,6 +139,7 @@ class VendorOnboardingState {
       isLoadingCourts: isLoadingCourts ?? this.isLoadingCourts,
       isLoadingCourtDetails:
           isLoadingCourtDetails ?? this.isLoadingCourtDetails,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       errorMessage: clearErrorMessage
           ? null
           : errorMessage ?? this.errorMessage,
@@ -157,6 +164,7 @@ class VendorOnboardingState {
           .toList(),
       'courts': courts.map((CourtDraft item) => item.toJson()).toList(),
       'remoteFutsalId': remoteFutsalId,
+      'onboardingCompleted': onboardingCompleted,
       'activeCourtId': activeCourtId,
       'lastSavedAt': lastSavedAt?.toIso8601String(),
     };
@@ -209,6 +217,7 @@ class VendorOnboardingState {
           .toList(),
       courts: courts,
       remoteFutsalId: _asInt(json['remoteFutsalId']),
+      onboardingCompleted: json['onboardingCompleted'] == true,
       activeCourtId: json['activeCourtId'] as String?,
       errorKeys: const <String>{},
       saveStatus: DraftSaveStatus.idle,

@@ -8,6 +8,7 @@ class ManualBookingDetails {
     required this.paymentStatus,
     required this.bookingStatus,
     required this.paymentNote,
+    this.paymentAmounts = const <String, double>{},
   });
 
   final String customerName;
@@ -19,4 +20,8 @@ class ManualBookingDetails {
   final String paymentStatus;
   final String bookingStatus;
   final String paymentNote;
+
+  /// Amount received now per method (`cash`, `online`), in the order entered;
+  /// methods that received nothing are left out. Empty: nothing received.
+  final Map<String, double> paymentAmounts;
 }

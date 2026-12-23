@@ -22,7 +22,6 @@ extension VendorOnboardingApiPayload on VendorOnboardingState {
       body.addAll(
         _futsalSubstepBody(futsal, resolvedMainStep, resolvedSubStep),
       );
-      body['package_id'] = _selectedPackageId(futsal);
     } else {
       body.addAll(_fullFutsalBody(futsal));
     }
@@ -107,8 +106,6 @@ Map<String, dynamic> _futsalSubstepBody(
           };
         case 1:
           return <String, dynamic>{'futsal_rules': futsal.futsalRules.trim()};
-        case 2:
-          return <String, dynamic>{'package_id': _selectedPackageId(futsal)};
       }
     case 2:
       switch (subStep) {
@@ -142,7 +139,6 @@ Map<String, dynamic> _fullFutsalBody(FutsalDraft futsal) {
     'longitude': _formatCoordinate(futsal.location.longitude),
     'cancellation_policy': futsal.cancellationPolicy.trim(),
     'futsal_rules': futsal.futsalRules.trim(),
-    'package_id': _selectedPackageId(futsal),
     'cover_image_id': _coverImageId(futsal),
     'gallery_image_ids': _galleryImageIds(futsal),
     'company_document_ids': _companyDocumentIds(futsal),
@@ -437,25 +433,6 @@ List<Map<String, dynamic>> _slotBodies(
         },
       )
       .toList();
-}
-
-int? _selectedPackageId(FutsalDraft futsal) {
-  return futsal.packageId ??
-      _packageIdFromPercent(futsal.commissionPercent) ??
-      1;
-}
-
-int? _packageIdFromPercent(double? percent) {
-  if (percent == null) return null;
-  final int rounded = percent.round();
-  switch (rounded) {
-    case 10:
-      return 1;
-    case 30:
-      return 2;
-    default:
-      return null;
-  }
 }
 
 Map<String, dynamic> _paymentQrBody(CourtDraft court) {

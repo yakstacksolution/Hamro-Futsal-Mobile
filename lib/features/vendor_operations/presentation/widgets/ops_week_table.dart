@@ -941,9 +941,28 @@ class _TableState extends State<_Table> {
           );
           // The day header, sticking under the page's pinned bar while the
           // rows scroll beneath it, so every slot keeps its date and time.
+          // The day names do not change while the page scrolls: built once
+          // and handed to the builder, so only the header's position, shadow
+          // and corner label follow the scroll.
+          final Widget days = Expanded(
+            child: SingleChildScrollView(
+              controller: _hHeader,
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: dayWidth * 7,
+                child: Row(
+                  children: <Widget>[
+                    for (int d = 0; d < 7; d++)
+                      SizedBox(width: dayWidth, child: _dayHeader(d)),
+                  ],
+                ),
+              ),
+            ),
+          );
           final Widget header = ValueListenableBuilder<double>(
             valueListenable: _stick,
-            builder: (BuildContext context, double stick, Widget? _) {
+            child: days,
+            builder: (BuildContext context, double stick, Widget? days) {
               return Positioned(
                 left: 0,
                 right: 0,
@@ -970,24 +989,7 @@ class _TableState extends State<_Table> {
                           _cornerLabel(stuck: stick > 0 && widget.weekInCorner),
                         ),
                       ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          controller: _hHeader,
-                          scrollDirection: Axis.horizontal,
-                          child: SizedBox(
-                            width: dayWidth * 7,
-                            child: Row(
-                              children: <Widget>[
-                                for (int d = 0; d < 7; d++)
-                                  SizedBox(
-                                    width: dayWidth,
-                                    child: _dayHeader(d),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
+                      days!,
                     ],
                   ),
                 ),

@@ -1,0 +1,31 @@
+{
+  "status": "success",
+  "message": "Packages fetched successfully.",
+  "data": {
+    "packages": [
+      {
+        "id": 2,
+        "name": "Growth",
+        "monthly_price": 1099,
+        "duration_months": 1,
+        "duration_label": "1 month",
+        "gross_price": 1099,
+        "final_price": 1099,
+        "discount_amount": 0,
+        "discount_percent": 0,
+        "discount_label": null,
+        "effective_monthly_price": 1099,
+        "save_percent": 0,
+        "badge": "Most popular",
+        "price_unit": "per_venue",
+        "trial_months": 3,
+        "has_trial": true,
+        "is_trial": false,
+        "commission_percent": 0,
+        "manual_commission_percentage": 0,
+        "is_popular": true,
+        "description": "<p>Balanced package for growing venues.</p>"
+      }
+    ]
+  }
+}

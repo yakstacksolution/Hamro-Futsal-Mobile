@@ -83,6 +83,7 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
         paymentType: manual.paymentType,
         paymentStatus: manual.paymentStatus,
         bookingStatus: manual.bookingStatus,
+        paymentAmounts: manual.paymentAmounts,
       ),
     );
     if (!mounted) return;

@@ -152,25 +152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account => 'Account';
 
   @override
-  String get financeAndPayouts => 'Finance & Payouts';
-
-  @override
   String get accountStatement => 'Statement';
-
-  @override
-  String get recentActivity => 'Recent activity';
-
-  @override
-  String get credit => 'Credit';
-
-  @override
-  String get debit => 'Debit';
-
-  @override
-  String get bookingDate => 'Booking date';
-
-  @override
-  String get recorded => 'Recorded';
 
   @override
   String get reference => 'Reference';
@@ -209,37 +191,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get futsalBooking => 'Futsal booking';
 
   @override
-  String get availableBalance => 'Available balance';
-
-  @override
   String get commissionPaid => 'Commission paid';
 
   @override
-  String get couldNotParseAccountFromServer =>
-      'Could not read your account from the server.';
-
-  @override
-  String get couldNotSubmitSettlementRequest =>
-      'Could not submit the settlement request.';
-
-  @override
-  String get pendingClearance => 'Pending clearance';
-
-  @override
   String get requestSettlement => 'Request Settlement';
-
-  @override
-  String get commissionPayable => 'Commission payable';
-
-  @override
-  String get payCommission => 'Pay Commission';
-
-  @override
-  String get commissionSettled =>
-      'Commission payment sent to Hamro Futsal for verification.';
-
-  @override
-  String get noCommissionDue => 'No commission due right now.';
 
   @override
   String get settlementNoteHint => 'Bank / wallet details, remarks…';
@@ -249,14 +204,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Settlement request sent to Hamro Futsal for approval.';
 
   @override
-  String get settlements => 'Settlements';
-
-  @override
   String get settlementAwaitingApproval =>
       'A settlement is already awaiting approval.';
-
-  @override
-  String get totalEarned => 'Total earned';
 
   @override
   String get totalSettled => 'Settled';
@@ -479,12 +428,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settlement => 'Settlement';
 
   @override
-  String get requestedAmount => 'Requested';
-
-  @override
-  String get stillClearing => 'still clearing';
-
-  @override
   String get requestedOn => 'Requested on';
 
   @override
@@ -497,22 +440,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maximumPayable => 'Maximum payable';
 
   @override
-  String get singleVenue => 'Single venue';
-
-  @override
   String get viewPaymentProof => 'View payment proof';
-
-  @override
-  String get viewProof => 'View proof';
-
-  @override
-  String get approvedAmount => 'Approved';
-
-  @override
-  String get txnShort => 'Txn';
-
-  @override
-  String get transactionReferenceCopied => 'Transaction reference copied.';
 
   @override
   String get balancedPackageForActiveFutsalOperations =>
@@ -577,9 +505,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookingTypeOnline => 'Online';
-
-  @override
-  String get bookingUnitSuffix => ' / booking';
 
   @override
   String get bookingAlerts => 'Booking Alerts';
@@ -704,13 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changePhoto => 'Change photo';
 
   @override
-  String get changeServicePlan => 'Change service plan?';
-
-  @override
-  String get changeServicePlanConfirmation =>
-      'Do you want to change your service plan? Your commission rate will be updated to the new plan.';
-
-  @override
   String get charge => 'Charge';
 
   @override
@@ -760,9 +678,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseVenue => 'Choose venue';
 
   @override
-  String get chooseYourPlan => 'Choose Your Plan';
-
-  @override
   String get clear => 'Clear';
 
   @override
@@ -802,13 +717,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get collectPaymentOrDepositBeforeABookingIsConfirmed =>
       'Collect payment or deposit before a booking is confirmed.';
-
-  @override
-  String get commissionPackageAndPlatformSupportDetails =>
-      'Commission package and platform support details';
-
-  @override
-  String get commissions => 'Commissions';
 
   @override
   String get companyDocs => 'Company Docs';
@@ -1031,10 +939,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get couldNotParsePaymentQrFromServer =>
       'Could not parse payment QR from server.';
-
-  @override
-  String get couldNotParsePublicPackagesFromServer =>
-      'Could not parse public packages from server.';
 
   @override
   String get couldNotParsePublicServicesFromServer =>
@@ -1286,7 +1190,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descriptionAboutYourCourt => 'Description about your court...';
 
   @override
-  String get descriptionAboutYourFutsal => 'Description about your futsal...';
+  String get descriptionAboutYourFutsal => 'Description about your venue...';
 
   @override
   String get designedAroundTheWayLocalPlayersActuallyBook =>
@@ -1363,11 +1267,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterCurrentPassword => 'Enter current password';
 
   @override
-  String get enterFutsalClubName => 'Enter futsal club name';
+  String get enterFutsalClubName => 'Enter venue name';
 
   @override
-  String get enterFutsalRegistrationNumber =>
-      'Enter Futsal registration number';
+  String get enterFutsalRegistrationNumber => 'Enter venue registration number';
 
   @override
   String get enterNewPassword => 'Enter new password';
@@ -1471,10 +1374,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullDay => 'Full day';
 
   @override
-  String get futsal => 'Futsal';
+  String get futsal => 'Venue';
 
   @override
-  String get futsalAddress => 'Futsal Address';
+  String get futsalAddress => 'Venue Address';
 
   @override
   String get futsalBookingSimplified => 'Futsal booking, simplified.';
@@ -1483,25 +1386,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get futsalBookings => 'Futsal Bookings';
 
   @override
-  String get futsalClubName => 'Futsal Club Name';
+  String get futsalClubName => 'Venue Name';
 
   @override
   String get futsalGmailCom => 'futsal@gmail.com';
 
   @override
-  String get futsalInformation => 'Futsal Information';
+  String get futsalInformation => 'Venue Information';
 
   @override
   String get futsalName => 'Futsal Name';
 
   @override
-  String get futsalPortfolio => 'Futsal Portfolio';
+  String get futsalPortfolio => 'Venues Portfolio';
 
   @override
   String get futsalRules => 'Futsal Rules';
 
   @override
-  String get futsalSteps => 'Futsal Steps';
+  String get futsalSteps => 'Venue Steps';
 
   @override
   String get gallery => 'Gallery';
@@ -1632,7 +1535,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get highlightWhatYourFutsalOffers =>
-      'Highlight what your futsal offers';
+      'Highlight what your venue offers';
 
   @override
   String get holidayDates => 'Holiday dates';
@@ -1705,7 +1608,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidCreateFutsalResponseFromServer =>
-      'Invalid create futsal response from server.';
+      'Invalid create venue response from server.';
 
   @override
   String get invalidProfileResponseFromServer =>
@@ -1747,7 +1650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listYourFutsalHouseRulesForPlayers =>
-      'List your futsal house rules for players...';
+      'List your venue house rules for players...';
 
   @override
   String get loadingAvailableCoupons => 'Loading available coupons…';
@@ -1895,7 +1798,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newExpense => 'New Expense';
 
   @override
-  String get newFutsal => 'New Futsal';
+  String get newFutsal => 'New Venue';
 
   @override
   String get newRental => 'New rental';
@@ -2214,10 +2117,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick the operational package that fits your business.';
 
   @override
-  String get platformCommissionAndCommercialTerms =>
-      'Platform commission and commercial terms.';
-
-  @override
   String get playerFacingFacilitiesForThisCourt =>
       'Player-facing facilities for this court.';
 
@@ -2248,9 +2147,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get policyAndRules => 'Policy & Rules';
 
   @override
-  String get popular => 'Popular';
-
-  @override
   String get preferences => 'Preferences';
 
   @override
@@ -2268,10 +2164,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get primaryBusinessThumbnailForTheFutsalListing =>
-      'Primary business thumbnail for the futsal listing.';
+      'Primary business thumbnail for the venue listing.';
 
   @override
-  String get primaryFutsalCoverImage => 'Primary futsal cover image.';
+  String get primaryFutsalCoverImage => 'Primary venue cover image.';
 
   @override
   String get privacyFirst => 'Privacy First';
@@ -2366,8 +2262,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refundCancellationPolicyCompact => 'Refund/Cancellation Policy';
 
   @override
-  String get refundCancellationPolicyFutsalRulesAndCommissions =>
-      'Refund/cancellation policy, futsal rules, and commissions.';
+  String get refundCancellationPolicyAndFutsalRules =>
+      'Refund/cancellation policy and venue rules.';
 
   @override
   String get refundableSecurityDeposit => 'Refundable security deposit';
@@ -2764,12 +2660,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tell customers about this court';
 
   @override
-  String get tellCustomersAboutYourFutsal =>
-      'Tell customers about your futsal.';
+  String get tellCustomersAboutYourFutsal => 'Tell customers about your venue.';
 
   @override
   String get tellCustomersAboutYourFutsalSubtitle =>
-      'Tell customers about your futsal';
+      'Tell customers about your venue';
 
   @override
   String get text10Steps => '10% steps';
@@ -2975,7 +2870,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadThePrimaryCoverImageForYourFutsalListing =>
-      'Upload the primary cover image for your futsal listing.';
+      'Upload the primary cover image for your venue listing.';
 
   @override
   String get uploadTheQrUsedToCollectAdvancePayment =>
@@ -2987,7 +2882,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get uploadYourFutsalBusinessMediaAndDocuments =>
-      'Upload your futsal business media and documents.';
+      'Upload your venue business media and documents.';
 
   @override
   String get use8Characters => 'Use 8+ characters';
@@ -3086,6 +2981,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get upNext => 'Up next';
+
+  @override
+  String get watchOnYouTube => 'Watch on YouTube';
 
   @override
   String get couldNotLoadVideos => 'Could not load videos.';
@@ -3201,7 +3099,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourTeam => 'Your team';
 
   @override
-  String get yourVenues => 'Your Venues';
+  String get yourVenues => 'Your Sports Venues';
 
   @override
   String get accountType => 'Account Type';
@@ -3480,9 +3378,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get weekendOfferNotification =>
       'Book any morning slot this weekend and save 15%.';
-
-  @override
-  String get yesChange => 'Yes, change';
 
   @override
   String get yesterday => 'Yesterday';
@@ -5710,6 +5605,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterValidPhoneNumber => 'Enter a valid phone number';
 
   @override
+  String get advancedPayment => 'Advanced payment';
+
+  @override
   String get amountReceivedNpr => 'Amount received (NPR)';
 
   @override
@@ -6098,11 +5996,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get provideFutsalName => 'Please provide the name of your futsal.';
+  String get provideFutsalName => 'Please provide the name of your venue.';
 
   @override
   String get uniqueSlugRequired =>
-      'A unique slug is required for your futsal profile.';
+      'A unique slug is required for your venue profile.';
 
   @override
   String get slugInvalidCharacters =>
@@ -6122,15 +6020,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get provideFutsalDescription =>
-      'Please provide a description for your futsal.';
+      'Please provide a description for your venue.';
 
   @override
   String get enterCompleteFutsalAddress =>
-      'Please enter the complete address of your futsal.';
+      'Please enter the complete address of your venue.';
 
   @override
   String get specifyFutsalExactLocation =>
-      'Please specify the exact location of your futsal.';
+      'Please specify the exact location of your venue.';
 
   @override
   String get provideLongitudeAndLatitude =>
@@ -6138,26 +6036,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectAtLeastOneFutsalAmenityOrFeature =>
-      'Please select at least one amenity or feature for your futsal.';
+      'Please select at least one amenity or feature for your venue.';
 
   @override
   String get specifyCancellationPolicy =>
       'Please specify your cancellation policy.';
 
   @override
-  String get provideFutsalRules => 'Please provide the rules for your futsal.';
-
-  @override
-  String get specifyCommissionPercentage =>
-      'Please specify the commission percentage.';
+  String get provideFutsalRules => 'Please provide the rules for your venue.';
 
   @override
   String get uploadFutsalCoverImage =>
-      'Please upload a cover image for your futsal.';
+      'Please upload a cover image for your venue.';
 
   @override
   String get uploadAtLeastOneGalleryImage =>
-      'Please upload at least one image to the futsal gallery.';
+      'Please upload at least one image to the venue gallery.';
 
   @override
   String get uploadRequiredCompanyDocuments =>
@@ -6239,11 +6133,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createFutsalVenueFirst =>
-      'Create your futsal venue first — courts are added to a saved venue.';
+      'Create your venue first — courts are added to a saved venue.';
 
   @override
   String get finishFutsalStepsBeforeCourts =>
-      'Finish every futsal step before setting up courts.';
+      'Finish every venue step before setting up courts.';
 
   @override
   String get next => 'Next';
@@ -6306,7 +6200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completeAndSaveFutsalBeforeAddingCourts =>
-      'Complete and save the futsal venue before adding courts.';
+      'Complete and save the venue before adding courts.';
 
   @override
   String get mediaLibrary => 'Media Library';
@@ -6450,20 +6344,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a name for your first court. You can change it later.\nMake sure to use a proper standard name for the court.';
 
   @override
-  String get courtSetupSentenceCase => 'Court setup';
+  String get courtSetupSentenceCase => 'Sports Court Setup';
 
   @override
-  String get futsalSetup => 'Futsal setup';
+  String get futsalSetup => 'Sports Venue Setup';
 
   @override
-  String get courtDetailsAndBookingSetup => 'Court details and booking setup';
+  String get courtDetailsAndBookingSetup =>
+      'Sports court details and booking setup';
 
   @override
-  String get businessProfileAndLocation => 'Business profile and location';
+  String get businessProfileAndLocation => 'Sports venue profile and location';
 
   @override
   String futsalStatusLabel(String status) {
-    return 'Futsal $status';
+    return 'Venue $status';
   }
 
   @override
@@ -6471,8 +6366,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count courts',
-      one: '$count court',
+      other: '$count sports courts',
+      one: '$count sports court',
     );
     return '$_temp0';
   }
@@ -6486,23 +6381,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingMatchFormats => 'Loading match formats...';
-
-  @override
-  String get basicPlanDescriptionHtml =>
-      '<ul><li>Basic listing</li><li>Standard visibility</li><li>Email support</li></ul>';
-
-  @override
-  String get standardPlanDescriptionHtml =>
-      '<ul><li>Priority support</li><li>Featured listing</li><li>Activity logs</li><li>Detailed reports</li></ul>';
-
-  @override
-  String planPercentLabel(int percent) {
-    return 'Plan $percent%';
-  }
-
-  @override
-  String get defaultPackageDescriptionHtml =>
-      '<p>Platform support based on selected package</p>';
 
   @override
   String get playerFacingFacilitiesAtCourt =>
@@ -10136,51 +10014,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Try a different word, or browse the other sections.';
 
   @override
-  String get bookingIncome => 'Booking income';
-
-  @override
-  String get opponentMatchIncome => 'Opponent match income';
-
-  @override
-  String get platformCommission => 'Platform commission';
-
-  @override
-  String get settlementPayout => 'Settlement payout';
-
-  @override
-  String get refund => 'Refund';
-
-  @override
-  String get adjustment => 'Adjustment';
-
-  @override
-  String get processing => 'Processing';
-
-  @override
-  String get failed => 'Failed';
-
-  @override
-  String get enterAValidAmount => 'Enter a valid amount.';
-
-  @override
-  String amountCantExceed(String amount) {
-    return 'Amount can\'t exceed $amount.';
-  }
-
-  @override
-  String settleTheFull(String amount) {
-    return 'Settle the full $amount.';
-  }
-
-  @override
-  String uploadReceiptBeforeSubmittingMax(int maxSizeMb) {
-    return 'Upload the payment receipt before submitting (max $maxSizeMb MB).';
-  }
-
-  @override
-  String get allFutsals => 'All futsals';
-
-  @override
   String proofTypesMaxSize(String types, int maxSizeMb) {
     return '$types · Max $maxSizeMb MB';
   }
@@ -10189,25 +10022,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanAndPay => 'Scan and pay';
 
   @override
-  String get sendCommissionUsingQr =>
-      'Send the commission to Hamro Futsal using this QR.';
-
-  @override
-  String get commissionToPay => 'Commission to pay';
-
-  @override
   String get confirmThePayment => 'Confirm the payment';
 
   @override
   String get enterWhatYouSentAndAttachReceipt =>
       'Enter what you sent and attach the receipt as proof.';
-
-  @override
-  String get commissionAmountNpr => 'Commission amount (NPR)';
-
-  @override
-  String get fullCommissionInOneRequest =>
-      'The full commission must be paid in one request.';
 
   @override
   String get transactionReference => 'Transaction reference';
@@ -10229,14 +10048,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submitting => 'Submitting…';
 
   @override
-  String get submitCommissionPayment => 'Submit Commission Payment';
-
-  @override
-  String fileSizeBytes(int bytes) {
-    return '$bytes B';
-  }
-
-  @override
   String get uploadPaymentProof => 'Upload payment proof';
 
   @override
@@ -10244,71 +10055,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Upload the payment receipt before submitting.';
 
   @override
-  String get noAccountActivityYet => 'No account activity yet';
-
-  @override
-  String get accountActivityWillAppearHere =>
-      'Booking income, platform commission and payouts will appear here.';
-
-  @override
   String get manage => 'Manage';
-
-  @override
-  String get commissionPaymentNotAvailable =>
-      'Commission payment is not available right now.';
-
-  @override
-  String get futsalBreakdown => 'Futsal breakdown';
-
-  @override
-  String get futsalBreakdownTitle => 'Futsal Breakdown';
-
-  @override
-  String futsalCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count futsals',
-      one: '$count futsal',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get noSettlementsYet => 'No settlements yet';
-
-  @override
-  String settlementsInProgress(int inProgress, int total) {
-    return '$inProgress in progress · $total total';
-  }
-
-  @override
-  String settlementsTotal(int total) {
-    return '$total total';
-  }
-
-  @override
-  String get noFutsalsYet => 'No futsals yet';
-
-  @override
-  String get futsalBalancesWillAppearHere =>
-      'Balances for each of your futsals will appear here.';
-
-  @override
-  String get noCommissionDueForFutsal =>
-      'No commission due for this futsal yet.';
-
-  @override
-  String get settlementNotAvailableForFutsal =>
-      'Settlement is not available for this futsal yet.';
-
-  @override
-  String get couldNotLoadFutsalBreakdown =>
-      'Could not load the futsal breakdown.';
-
-  @override
-  String get requestSettlementEmptyMessage =>
-      'Request a settlement and Hamro Futsal will pay your balance out to you.';
 
   @override
   String get scanAnyQrToPay => 'Scan any QR to pay';
@@ -10318,9 +10065,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payTo => 'Pay to';
-
-  @override
-  String get phoneNumberCopied => 'Phone number copied.';
 
   @override
   String get chooseAnExistingPhoto => 'Choose an existing photo';
@@ -10442,5 +10186,330 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '$count saved venue',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get services => 'Services';
+
+  @override
+  String get planOneMonth => '1 Month';
+
+  @override
+  String get planSixMonths => '6 Months';
+
+  @override
+  String get planOneYear => '1 Year';
+
+  @override
+  String get perVenue => 'per venue';
+
+  @override
+  String pricePerMonth(String amount) {
+    return '$amount/month';
+  }
+
+  @override
+  String savePercent(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String get mostPopular => 'Most popular';
+
+  @override
+  String get bestValue => 'Best value';
+
+  @override
+  String get chooseVenuesToPaySubtitle =>
+      'Pay for the venues you pick, or for every venue at once.';
+
+  @override
+  String get payPerVenue => 'Per venue';
+
+  @override
+  String get payAllAtOnce => 'All at once';
+
+  @override
+  String allVenuesIncluded(int count) {
+    return 'All $count venues are included in this payment.';
+  }
+
+  @override
+  String get planExpired => 'Plan expired';
+
+  @override
+  String get amountToPay => 'Amount to pay';
+
+  @override
+  String planForVenues(String plan, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count venues',
+      one: '$count venue',
+    );
+    return '$plan × $_temp0';
+  }
+
+  @override
+  String get sendServicePaymentUsingQr =>
+      'Send the amount to Hamro Futsal using this QR.';
+
+  @override
+  String get submitServicePayment => 'Submit payment';
+
+  @override
+  String get selectAtLeastOneVenueToPay =>
+      'Select at least one venue to pay for.';
+
+  @override
+  String get servicePaymentSubmitted =>
+      'Payment sent for verification. The plan starts once it is approved.';
+
+  @override
+  String get paymentHistory => 'Payment history';
+
+  @override
+  String get noServicePaymentsYet => 'No payments yet';
+
+  @override
+  String get servicePaymentsAppearHere => 'Plans you pay for will appear here.';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String paidOnDate(String date) {
+    return 'Paid $date';
+  }
+
+  @override
+  String get freeTrial => 'Free trial';
+
+  @override
+  String get planActive => 'Plan active';
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+      zero: 'Ends today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String endsOnDate(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String endedOnDate(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String venuesCoveredCount(int covered, int total) {
+    return '$covered of $total venues covered';
+  }
+
+  @override
+  String get upgradeYourServicePlan => 'Upgrade your service plan';
+
+  @override
+  String get upgradeYourServicePlanSubtitle =>
+      'Choose how long to pay for. Prices are per venue.';
+
+  @override
+  String get whoIsThisPaymentFor => 'Who is this payment for?';
+
+  @override
+  String get continueToPay => 'Continue to pay';
+
+  @override
+  String paymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+      zero: 'No payments yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String awaitingVerificationCount(int count) {
+    return '$count awaiting verification';
+  }
+
+  @override
+  String proofFileTooLarge(int maxSizeMb) {
+    return 'The file is larger than $maxSizeMb MB. Choose a smaller one.';
+  }
+
+  @override
+  String get couldNotReadProofFile =>
+      'Could not read that file. Try another one.';
+
+  @override
+  String get paymentPendingForVenues =>
+      'A payment for these venues is already awaiting verification.';
+
+  @override
+  String get venueCoverage => 'Venue coverage';
+
+  @override
+  String get upgradePlan => 'Upgrade plan';
+
+  @override
+  String get payForServices => 'Pay for services';
+
+  @override
+  String get serviceAmountNpr => 'Amount (NPR)';
+
+  @override
+  String get fullServiceAmountInOnePayment =>
+      'The full amount is paid in one payment.';
+
+  @override
+  String get venuesOnTrial => 'On trial';
+
+  @override
+  String get venueRules => 'Venue Rules';
+
+  @override
+  String get couldNotReadServicesResponse =>
+      'Couldn\'t read the server\'s reply. Please try again.';
+
+  @override
+  String get paymentDetails => 'Payment details';
+
+  @override
+  String get couldNotLoadServicePayments => 'Couldn\'t load service payments';
+
+  @override
+  String get servicePaymentUnderReviewHint =>
+      'We\'re checking this payment. The plan starts once it\'s verified.';
+
+  @override
+  String get plan => 'Plan';
+
+  @override
+  String get reviewedOn => 'Reviewed on';
+
+  @override
+  String get amountDue => 'Amount due';
+
+  @override
+  String get plansCreated => 'Plans created';
+
+  @override
+  String get viewReceipt => 'View receipt';
+
+  @override
+  String get couldNotLoadReceipt => 'Couldn\'t load the receipt';
+
+  @override
+  String get couldNotLoadServices => 'Couldn\'t load your services';
+
+  @override
+  String get testAccountNeverBlocked =>
+      'Test account: bookings are never blocked.';
+
+  @override
+  String get venuesUnderReviewSkipped =>
+      'Venues with a payment under review are skipped.';
+
+  @override
+  String get planScheduled => 'Plan scheduled';
+
+  @override
+  String get noPlan => 'No plan';
+
+  @override
+  String startsOnDate(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String get renewPlan => 'Renew plan';
+
+  @override
+  String get notCovered => 'Not covered';
+
+  @override
+  String get noVenuesToCover =>
+      'No venues yet. Add a venue to choose a plan for it.';
+
+  @override
+  String get paymentUnderReview => 'Payment under review';
+
+  @override
+  String bonusDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count trial days',
+      one: '+1 trial day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get datesAreEstimates =>
+      'Dates are estimates; they\'re confirmed when the payment is verified.';
+
+  @override
+  String get noPlansAvailable => 'No plans are available right now.';
+
+  @override
+  String get planRenewalNeeded => 'Plan renewal needed';
+
+  @override
+  String get planRenewalNeededMessage =>
+      'This venue\'s service plan has ended. Renew it to keep taking bookings.';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get submitted => 'Submitted';
+
+  @override
+  String get coverage => 'Coverage';
+
+  @override
+  String get pricePerVenue => 'Price per venue';
+
+  @override
+  String get referenceCopied => 'Reference copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get pdfReceipt => 'PDF receipt';
+
+  @override
+  String get endingSoon => 'Ending soon';
+
+  @override
+  String renewalStartsOn(String date) {
+    return 'Renewal starts $date';
+  }
+
+  @override
+  String get noPlanForVenueYet => 'No plan yet. Choose one below.';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String showAllCount(int count) {
+    return 'Show all ($count)';
   }
 }

@@ -69,15 +69,7 @@ final class StringConstants {
   static String get whichTeamWillPlay => _s.whichTeamWillPlay;
   static String get yourTeamShare => _s.yourTeamShare;
   static String get account => _s.account;
-  static String get financeAndPayouts => _s.financeAndPayouts;
   static String get accountStatement => _s.accountStatement;
-  static String get recentActivity => _s.recentActivity;
-
-  static String get credit => _s.credit;
-  static String get debit => _s.debit;
-
-  static String get bookingDate => _s.bookingDate;
-  static String get recorded => _s.recorded;
 
   static String get reference => _s.reference;
   static String get bookedOn => _s.bookedOn;
@@ -93,23 +85,11 @@ final class StringConstants {
 
   static String get customerBooking => _s.customerBooking;
   static String get futsalBooking => _s.futsalBooking;
-  static String get availableBalance => _s.availableBalance;
   static String get commissionPaid => _s.commissionPaid;
-  static String get couldNotParseAccountFromServer =>
-      _s.couldNotParseAccountFromServer;
-  static String get couldNotSubmitSettlementRequest =>
-      _s.couldNotSubmitSettlementRequest;
-  static String get pendingClearance => _s.pendingClearance;
   static String get requestSettlement => _s.requestSettlement;
-  static String get commissionPayable => _s.commissionPayable;
-  static String get payCommission => _s.payCommission;
-  static String get commissionSettled => _s.commissionSettled;
-  static String get noCommissionDue => _s.noCommissionDue;
   static String get settlementNoteHint => _s.settlementNoteHint;
   static String get settlementRequestSubmitted => _s.settlementRequestSubmitted;
-  static String get settlements => _s.settlements;
   static String get settlementAwaitingApproval => _s.settlementAwaitingApproval;
-  static String get totalEarned => _s.totalEarned;
   static String get totalSettled => _s.totalSettled;
   static String get active => _s.active;
   static String get courtStatus => _s.courtStatus;
@@ -192,18 +172,11 @@ final class StringConstants {
   static String get balanceDue => _s.balanceDue;
   static String get paidAmount => _s.paidAmount;
   static String get settlement => _s.settlement;
-  static String get requestedAmount => _s.requestedAmount;
-  static String get stillClearing => _s.stillClearing;
   static String get requestedOn => _s.requestedOn;
   static String get paidOn => _s.paidOn;
   static String get updatedOn => _s.updatedOn;
   static String get maximumPayable => _s.maximumPayable;
-  static String get singleVenue => _s.singleVenue;
   static String get viewPaymentProof => _s.viewPaymentProof;
-  static String get viewProof => _s.viewProof;
-  static String get approvedAmount => _s.approvedAmount;
-  static String get txnShort => _s.txnShort;
-  static String get transactionReferenceCopied => _s.transactionReferenceCopied;
   static String get balancedPackageForActiveFutsalOperations =>
       _s.balancedPackageForActiveFutsalOperations;
   static String get basePrice => _s.basePrice;
@@ -227,7 +200,6 @@ final class StringConstants {
   static String get manualBooking => _s.manualBooking;
   static String get bookingTypeManual => _s.bookingTypeManual;
   static String get bookingTypeOnline => _s.bookingTypeOnline;
-  static String get bookingUnitSuffix => _s.bookingUnitSuffix;
   static String get bookingAlerts => _s.bookingAlerts;
   static String get bookingAndCancellationTerms =>
       _s.bookingAndCancellationTerms;
@@ -272,9 +244,6 @@ final class StringConstants {
   static String get changeImage => _s.changeImage;
   static String get changePassword => _s.changePassword;
   static String get changePhoto => _s.changePhoto;
-  static String get changeServicePlan => _s.changeServicePlan;
-  static String get changeServicePlanConfirmation =>
-      _s.changeServicePlanConfirmation;
   static String get charge => _s.charge;
   static String get chargePerUnitPerHour => _s.chargePerUnitPerHour;
   static String get chat => _s.chat;
@@ -294,7 +263,6 @@ final class StringConstants {
   static String get chooseThePackageThatMatchesYourCurrentStageAndOp2398b90f =>
       _s.chooseThePackageThatMatchesYourCurrentStageAndOp2398b90f;
   static String get chooseVenue => _s.chooseVenue;
-  static String get chooseYourPlan => _s.chooseYourPlan;
   static String get clear => _s.clear;
   static String get clearAll => _s.clearAll;
   static String get clearFormat => _s.clearFormat;
@@ -310,9 +278,6 @@ final class StringConstants {
   static String get collectNow => _s.collectNow;
   static String get collectPaymentOrDepositBeforeABookingIsConfirmed =>
       _s.collectPaymentOrDepositBeforeABookingIsConfirmed;
-  static String get commissionPackageAndPlatformSupportDetails =>
-      _s.commissionPackageAndPlatformSupportDetails;
-  static String get commissions => _s.commissions;
   static String get companyDocs => _s.companyDocs;
   static String get companyDocuments => _s.companyDocuments;
   static String get completeCourtDetails => _s.completeCourtDetails;
@@ -405,8 +370,6 @@ final class StringConstants {
       _s.couldNotParseReviewsFromServer;
   static String get couldNotParsePaymentQrFromServer =>
       _s.couldNotParsePaymentQrFromServer;
-  static String get couldNotParsePublicPackagesFromServer =>
-      _s.couldNotParsePublicPackagesFromServer;
   static String get couldNotParsePublicServicesFromServer =>
       _s.couldNotParsePublicServicesFromServer;
   static String get couldNotParsePublicTemplatesFromServer =>
@@ -859,8 +822,6 @@ final class StringConstants {
       _s.pickCorrectedFileToReplacePrefix;
   static String get pickTheOperationalPackageThatFitsYourBusiness =>
       _s.pickTheOperationalPackageThatFitsYourBusiness;
-  static String get platformCommissionAndCommercialTerms =>
-      _s.platformCommissionAndCommercialTerms;
   static String get playerFacingFacilitiesForThisCourt =>
       _s.playerFacingFacilitiesForThisCourt;
   static String get playerOptions => _s.playerOptions;
@@ -873,7 +834,6 @@ final class StringConstants {
   static String get pngJpgJpegWebp => _s.pngJpgJpegWebp;
   static String get policies => _s.policies;
   static String get policyAndRules => _s.policyAndRules;
-  static String get popular => _s.popular;
   static String get preferences => _s.preferences;
   static String get price => _s.price;
   static String get priceBreakdown => _s.priceBreakdown;
@@ -917,8 +877,6 @@ final class StringConstants {
   static String get refundCancellationPolicy => _s.refundCancellationPolicy;
   static String get refundCancellationPolicyCompact =>
       _s.refundCancellationPolicyCompact;
-  static String get refundCancellationPolicyFutsalRulesAndCommissions =>
-      _s.refundCancellationPolicyFutsalRulesAndCommissions;
   static String get refundableSecurityDeposit => _s.refundableSecurityDeposit;
   static String get registrationNumberExample => _s.registrationNumberExample;
   static String get registrationNumber => _s.registrationNumber;
@@ -1193,6 +1151,7 @@ final class StringConstants {
   static String get vendorVideosSubtitle => _s.vendorVideosSubtitle;
   static String get moreVideos => _s.moreVideos;
   static String get upNext => _s.upNext;
+  static String get watchOnYouTube => _s.watchOnYouTube;
   static String get couldNotLoadVideos => _s.couldNotLoadVideos;
   static String get couldNotParseVideosFromServer =>
       _s.couldNotParseVideosFromServer;
@@ -1333,7 +1292,6 @@ final class StringConstants {
   static String get unread => _s.unread;
   static String get weekendOffer => _s.weekendOffer;
   static String get weekendOfferNotification => _s.weekendOfferNotification;
-  static String get yesChange => _s.yesChange;
   static String get yesterday => _s.yesterday;
   static String get youHaveReadEveryNotification =>
       _s.youHaveReadEveryNotification;
@@ -2090,6 +2048,7 @@ final class StringConstants {
   static String get enterCustomerName => _s.enterCustomerName;
   static String get enterCustomerPhone => _s.enterCustomerPhone;
   static String get enterValidPhoneNumber => _s.enterValidPhoneNumber;
+  static String get advancedPayment => _s.advancedPayment;
   static String get amountReceivedNpr => _s.amountReceivedNpr;
   static String get enterAmountOrRemovePayment => _s.enterAmountOrRemovePayment;
   static String get addPaymentRemark => _s.addPaymentRemark;
@@ -2231,8 +2190,6 @@ final class StringConstants {
       _s.selectAtLeastOneFutsalAmenityOrFeature;
   static String get specifyCancellationPolicy => _s.specifyCancellationPolicy;
   static String get provideFutsalRules => _s.provideFutsalRules;
-  static String get specifyCommissionPercentage =>
-      _s.specifyCommissionPercentage;
   static String get uploadFutsalCoverImage => _s.uploadFutsalCoverImage;
   static String get uploadAtLeastOneGalleryImage =>
       _s.uploadAtLeastOneGalleryImage;
@@ -2347,12 +2304,6 @@ final class StringConstants {
       _s.onboardingProgressSavedBeforeHome;
   static String get loadingCourtTypes => _s.loadingCourtTypes;
   static String get loadingMatchFormats => _s.loadingMatchFormats;
-  static String get basicPlanDescriptionHtml => _s.basicPlanDescriptionHtml;
-  static String get standardPlanDescriptionHtml =>
-      _s.standardPlanDescriptionHtml;
-  static String planPercentLabel(int percent) => _s.planPercentLabel(percent);
-  static String get defaultPackageDescriptionHtml =>
-      _s.defaultPackageDescriptionHtml;
   static String get playerFacingFacilitiesAtCourt =>
       _s.playerFacingFacilitiesAtCourt;
   static String get courtSpecificServicesAndEquipment =>
@@ -3584,31 +3535,12 @@ final class StringConstants {
   static String get searchFaqsAndGuides => _s.searchFaqsAndGuides;
   static String noResultsFor(String query) => _s.noResultsFor(query);
   static String get tryDifferentWordOrBrowse => _s.tryDifferentWordOrBrowse;
-  // Account & settlements
-  static String get bookingIncome => _s.bookingIncome;
-  static String get opponentMatchIncome => _s.opponentMatchIncome;
-  static String get platformCommission => _s.platformCommission;
-  static String get settlementPayout => _s.settlementPayout;
-  static String get refund => _s.refund;
-  static String get adjustment => _s.adjustment;
-  static String get processing => _s.processing;
-  static String get failed => _s.failed;
-  static String get enterAValidAmount => _s.enterAValidAmount;
-  static String amountCantExceed(String amount) => _s.amountCantExceed(amount);
-  static String settleTheFull(String amount) => _s.settleTheFull(amount);
-  static String uploadReceiptBeforeSubmittingMax(int maxSizeMb) =>
-      _s.uploadReceiptBeforeSubmittingMax(maxSizeMb);
-  static String get allFutsals => _s.allFutsals;
   static String proofTypesMaxSize(String types, int maxSizeMb) =>
       _s.proofTypesMaxSize(types, maxSizeMb);
   static String get scanAndPay => _s.scanAndPay;
-  static String get sendCommissionUsingQr => _s.sendCommissionUsingQr;
-  static String get commissionToPay => _s.commissionToPay;
   static String get confirmThePayment => _s.confirmThePayment;
   static String get enterWhatYouSentAndAttachReceipt =>
       _s.enterWhatYouSentAndAttachReceipt;
-  static String get commissionAmountNpr => _s.commissionAmountNpr;
-  static String get fullCommissionInOneRequest => _s.fullCommissionInOneRequest;
   static String get transactionReference => _s.transactionReference;
   static String get transactionReferenceHint => _s.transactionReferenceHint;
   static String get enterPaymentTransactionReference =>
@@ -3616,38 +3548,13 @@ final class StringConstants {
   static String get noteOptional => _s.noteOptional;
   static String get paymentRemark => _s.paymentRemark;
   static String get submitting => _s.submitting;
-  static String get submitCommissionPayment => _s.submitCommissionPayment;
-  static String fileSizeBytes(int bytes) => _s.fileSizeBytes(bytes);
   static String get uploadPaymentProof => _s.uploadPaymentProof;
   static String get uploadReceiptBeforeSubmitting =>
       _s.uploadReceiptBeforeSubmitting;
-  static String get noAccountActivityYet => _s.noAccountActivityYet;
-  static String get accountActivityWillAppearHere =>
-      _s.accountActivityWillAppearHere;
   static String get manage => _s.manage;
-  static String get commissionPaymentNotAvailable =>
-      _s.commissionPaymentNotAvailable;
-  static String get futsalBreakdown => _s.futsalBreakdown;
-  static String get futsalBreakdownTitle => _s.futsalBreakdownTitle;
-  static String futsalCount(int count) => _s.futsalCount(count);
-  static String get noSettlementsYet => _s.noSettlementsYet;
-  static String settlementsInProgress(int inProgress, int total) =>
-      _s.settlementsInProgress(inProgress, total);
-  static String settlementsTotal(int total) => _s.settlementsTotal(total);
-  static String get noFutsalsYet => _s.noFutsalsYet;
-  static String get futsalBalancesWillAppearHere =>
-      _s.futsalBalancesWillAppearHere;
-  static String get noCommissionDueForFutsal => _s.noCommissionDueForFutsal;
-  static String get settlementNotAvailableForFutsal =>
-      _s.settlementNotAvailableForFutsal;
-  static String get couldNotLoadFutsalBreakdown =>
-      _s.couldNotLoadFutsalBreakdown;
-  static String get requestSettlementEmptyMessage =>
-      _s.requestSettlementEmptyMessage;
   static String get scanAnyQrToPay => _s.scanAnyQrToPay;
   static String get scanToPay => _s.scanToPay;
   static String get payTo => _s.payTo;
-  static String get phoneNumberCopied => _s.phoneNumberCopied;
   static String get chooseAnExistingPhoto => _s.chooseAnExistingPhoto;
   static String get takeAPhotoNow => _s.takeAPhotoNow;
   static String get browseYourDocuments => _s.browseYourDocuments;
@@ -3681,4 +3588,101 @@ final class StringConstants {
   static String daysAgoPlural(int days) => _s.daysAgoPlural(days);
   static String get venuesYouSaveForLater => _s.venuesYouSaveForLater;
   static String savedVenuesCount(int count) => _s.savedVenuesCount(count);
+
+  // Services
+  static String get services => _s.services;
+  static String get planOneMonth => _s.planOneMonth;
+  static String get planSixMonths => _s.planSixMonths;
+  static String get planOneYear => _s.planOneYear;
+  static String get perVenue => _s.perVenue;
+  static String pricePerMonth(String amount) => _s.pricePerMonth(amount);
+  static String savePercent(int percent) => _s.savePercent(percent);
+  static String get mostPopular => _s.mostPopular;
+  static String get bestValue => _s.bestValue;
+  static String get chooseVenuesToPaySubtitle => _s.chooseVenuesToPaySubtitle;
+  static String get payPerVenue => _s.payPerVenue;
+  static String get payAllAtOnce => _s.payAllAtOnce;
+  static String allVenuesIncluded(int count) => _s.allVenuesIncluded(count);
+  static String get planExpired => _s.planExpired;
+  static String get amountToPay => _s.amountToPay;
+  static String planForVenues(String plan, int count) =>
+      _s.planForVenues(plan, count);
+  static String get sendServicePaymentUsingQr => _s.sendServicePaymentUsingQr;
+  static String get submitServicePayment => _s.submitServicePayment;
+  static String get selectAtLeastOneVenueToPay => _s.selectAtLeastOneVenueToPay;
+  static String get servicePaymentSubmitted => _s.servicePaymentSubmitted;
+  static String get paymentHistory => _s.paymentHistory;
+  static String get noServicePaymentsYet => _s.noServicePaymentsYet;
+  static String get servicePaymentsAppearHere => _s.servicePaymentsAppearHere;
+  static String get verified => _s.verified;
+  static String paidOnDate(String date) => _s.paidOnDate(date);
+  static String get freeTrial => _s.freeTrial;
+  static String get planActive => _s.planActive;
+  static String daysLeft(int count) => _s.daysLeft(count);
+  static String endsOnDate(String date) => _s.endsOnDate(date);
+  static String endedOnDate(String date) => _s.endedOnDate(date);
+  static String venuesCoveredCount(int covered, int total) =>
+      _s.venuesCoveredCount(covered, total);
+  static String get upgradeYourServicePlan => _s.upgradeYourServicePlan;
+  static String get upgradeYourServicePlanSubtitle =>
+      _s.upgradeYourServicePlanSubtitle;
+  static String get whoIsThisPaymentFor => _s.whoIsThisPaymentFor;
+  static String get continueToPay => _s.continueToPay;
+  static String paymentsCount(int count) => _s.paymentsCount(count);
+  static String awaitingVerificationCount(int count) =>
+      _s.awaitingVerificationCount(count);
+  static String proofFileTooLarge(int maxSizeMb) =>
+      _s.proofFileTooLarge(maxSizeMb);
+  static String get couldNotReadProofFile => _s.couldNotReadProofFile;
+  static String get paymentPendingForVenues => _s.paymentPendingForVenues;
+  static String get venueCoverage => _s.venueCoverage;
+  static String get upgradePlan => _s.upgradePlan;
+  static String get payForServices => _s.payForServices;
+  static String get serviceAmountNpr => _s.serviceAmountNpr;
+  static String get fullServiceAmountInOnePayment =>
+      _s.fullServiceAmountInOnePayment;
+  static String get venuesOnTrial => _s.venuesOnTrial;
+  static String get refundCancellationPolicyAndFutsalRules =>
+      _s.refundCancellationPolicyAndFutsalRules;
+  static String get venueRules => _s.venueRules;
+  static String get couldNotReadServicesResponse =>
+      _s.couldNotReadServicesResponse;
+  static String get paymentDetails => _s.paymentDetails;
+  static String get couldNotLoadServicePayments =>
+      _s.couldNotLoadServicePayments;
+  static String get servicePaymentUnderReviewHint =>
+      _s.servicePaymentUnderReviewHint;
+  static String get plan => _s.plan;
+  static String get reviewedOn => _s.reviewedOn;
+  static String get amountDue => _s.amountDue;
+  static String get plansCreated => _s.plansCreated;
+  static String get viewReceipt => _s.viewReceipt;
+  static String get couldNotLoadReceipt => _s.couldNotLoadReceipt;
+  static String get couldNotLoadServices => _s.couldNotLoadServices;
+  static String get testAccountNeverBlocked => _s.testAccountNeverBlocked;
+  static String get venuesUnderReviewSkipped => _s.venuesUnderReviewSkipped;
+  static String get planScheduled => _s.planScheduled;
+  static String get noPlan => _s.noPlan;
+  static String startsOnDate(String date) => _s.startsOnDate(date);
+  static String get renewPlan => _s.renewPlan;
+  static String get notCovered => _s.notCovered;
+  static String get noVenuesToCover => _s.noVenuesToCover;
+  static String get paymentUnderReview => _s.paymentUnderReview;
+  static String bonusDays(int count) => _s.bonusDays(count);
+  static String get datesAreEstimates => _s.datesAreEstimates;
+  static String get noPlansAvailable => _s.noPlansAvailable;
+  static String get planRenewalNeeded => _s.planRenewalNeeded;
+  static String get planRenewalNeededMessage => _s.planRenewalNeededMessage;
+  static String get notNow => _s.notNow;
+  static String get submitted => _s.submitted;
+  static String get coverage => _s.coverage;
+  static String get pricePerVenue => _s.pricePerVenue;
+  static String get referenceCopied => _s.referenceCopied;
+  static String get copy => _s.copy;
+  static String get pdfReceipt => _s.pdfReceipt;
+  static String get endingSoon => _s.endingSoon;
+  static String renewalStartsOn(String date) => _s.renewalStartsOn(date);
+  static String get noPlanForVenueYet => _s.noPlanForVenueYet;
+  static String get showLess => _s.showLess;
+  static String showAllCount(int count) => _s.showAllCount(count);
 }

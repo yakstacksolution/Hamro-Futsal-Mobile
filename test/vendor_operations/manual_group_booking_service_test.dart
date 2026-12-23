@@ -307,8 +307,9 @@ void main() {
     );
     expect(nothing['payment_status'], 'pending');
     expect(nothing['payment'], isEmpty);
-    // No top-level `payment_method`: the `payment` list says how.
-    expect(nothing.containsKey('payment_method'), isFalse);
+    // Nothing received: `payment_method` goes out empty, as the server
+    // requires it when there is no payment.
+    expect(nothing['payment_method'], isEmpty);
     expect(nothing['booking_status'], 'completed');
     expect(nothing.containsKey('notes'), isFalse);
 

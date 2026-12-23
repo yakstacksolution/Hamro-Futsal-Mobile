@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/utils/currency.dart';
@@ -147,12 +146,15 @@ class OpsCourtCardsSliver extends StatelessWidget {
                   ),
                 ),
               ),
-            SliverLayoutBuilder(
-              builder: (BuildContext context, SliverConstraints constraints) {
+            // Rebuilds only when the breakpoint flips, not on every scroll
+            // frame (sliver constraints change with the scroll offset).
+            OpsSliverWidthBuilder<bool>(
+              select: (double width) => width >= AppBreakpoints.tablet,
+              builder: (BuildContext context, bool packed) {
                 // Tablet / desktop: venues share one grid instead of each
                 // starting a new row, so a one-court venue does not leave the
                 // rest of its row empty.
-                if (constraints.crossAxisExtent >= AppBreakpoints.tablet) {
+                if (packed) {
                   return SliverToBoxAdapter(
                     child: _PackedVenueBoard(
                       venues: board.venues,

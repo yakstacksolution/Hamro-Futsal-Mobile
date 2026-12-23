@@ -191,13 +191,16 @@ Map<String, dynamic> buildManualBookingPayload({
     }
   }
   final String? notes = payment.note ?? customer.note;
+  final bool nothingReceived = !payment.lines.any(
+    (OpsPaymentLine line) => line.amount > 0,
+  );
   return <String, dynamic>{
     'customer_name': customer.name,
     'customer_phone': customer.phone,
     if (customer.email case final String email when email.trim().isNotEmpty)
       'customer_email': email.trim(),
-    // How it was paid is the `payment` list alone — no top-level
-    // `payment_method`.
+    // How it was paid is the `payment` list; a top-level `payment_method`
+    // only goes out (empty) when nothing was received.
     'payment': <Map<String, dynamic>>[
       for (final OpsPaymentLine line in payment.lines)
         if (line.amount > 0)
@@ -206,6 +209,9 @@ Map<String, dynamic> buildManualBookingPayload({
             'value': _wholeOrDecimal(line.amount),
           },
     ],
+    // Temporary: with nothing received the server asks for `payment_method`
+    // ("required when payment is not present"), so it is sent, empty.
+    if (nothingReceived) 'payment_method': <String>[],
     'payment_status': payment.planFor(payable).apiStatus,
     'booking_status': payment.bookingStatus.apiValue,
     if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),

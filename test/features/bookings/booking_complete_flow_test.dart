@@ -99,6 +99,80 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  Future<void> pumpConfirmed(
+    WidgetTester tester,
+    _FakeRepository repository, {
+    ValueChanged<BookingModel>? onUpdated,
+  }) async {
+    await tester.binding.setSurfaceSize(const Size(390, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BookingDetailsPage(
+          booking: confirmed,
+          isFutsalView: true,
+          repository: repository,
+          onBookingUpdated: onUpdated,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> rejectThroughSheet(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('reject-booking-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('reject-note-field')),
+      'Court flooded',
+    );
+    await tester.tap(find.byKey(const Key('confirm-reject-booking-button')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('futsal side: a confirmed booking is rejected with a reason', (
+    WidgetTester tester,
+  ) async {
+    final _FakeRepository repository = _FakeRepository(confirmed);
+    BookingModel? reported;
+    await pumpConfirmed(
+      tester,
+      repository,
+      onUpdated: (BookingModel b) => reported = b,
+    );
+    await rejectThroughSheet(tester);
+
+    expect(repository.rejectNotes, <String?>['Court flooded']);
+    expect(chipLabel(tester), 'rejected');
+    expect(find.byKey(const Key('reject-booking-button')), findsNothing);
+    expect(find.byKey(const Key('complete-booking-button')), findsNothing);
+    expect(reported?.id, confirmed.id);
+    expect(reported?.status, BookingStatus.rejected);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('futsal side: a refused reject keeps the booking confirmed', (
+    WidgetTester tester,
+  ) async {
+    final _FakeRepository repository = _FakeRepository(confirmed)
+      ..refuseReject = true;
+    BookingModel? reported;
+    await pumpConfirmed(
+      tester,
+      repository,
+      onUpdated: (BookingModel b) => reported = b,
+    );
+    await rejectThroughSheet(tester);
+
+    expect(find.text('Booking is already confirmed'), findsOneWidget);
+    expect(chipLabel(tester), 'confirmed');
+    expect(reported, isNull);
+    expect(find.byKey(const Key('reject-booking-button')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a second complete is possible after the first returns', (
     WidgetTester tester,
   ) async {
@@ -166,6 +240,26 @@ final class _FakeRepository implements BookingRepository {
 
   BookingModel booking;
   List<BookingModel> listItems;
+  final List<String?> rejectNotes = <String?>[];
+  bool refuseReject = false;
+
+  @override
+  Future<Either<AppException, BookingModel?>> rejectBooking({
+    required int bookingId,
+    String? note,
+  }) async {
+    rejectNotes.add(note);
+    if (refuseReject) {
+      return left(
+        DefaultException(
+          errorMessage: 'Booking is already confirmed',
+          statusCode: 422,
+        ),
+      );
+    }
+    booking = booking.copyWith(status: BookingStatus.rejected);
+    return right(null);
+  }
 
   @override
   Future<Either<AppException, BookingModel>> getBookingDetails(

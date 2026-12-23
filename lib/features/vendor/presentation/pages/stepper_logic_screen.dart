@@ -202,6 +202,7 @@ class _StepperLogicScreenState extends State<StepperLogicScreen> {
                   previous.errorMessage != current.errorMessage ||
                   previous.errorOrigin != current.errorOrigin ||
                   previous.remoteFutsalId != current.remoteFutsalId ||
+                  previous.onboardingCompleted != current.onboardingCompleted ||
                   previous.isLoadingCourts != current.isLoadingCourts;
             },
         builder: (BuildContext context, VendorOnboardingState state) {

@@ -24,7 +24,8 @@ import 'package:hamro_futsal/features/change_password/presentation/pages/change_
 import 'package:hamro_futsal/features/courts/presentation/pages/venue_courts_list_page_widget.dart';
 import 'package:hamro_futsal/features/courts_details/presentation/page/court_details.dart';
 import 'package:hamro_futsal/features/courts_details/presentation/page/court_location_map_page.dart';
-import 'package:hamro_futsal/features/account/presentation/pages/account_screen.dart';
+import 'package:hamro_futsal/features/services/presentation/pages/service_payment_details_page.dart';
+import 'package:hamro_futsal/features/services/presentation/pages/services_page.dart';
 import 'package:hamro_futsal/features/expenses/presentation/pages/expenses_screen.dart';
 import 'package:hamro_futsal/features/coupons/data/repositories/coupon_repository_impl.dart';
 import 'package:hamro_futsal/features/coupons/domain/usecase/apply_coupon_use_case.dart';
@@ -372,9 +373,21 @@ class AppRouters {
         ),
 
         GoRoute(
-          name: AppRouterParams.account.name,
-          path: AppRouterParams.account.path,
-          builder: (context, state) => const AccountScreen(),
+          name: AppRouterParams.services.name,
+          path: AppRouterParams.services.path,
+          builder: (context, state) => const ServicesPage(),
+        ),
+
+        GoRoute(
+          name: AppRouterParams.servicePaymentDetails.name,
+          path: AppRouterParams.servicePaymentDetails.path,
+          builder: (context, state) {
+            final int id =
+                int.tryParse(state.pathParameters['id']?.trim() ?? '') ?? 0;
+            return id > 0
+                ? ServicePaymentDetailsPage(paymentId: id)
+                : const ServicesPage();
+          },
         ),
 
         GoRoute(

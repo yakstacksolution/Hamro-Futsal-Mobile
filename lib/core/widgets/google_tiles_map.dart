@@ -13,6 +13,9 @@ abstract final class GoogleMapTilesSession {
   static String? _token;
   static DateTime? _expiresAt;
   static Future<String?>? _pending;
+  // After a refusal (API not enabled, billing off, key restricted) callers
+  // go straight to OpenStreetMap for a while instead of waiting on Google.
+  static DateTime? _retryAfter;
 
   static String get _key => AppEnvironment.read('GOOGLE_MAPS_API_KEY');
 
@@ -31,6 +34,10 @@ abstract final class GoogleMapTilesSession {
           expiresAt.subtract(const Duration(minutes: 10)),
         )) {
       return Future<String?>.value(_token);
+    }
+    final DateTime? retryAfter = _retryAfter;
+    if (retryAfter != null && DateTime.now().isBefore(retryAfter)) {
+      return Future<String?>.value(null);
     }
     return _pending ??= _create().whenComplete(() => _pending = null);
   }
@@ -66,6 +73,7 @@ abstract final class GoogleMapTilesSession {
             '(${AppEnvironment.name} key): ${response.body}',
           );
         }
+        _retryAfter = DateTime.now().add(const Duration(minutes: 10));
         return null;
       }
       final Map<String, dynamic> body =
@@ -90,6 +98,82 @@ abstract final class OsmTiles {
   static const String attribution = '© OpenStreetMap contributors';
 
   static const int maxNativeZoom = 19;
+}
+
+/// The tile source a desktop map draws: Google's Map Tiles when the key is
+/// allowed to use them, otherwise OpenStreetMap's, which need no key.
+class DesktopTileSource {
+  const DesktopTileSource._(this.urlTemplate, {required this.isOsm});
+
+  final String urlTemplate;
+  final bool isOsm;
+
+  String get attribution => isOsm ? OsmTiles.attribution : 'Google';
+  int get maxNativeZoom => isOsm ? OsmTiles.maxNativeZoom : 20;
+
+  static Future<DesktopTileSource> resolve() async {
+    final String? url = await GoogleMapTilesSession.urlTemplate();
+    return url == null
+        ? const DesktopTileSource._(OsmTiles.urlTemplate, isOsm: true)
+        : DesktopTileSource._(url, isOsm: false);
+  }
+}
+
+/// A non-interactive desktop map preview (for cards inside scrolling pages).
+class DesktopMapPreview extends StatefulWidget {
+  const DesktopMapPreview({
+    super.key,
+    required this.latitude,
+    required this.longitude,
+    this.zoom = 15,
+    this.placeholderColor = const Color(0xFFE0E0E0),
+  });
+
+  final double latitude;
+  final double longitude;
+  final double zoom;
+  final Color placeholderColor;
+
+  @override
+  State<DesktopMapPreview> createState() => _DesktopMapPreviewState();
+}
+
+class _DesktopMapPreviewState extends State<DesktopMapPreview> {
+  final MapController _controller = MapController();
+  DesktopTileSource? _source;
+
+  @override
+  void initState() {
+    super.initState();
+    DesktopTileSource.resolve().then((DesktopTileSource source) {
+      if (mounted) setState(() => _source = source);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final DesktopTileSource? source = _source;
+    if (source == null) return ColoredBox(color: widget.placeholderColor);
+    // The card's own tap opens the full map; the preview itself stays still
+    // so it never steals the page's scroll.
+    return IgnorePointer(
+      child: GoogleTilesMap(
+        urlTemplate: source.urlTemplate,
+        latitude: widget.latitude,
+        longitude: widget.longitude,
+        controller: _controller,
+        initialZoom: widget.zoom,
+        attribution: source.attribution,
+        maxNativeZoom: source.maxNativeZoom,
+      ),
+    );
+  }
 }
 
 class GoogleTilesMap extends StatelessWidget {

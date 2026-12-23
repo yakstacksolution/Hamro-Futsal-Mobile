@@ -397,6 +397,12 @@ class _BookingDetailsView extends StatelessWidget {
             MsgType.success,
             StringConstants.bookingRejectedSuccessfully,
           );
+          if (state.booking.id > 0) {
+            _notifyBookingUpdated(
+              _bookingBlocOf(context),
+              state.booking.copyWith(status: BookingStatus.rejected),
+            );
+          }
           refresh();
         } else if (state.decisionStatus == DecisionStatus.failure) {
           AppUtils().showSnackBar(
@@ -481,12 +487,14 @@ class _BookingDetailsView extends StatelessWidget {
                 }
                 if (isFutsalView &&
                     state.booking.status == BookingStatus.confirmed &&
-                    state.cancelStatus != CancelBookingStatus.cancelled) {
+                    state.decisionStatus != DecisionStatus.rejected) {
                   return SizedBox(
                     height: 70 + MediaQuery.viewPaddingOf(context).bottom,
                     child: _ConfirmedActionsBar(
                       onComplete: () =>
                           _completeBooking(context, state.booking),
+                      onReject:
+                          onRejectBooking ?? () => _rejectBooking(context),
                       isLoading: isLoading,
                       amountToCollect: state.booking.amountDueForCompletion,
                     ),
@@ -1189,11 +1197,13 @@ class _CancelBookingBar extends StatelessWidget {
 class _ConfirmedActionsBar extends StatelessWidget {
   const _ConfirmedActionsBar({
     required this.onComplete,
+    required this.onReject,
     required this.isLoading,
     this.amountToCollect = 0,
   });
 
   final VoidCallback onComplete;
+  final VoidCallback onReject;
   final bool isLoading;
 
   final double amountToCollect;
@@ -1201,27 +1211,37 @@ class _ConfirmedActionsBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
+    // The amount takes only the width it needs and the buttons share the rest,
+    // without icons.
+    final bool hasAmount = amountToCollect > 0;
     return BookingActionBar(
       alignToDetailsContent: true,
       child: Row(
         children: [
-          if (amountToCollect > 0) ...[
-            Expanded(
+          if (hasAmount) ...[
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 130),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     StringConstants.toCollect,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyTextSmall?.copyWith(
                       color: LightColor.secondaryTextColor,
                     ),
                   ),
-                  Text(
-                    bookingCurrency(amountToCollect),
-                    style: textTheme.bodyTextMedium?.copyWith(
-                      color: LightColor.primaryTextColor,
-                      fontWeight: FontWeight.w800,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      bookingCurrency(amountToCollect),
+                      maxLines: 1,
+                      style: textTheme.bodyTextMedium?.copyWith(
+                        color: LightColor.primaryTextColor,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -1230,11 +1250,25 @@ class _ConfirmedActionsBar extends StatelessWidget {
             const SizedBox(width: 12),
           ],
           Expanded(
-            flex: amountToCollect > 0 ? 2 : 1,
+            child: CustomButton(
+              key: const Key('reject-booking-button'),
+              text: StringConstants.reject,
+              icon: hasAmount ? null : Icons.close_rounded,
+              onPressed: isLoading ? null : onReject,
+              isOutlined: true,
+              foregroundColor: LightColor.redColor,
+              borderColor: LightColor.redColor,
+              minWidth: 0,
+              minHeight: AppDimens.sizeX42,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
             child: CustomButton(
               key: const Key('complete-booking-button'),
               text: StringConstants.completeSetup,
-              icon: Icons.check_circle_outline_rounded,
+              minWidth: 0,
+              icon: hasAmount ? null : Icons.check_circle_outline_rounded,
               onPressed: isLoading ? null : onComplete,
               backgroundColor: LightColor.secondaryColor,
               minHeight: AppDimens.sizeX42,

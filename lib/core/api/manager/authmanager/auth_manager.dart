@@ -184,8 +184,30 @@ class AuthManager extends ServiceManager {
     return await _apiClient.getFeedbackDetails(feedbackId: feedbackId);
   }
 
-  Future<Result> getPublicPackages() async {
-    return await _apiClient.getPublicPackages();
+  Future<Result> getServicePackages() async {
+    return await _apiClient.getServicePackages();
+  }
+
+  Future<Result> getVendorSubscription() async {
+    return await _apiClient.getVendorSubscription();
+  }
+
+  Future<Result> vendorSubscriptionCheckout(Map<String, dynamic> data) async {
+    return await _apiClient.vendorSubscriptionCheckout(data: data);
+  }
+
+  Future<Result> submitVendorSubscriptionPayment(dynamic data) async {
+    return await _apiClient.submitVendorSubscriptionPayment(data: data);
+  }
+
+  Future<Result> getVendorSubscriptionPayments(
+    Map<String, dynamic> query,
+  ) async {
+    return await _apiClient.getVendorSubscriptionPayments(query: query);
+  }
+
+  Future<Result> getVendorSubscriptionPayment(int paymentId) async {
+    return await _apiClient.getVendorSubscriptionPayment(paymentId: paymentId);
   }
 
   Future<Result> getCourtTypes() async {
@@ -300,36 +322,6 @@ class AuthManager extends ServiceManager {
     required Map<String, dynamic> data,
   }) async {
     return await _apiClient.collectBookingDue(bookingId: bookingId, data: data);
-  }
-
-  Future<Result> getSettlementAccount() async {
-    return await _apiClient.getSettlementAccount();
-  }
-
-  Future<Result> getSettlementBreakdown() async {
-    return await _apiClient.getSettlementBreakdown();
-  }
-
-  Future<Result> getQrCodes() async {
-    return await _apiClient.getQrCodes();
-  }
-
-  Future<Result> getSettlementPreview({int? venueId}) async {
-    return await _apiClient.getSettlementPreview(venueId: venueId);
-  }
-
-  Future<Result> getSettlementRecentActivity({
-    Map<String, dynamic>? query,
-  }) async {
-    return await _apiClient.getSettlementRecentActivity(query: query);
-  }
-
-  Future<Result> getSettlements({Map<String, dynamic>? query}) async {
-    return await _apiClient.getSettlements(query: query);
-  }
-
-  Future<Result> createSettlement(dynamic data) async {
-    return await _apiClient.createSettlement(data: data);
   }
 
   Future<Result> getTransactionHistory({Map<String, dynamic>? query}) async {
@@ -690,10 +682,6 @@ class AuthManager extends ServiceManager {
     return await _apiClient.updateVendorOnboardingCourt(
       data: Map<String, dynamic>.from(data as Map),
     );
-  }
-
-  Future<Result> deleteVendorOnboardingCourt(int courtId) async {
-    return await _apiClient.deleteVendorOnboardingCourt(courtId: courtId);
   }
 
   Future<Result> deleteVendorCourt(data) async {

@@ -9,7 +9,6 @@ import 'package:hamro_futsal/features/public/data/model/help_video_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_faq_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_help_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_option_model.dart';
-import 'package:hamro_futsal/features/public/data/model/public_package_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_service_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_template_model.dart';
 import 'package:hamro_futsal/features/public/data/model/public_venue_model.dart';
@@ -49,37 +48,6 @@ final class PublicRepositoryImpl extends PublicRepository {
       return left(
         DefaultException(
           errorMessage: StringConstants.couldNotParsePublicServicesFromServer,
-          statusCode: 0,
-        ),
-      );
-    }
-  }
-
-  @override
-  Future<Either<AppException, List<PublicPackageModel>>> getPackages() async {
-    final response = await _remoteDataSource.getPackages();
-    if (response.isError()) {
-      return left(ResponseHelper.error(response));
-    }
-
-    try {
-      final List<dynamic> items = _extractList(
-        payload: response.getValue(),
-        key: 'packages',
-      );
-      return right(
-        items
-            .whereType<Map>()
-            .map(
-              (Map item) =>
-                  PublicPackageModel.fromJson(Map<String, dynamic>.from(item)),
-            )
-            .toList(),
-      );
-    } catch (_) {
-      return left(
-        DefaultException(
-          errorMessage: StringConstants.couldNotParsePublicPackagesFromServer,
           statusCode: 0,
         ),
       );

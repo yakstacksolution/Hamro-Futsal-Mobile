@@ -364,47 +364,11 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get account;
 
-  /// No description provided for @financeAndPayouts.
-  ///
-  /// In en, this message translates to:
-  /// **'Finance & Payouts'**
-  String get financeAndPayouts;
-
   /// No description provided for @accountStatement.
   ///
   /// In en, this message translates to:
   /// **'Statement'**
   String get accountStatement;
-
-  /// No description provided for @recentActivity.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activity'**
-  String get recentActivity;
-
-  /// No description provided for @credit.
-  ///
-  /// In en, this message translates to:
-  /// **'Credit'**
-  String get credit;
-
-  /// No description provided for @debit.
-  ///
-  /// In en, this message translates to:
-  /// **'Debit'**
-  String get debit;
-
-  /// No description provided for @bookingDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Booking date'**
-  String get bookingDate;
-
-  /// No description provided for @recorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Recorded'**
-  String get recorded;
 
   /// No description provided for @reference.
   ///
@@ -478,65 +442,17 @@ abstract class AppLocalizations {
   /// **'Futsal booking'**
   String get futsalBooking;
 
-  /// No description provided for @availableBalance.
-  ///
-  /// In en, this message translates to:
-  /// **'Available balance'**
-  String get availableBalance;
-
   /// No description provided for @commissionPaid.
   ///
   /// In en, this message translates to:
   /// **'Commission paid'**
   String get commissionPaid;
 
-  /// No description provided for @couldNotParseAccountFromServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not read your account from the server.'**
-  String get couldNotParseAccountFromServer;
-
-  /// No description provided for @couldNotSubmitSettlementRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not submit the settlement request.'**
-  String get couldNotSubmitSettlementRequest;
-
-  /// No description provided for @pendingClearance.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending clearance'**
-  String get pendingClearance;
-
   /// No description provided for @requestSettlement.
   ///
   /// In en, this message translates to:
   /// **'Request Settlement'**
   String get requestSettlement;
-
-  /// No description provided for @commissionPayable.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission payable'**
-  String get commissionPayable;
-
-  /// No description provided for @payCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay Commission'**
-  String get payCommission;
-
-  /// No description provided for @commissionSettled.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission payment sent to Hamro Futsal for verification.'**
-  String get commissionSettled;
-
-  /// No description provided for @noCommissionDue.
-  ///
-  /// In en, this message translates to:
-  /// **'No commission due right now.'**
-  String get noCommissionDue;
 
   /// No description provided for @settlementNoteHint.
   ///
@@ -550,23 +466,11 @@ abstract class AppLocalizations {
   /// **'Settlement request sent to Hamro Futsal for approval.'**
   String get settlementRequestSubmitted;
 
-  /// No description provided for @settlements.
-  ///
-  /// In en, this message translates to:
-  /// **'Settlements'**
-  String get settlements;
-
   /// No description provided for @settlementAwaitingApproval.
   ///
   /// In en, this message translates to:
   /// **'A settlement is already awaiting approval.'**
   String get settlementAwaitingApproval;
-
-  /// No description provided for @totalEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'Total earned'**
-  String get totalEarned;
 
   /// No description provided for @totalSettled.
   ///
@@ -988,18 +892,6 @@ abstract class AppLocalizations {
   /// **'Settlement'**
   String get settlement;
 
-  /// No description provided for @requestedAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Requested'**
-  String get requestedAmount;
-
-  /// No description provided for @stillClearing.
-  ///
-  /// In en, this message translates to:
-  /// **'still clearing'**
-  String get stillClearing;
-
   /// No description provided for @requestedOn.
   ///
   /// In en, this message translates to:
@@ -1024,41 +916,11 @@ abstract class AppLocalizations {
   /// **'Maximum payable'**
   String get maximumPayable;
 
-  /// No description provided for @singleVenue.
-  ///
-  /// In en, this message translates to:
-  /// **'Single venue'**
-  String get singleVenue;
-
   /// No description provided for @viewPaymentProof.
   ///
   /// In en, this message translates to:
   /// **'View payment proof'**
   String get viewPaymentProof;
-
-  /// No description provided for @viewProof.
-  ///
-  /// In en, this message translates to:
-  /// **'View proof'**
-  String get viewProof;
-
-  /// No description provided for @approvedAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Approved'**
-  String get approvedAmount;
-
-  /// No description provided for @txnShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Txn'**
-  String get txnShort;
-
-  /// No description provided for @transactionReferenceCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Transaction reference copied.'**
-  String get transactionReferenceCopied;
 
   /// No description provided for @balancedPackageForActiveFutsalOperations.
   ///
@@ -1179,12 +1041,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Online'**
   String get bookingTypeOnline;
-
-  /// No description provided for @bookingUnitSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **' / booking'**
-  String get bookingUnitSuffix;
 
   /// No description provided for @bookingAlerts.
   ///
@@ -1420,18 +1276,6 @@ abstract class AppLocalizations {
   /// **'Change photo'**
   String get changePhoto;
 
-  /// No description provided for @changeServicePlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Change service plan?'**
-  String get changeServicePlan;
-
-  /// No description provided for @changeServicePlanConfirmation.
-  ///
-  /// In en, this message translates to:
-  /// **'Do you want to change your service plan? Your commission rate will be updated to the new plan.'**
-  String get changeServicePlanConfirmation;
-
   /// No description provided for @charge.
   ///
   /// In en, this message translates to:
@@ -1522,12 +1366,6 @@ abstract class AppLocalizations {
   /// **'Choose venue'**
   String get chooseVenue;
 
-  /// No description provided for @chooseYourPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Your Plan'**
-  String get chooseYourPlan;
-
   /// No description provided for @clear.
   ///
   /// In en, this message translates to:
@@ -1605,18 +1443,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Collect payment or deposit before a booking is confirmed.'**
   String get collectPaymentOrDepositBeforeABookingIsConfirmed;
-
-  /// No description provided for @commissionPackageAndPlatformSupportDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission package and platform support details'**
-  String get commissionPackageAndPlatformSupportDetails;
-
-  /// No description provided for @commissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Commissions'**
-  String get commissions;
 
   /// No description provided for @companyDocs.
   ///
@@ -1995,12 +1821,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not parse payment QR from server.'**
   String get couldNotParsePaymentQrFromServer;
-
-  /// No description provided for @couldNotParsePublicPackagesFromServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not parse public packages from server.'**
-  String get couldNotParsePublicPackagesFromServer;
 
   /// No description provided for @couldNotParsePublicServicesFromServer.
   ///
@@ -2455,7 +2275,7 @@ abstract class AppLocalizations {
   /// No description provided for @descriptionAboutYourFutsal.
   ///
   /// In en, this message translates to:
-  /// **'Description about your futsal...'**
+  /// **'Description about your venue...'**
   String get descriptionAboutYourFutsal;
 
   /// No description provided for @designedAroundTheWayLocalPlayersActuallyBook.
@@ -2599,13 +2419,13 @@ abstract class AppLocalizations {
   /// No description provided for @enterFutsalClubName.
   ///
   /// In en, this message translates to:
-  /// **'Enter futsal club name'**
+  /// **'Enter venue name'**
   String get enterFutsalClubName;
 
   /// No description provided for @enterFutsalRegistrationNumber.
   ///
   /// In en, this message translates to:
-  /// **'Enter Futsal registration number'**
+  /// **'Enter venue registration number'**
   String get enterFutsalRegistrationNumber;
 
   /// No description provided for @enterNewPassword.
@@ -2803,13 +2623,13 @@ abstract class AppLocalizations {
   /// No description provided for @futsal.
   ///
   /// In en, this message translates to:
-  /// **'Futsal'**
+  /// **'Venue'**
   String get futsal;
 
   /// No description provided for @futsalAddress.
   ///
   /// In en, this message translates to:
-  /// **'Futsal Address'**
+  /// **'Venue Address'**
   String get futsalAddress;
 
   /// No description provided for @futsalBookingSimplified.
@@ -2827,7 +2647,7 @@ abstract class AppLocalizations {
   /// No description provided for @futsalClubName.
   ///
   /// In en, this message translates to:
-  /// **'Futsal Club Name'**
+  /// **'Venue Name'**
   String get futsalClubName;
 
   /// No description provided for @futsalGmailCom.
@@ -2839,7 +2659,7 @@ abstract class AppLocalizations {
   /// No description provided for @futsalInformation.
   ///
   /// In en, this message translates to:
-  /// **'Futsal Information'**
+  /// **'Venue Information'**
   String get futsalInformation;
 
   /// No description provided for @futsalName.
@@ -2851,7 +2671,7 @@ abstract class AppLocalizations {
   /// No description provided for @futsalPortfolio.
   ///
   /// In en, this message translates to:
-  /// **'Futsal Portfolio'**
+  /// **'Venues Portfolio'**
   String get futsalPortfolio;
 
   /// No description provided for @futsalRules.
@@ -2863,7 +2683,7 @@ abstract class AppLocalizations {
   /// No description provided for @futsalSteps.
   ///
   /// In en, this message translates to:
-  /// **'Futsal Steps'**
+  /// **'Venue Steps'**
   String get futsalSteps;
 
   /// No description provided for @gallery.
@@ -3103,7 +2923,7 @@ abstract class AppLocalizations {
   /// No description provided for @highlightWhatYourFutsalOffers.
   ///
   /// In en, this message translates to:
-  /// **'Highlight what your futsal offers'**
+  /// **'Highlight what your venue offers'**
   String get highlightWhatYourFutsalOffers;
 
   /// No description provided for @holidayDates.
@@ -3235,7 +3055,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidCreateFutsalResponseFromServer.
   ///
   /// In en, this message translates to:
-  /// **'Invalid create futsal response from server.'**
+  /// **'Invalid create venue response from server.'**
   String get invalidCreateFutsalResponseFromServer;
 
   /// No description provided for @invalidProfileResponseFromServer.
@@ -3313,7 +3133,7 @@ abstract class AppLocalizations {
   /// No description provided for @listYourFutsalHouseRulesForPlayers.
   ///
   /// In en, this message translates to:
-  /// **'List your futsal house rules for players...'**
+  /// **'List your venue house rules for players...'**
   String get listYourFutsalHouseRulesForPlayers;
 
   /// No description provided for @loadingAvailableCoupons.
@@ -3595,7 +3415,7 @@ abstract class AppLocalizations {
   /// No description provided for @newFutsal.
   ///
   /// In en, this message translates to:
-  /// **'New Futsal'**
+  /// **'New Venue'**
   String get newFutsal;
 
   /// No description provided for @newRental.
@@ -4192,12 +4012,6 @@ abstract class AppLocalizations {
   /// **'Pick the operational package that fits your business.'**
   String get pickTheOperationalPackageThatFitsYourBusiness;
 
-  /// No description provided for @platformCommissionAndCommercialTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform commission and commercial terms.'**
-  String get platformCommissionAndCommercialTerms;
-
   /// No description provided for @playerFacingFacilitiesForThisCourt.
   ///
   /// In en, this message translates to:
@@ -4252,12 +4066,6 @@ abstract class AppLocalizations {
   /// **'Policy & Rules'**
   String get policyAndRules;
 
-  /// No description provided for @popular.
-  ///
-  /// In en, this message translates to:
-  /// **'Popular'**
-  String get popular;
-
   /// No description provided for @preferences.
   ///
   /// In en, this message translates to:
@@ -4291,13 +4099,13 @@ abstract class AppLocalizations {
   /// No description provided for @primaryBusinessThumbnailForTheFutsalListing.
   ///
   /// In en, this message translates to:
-  /// **'Primary business thumbnail for the futsal listing.'**
+  /// **'Primary business thumbnail for the venue listing.'**
   String get primaryBusinessThumbnailForTheFutsalListing;
 
   /// No description provided for @primaryFutsalCoverImage.
   ///
   /// In en, this message translates to:
-  /// **'Primary futsal cover image.'**
+  /// **'Primary venue cover image.'**
   String get primaryFutsalCoverImage;
 
   /// No description provided for @privacyFirst.
@@ -4480,11 +4288,11 @@ abstract class AppLocalizations {
   /// **'Refund/Cancellation Policy'**
   String get refundCancellationPolicyCompact;
 
-  /// No description provided for @refundCancellationPolicyFutsalRulesAndCommissions.
+  /// No description provided for @refundCancellationPolicyAndFutsalRules.
   ///
   /// In en, this message translates to:
-  /// **'Refund/cancellation policy, futsal rules, and commissions.'**
-  String get refundCancellationPolicyFutsalRulesAndCommissions;
+  /// **'Refund/cancellation policy and venue rules.'**
+  String get refundCancellationPolicyAndFutsalRules;
 
   /// No description provided for @refundableSecurityDeposit.
   ///
@@ -5239,13 +5047,13 @@ abstract class AppLocalizations {
   /// No description provided for @tellCustomersAboutYourFutsal.
   ///
   /// In en, this message translates to:
-  /// **'Tell customers about your futsal.'**
+  /// **'Tell customers about your venue.'**
   String get tellCustomersAboutYourFutsal;
 
   /// No description provided for @tellCustomersAboutYourFutsalSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tell customers about your futsal'**
+  /// **'Tell customers about your venue'**
   String get tellCustomersAboutYourFutsalSubtitle;
 
   /// No description provided for @text10Steps.
@@ -5623,7 +5431,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadThePrimaryCoverImageForYourFutsalListing.
   ///
   /// In en, this message translates to:
-  /// **'Upload the primary cover image for your futsal listing.'**
+  /// **'Upload the primary cover image for your venue listing.'**
   String get uploadThePrimaryCoverImageForYourFutsalListing;
 
   /// No description provided for @uploadTheQrUsedToCollectAdvancePayment.
@@ -5641,7 +5449,7 @@ abstract class AppLocalizations {
   /// No description provided for @uploadYourFutsalBusinessMediaAndDocuments.
   ///
   /// In en, this message translates to:
-  /// **'Upload your futsal business media and documents.'**
+  /// **'Upload your venue business media and documents.'**
   String get uploadYourFutsalBusinessMediaAndDocuments;
 
   /// No description provided for @use8Characters.
@@ -5817,6 +5625,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up next'**
   String get upNext;
+
+  /// No description provided for @watchOnYouTube.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch on YouTube'**
+  String get watchOnYouTube;
 
   /// No description provided for @couldNotLoadVideos.
   ///
@@ -6025,7 +5839,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourVenues.
   ///
   /// In en, this message translates to:
-  /// **'Your Venues'**
+  /// **'Your Sports Venues'**
   String get yourVenues;
 
   /// No description provided for @accountType.
@@ -6561,12 +6375,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Book any morning slot this weekend and save 15%.'**
   String get weekendOfferNotification;
-
-  /// No description provided for @yesChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, change'**
-  String get yesChange;
 
   /// No description provided for @yesterday.
   ///
@@ -10254,6 +10062,12 @@ abstract class AppLocalizations {
   /// **'Enter a valid phone number'**
   String get enterValidPhoneNumber;
 
+  /// No description provided for @advancedPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced payment'**
+  String get advancedPayment;
+
   /// No description provided for @amountReceivedNpr.
   ///
   /// In en, this message translates to:
@@ -10814,13 +10628,13 @@ abstract class AppLocalizations {
   /// No description provided for @provideFutsalName.
   ///
   /// In en, this message translates to:
-  /// **'Please provide the name of your futsal.'**
+  /// **'Please provide the name of your venue.'**
   String get provideFutsalName;
 
   /// No description provided for @uniqueSlugRequired.
   ///
   /// In en, this message translates to:
-  /// **'A unique slug is required for your futsal profile.'**
+  /// **'A unique slug is required for your venue profile.'**
   String get uniqueSlugRequired;
 
   /// No description provided for @slugInvalidCharacters.
@@ -10850,19 +10664,19 @@ abstract class AppLocalizations {
   /// No description provided for @provideFutsalDescription.
   ///
   /// In en, this message translates to:
-  /// **'Please provide a description for your futsal.'**
+  /// **'Please provide a description for your venue.'**
   String get provideFutsalDescription;
 
   /// No description provided for @enterCompleteFutsalAddress.
   ///
   /// In en, this message translates to:
-  /// **'Please enter the complete address of your futsal.'**
+  /// **'Please enter the complete address of your venue.'**
   String get enterCompleteFutsalAddress;
 
   /// No description provided for @specifyFutsalExactLocation.
   ///
   /// In en, this message translates to:
-  /// **'Please specify the exact location of your futsal.'**
+  /// **'Please specify the exact location of your venue.'**
   String get specifyFutsalExactLocation;
 
   /// No description provided for @provideLongitudeAndLatitude.
@@ -10874,7 +10688,7 @@ abstract class AppLocalizations {
   /// No description provided for @selectAtLeastOneFutsalAmenityOrFeature.
   ///
   /// In en, this message translates to:
-  /// **'Please select at least one amenity or feature for your futsal.'**
+  /// **'Please select at least one amenity or feature for your venue.'**
   String get selectAtLeastOneFutsalAmenityOrFeature;
 
   /// No description provided for @specifyCancellationPolicy.
@@ -10886,25 +10700,19 @@ abstract class AppLocalizations {
   /// No description provided for @provideFutsalRules.
   ///
   /// In en, this message translates to:
-  /// **'Please provide the rules for your futsal.'**
+  /// **'Please provide the rules for your venue.'**
   String get provideFutsalRules;
-
-  /// No description provided for @specifyCommissionPercentage.
-  ///
-  /// In en, this message translates to:
-  /// **'Please specify the commission percentage.'**
-  String get specifyCommissionPercentage;
 
   /// No description provided for @uploadFutsalCoverImage.
   ///
   /// In en, this message translates to:
-  /// **'Please upload a cover image for your futsal.'**
+  /// **'Please upload a cover image for your venue.'**
   String get uploadFutsalCoverImage;
 
   /// No description provided for @uploadAtLeastOneGalleryImage.
   ///
   /// In en, this message translates to:
-  /// **'Please upload at least one image to the futsal gallery.'**
+  /// **'Please upload at least one image to the venue gallery.'**
   String get uploadAtLeastOneGalleryImage;
 
   /// No description provided for @uploadRequiredCompanyDocuments.
@@ -11030,13 +10838,13 @@ abstract class AppLocalizations {
   /// No description provided for @createFutsalVenueFirst.
   ///
   /// In en, this message translates to:
-  /// **'Create your futsal venue first — courts are added to a saved venue.'**
+  /// **'Create your venue first — courts are added to a saved venue.'**
   String get createFutsalVenueFirst;
 
   /// No description provided for @finishFutsalStepsBeforeCourts.
   ///
   /// In en, this message translates to:
-  /// **'Finish every futsal step before setting up courts.'**
+  /// **'Finish every venue step before setting up courts.'**
   String get finishFutsalStepsBeforeCourts;
 
   /// No description provided for @next.
@@ -11132,7 +10940,7 @@ abstract class AppLocalizations {
   /// No description provided for @completeAndSaveFutsalBeforeAddingCourts.
   ///
   /// In en, this message translates to:
-  /// **'Complete and save the futsal venue before adding courts.'**
+  /// **'Complete and save the venue before adding courts.'**
   String get completeAndSaveFutsalBeforeAddingCourts;
 
   /// No description provided for @mediaLibrary.
@@ -11348,37 +11156,37 @@ abstract class AppLocalizations {
   /// No description provided for @courtSetupSentenceCase.
   ///
   /// In en, this message translates to:
-  /// **'Court setup'**
+  /// **'Sports Court Setup'**
   String get courtSetupSentenceCase;
 
   /// No description provided for @futsalSetup.
   ///
   /// In en, this message translates to:
-  /// **'Futsal setup'**
+  /// **'Sports Venue Setup'**
   String get futsalSetup;
 
   /// No description provided for @courtDetailsAndBookingSetup.
   ///
   /// In en, this message translates to:
-  /// **'Court details and booking setup'**
+  /// **'Sports court details and booking setup'**
   String get courtDetailsAndBookingSetup;
 
   /// No description provided for @businessProfileAndLocation.
   ///
   /// In en, this message translates to:
-  /// **'Business profile and location'**
+  /// **'Sports venue profile and location'**
   String get businessProfileAndLocation;
 
   /// No description provided for @futsalStatusLabel.
   ///
   /// In en, this message translates to:
-  /// **'Futsal {status}'**
+  /// **'Venue {status}'**
   String futsalStatusLabel(String status);
 
   /// No description provided for @courtCountLabel.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} court} other{{count} courts}}'**
+  /// **'{count, plural, =1{{count} sports court} other{{count} sports courts}}'**
   String courtCountLabel(int count);
 
   /// No description provided for @onboardingProgressSavedBeforeHome.
@@ -11398,30 +11206,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading match formats...'**
   String get loadingMatchFormats;
-
-  /// No description provided for @basicPlanDescriptionHtml.
-  ///
-  /// In en, this message translates to:
-  /// **'<ul><li>Basic listing</li><li>Standard visibility</li><li>Email support</li></ul>'**
-  String get basicPlanDescriptionHtml;
-
-  /// No description provided for @standardPlanDescriptionHtml.
-  ///
-  /// In en, this message translates to:
-  /// **'<ul><li>Priority support</li><li>Featured listing</li><li>Activity logs</li><li>Detailed reports</li></ul>'**
-  String get standardPlanDescriptionHtml;
-
-  /// No description provided for @planPercentLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan {percent}%'**
-  String planPercentLabel(int percent);
-
-  /// No description provided for @defaultPackageDescriptionHtml.
-  ///
-  /// In en, this message translates to:
-  /// **'<p>Platform support based on selected package</p>'**
-  String get defaultPackageDescriptionHtml;
 
   /// No description provided for @playerFacingFacilitiesAtCourt.
   ///
@@ -17371,84 +17155,6 @@ abstract class AppLocalizations {
   /// **'Try a different word, or browse the other sections.'**
   String get tryDifferentWordOrBrowse;
 
-  /// No description provided for @bookingIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Booking income'**
-  String get bookingIncome;
-
-  /// No description provided for @opponentMatchIncome.
-  ///
-  /// In en, this message translates to:
-  /// **'Opponent match income'**
-  String get opponentMatchIncome;
-
-  /// No description provided for @platformCommission.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform commission'**
-  String get platformCommission;
-
-  /// No description provided for @settlementPayout.
-  ///
-  /// In en, this message translates to:
-  /// **'Settlement payout'**
-  String get settlementPayout;
-
-  /// No description provided for @refund.
-  ///
-  /// In en, this message translates to:
-  /// **'Refund'**
-  String get refund;
-
-  /// No description provided for @adjustment.
-  ///
-  /// In en, this message translates to:
-  /// **'Adjustment'**
-  String get adjustment;
-
-  /// No description provided for @processing.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing'**
-  String get processing;
-
-  /// No description provided for @failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get failed;
-
-  /// No description provided for @enterAValidAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a valid amount.'**
-  String get enterAValidAmount;
-
-  /// No description provided for @amountCantExceed.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount can\'t exceed {amount}.'**
-  String amountCantExceed(String amount);
-
-  /// No description provided for @settleTheFull.
-  ///
-  /// In en, this message translates to:
-  /// **'Settle the full {amount}.'**
-  String settleTheFull(String amount);
-
-  /// No description provided for @uploadReceiptBeforeSubmittingMax.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload the payment receipt before submitting (max {maxSizeMb} MB).'**
-  String uploadReceiptBeforeSubmittingMax(int maxSizeMb);
-
-  /// No description provided for @allFutsals.
-  ///
-  /// In en, this message translates to:
-  /// **'All futsals'**
-  String get allFutsals;
-
   /// No description provided for @proofTypesMaxSize.
   ///
   /// In en, this message translates to:
@@ -17461,18 +17167,6 @@ abstract class AppLocalizations {
   /// **'Scan and pay'**
   String get scanAndPay;
 
-  /// No description provided for @sendCommissionUsingQr.
-  ///
-  /// In en, this message translates to:
-  /// **'Send the commission to Hamro Futsal using this QR.'**
-  String get sendCommissionUsingQr;
-
-  /// No description provided for @commissionToPay.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission to pay'**
-  String get commissionToPay;
-
   /// No description provided for @confirmThePayment.
   ///
   /// In en, this message translates to:
@@ -17484,18 +17178,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter what you sent and attach the receipt as proof.'**
   String get enterWhatYouSentAndAttachReceipt;
-
-  /// No description provided for @commissionAmountNpr.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission amount (NPR)'**
-  String get commissionAmountNpr;
-
-  /// No description provided for @fullCommissionInOneRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'The full commission must be paid in one request.'**
-  String get fullCommissionInOneRequest;
 
   /// No description provided for @transactionReference.
   ///
@@ -17533,18 +17215,6 @@ abstract class AppLocalizations {
   /// **'Submitting…'**
   String get submitting;
 
-  /// No description provided for @submitCommissionPayment.
-  ///
-  /// In en, this message translates to:
-  /// **'Submit Commission Payment'**
-  String get submitCommissionPayment;
-
-  /// No description provided for @fileSizeBytes.
-  ///
-  /// In en, this message translates to:
-  /// **'{bytes} B'**
-  String fileSizeBytes(int bytes);
-
   /// No description provided for @uploadPaymentProof.
   ///
   /// In en, this message translates to:
@@ -17557,101 +17227,11 @@ abstract class AppLocalizations {
   /// **'Upload the payment receipt before submitting.'**
   String get uploadReceiptBeforeSubmitting;
 
-  /// No description provided for @noAccountActivityYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No account activity yet'**
-  String get noAccountActivityYet;
-
-  /// No description provided for @accountActivityWillAppearHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Booking income, platform commission and payouts will appear here.'**
-  String get accountActivityWillAppearHere;
-
   /// No description provided for @manage.
   ///
   /// In en, this message translates to:
   /// **'Manage'**
   String get manage;
-
-  /// No description provided for @commissionPaymentNotAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Commission payment is not available right now.'**
-  String get commissionPaymentNotAvailable;
-
-  /// No description provided for @futsalBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Futsal breakdown'**
-  String get futsalBreakdown;
-
-  /// No description provided for @futsalBreakdownTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Futsal Breakdown'**
-  String get futsalBreakdownTitle;
-
-  /// No description provided for @futsalCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} futsal} other{{count} futsals}}'**
-  String futsalCount(int count);
-
-  /// No description provided for @noSettlementsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No settlements yet'**
-  String get noSettlementsYet;
-
-  /// No description provided for @settlementsInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{inProgress} in progress · {total} total'**
-  String settlementsInProgress(int inProgress, int total);
-
-  /// No description provided for @settlementsTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'{total} total'**
-  String settlementsTotal(int total);
-
-  /// No description provided for @noFutsalsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No futsals yet'**
-  String get noFutsalsYet;
-
-  /// No description provided for @futsalBalancesWillAppearHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Balances for each of your futsals will appear here.'**
-  String get futsalBalancesWillAppearHere;
-
-  /// No description provided for @noCommissionDueForFutsal.
-  ///
-  /// In en, this message translates to:
-  /// **'No commission due for this futsal yet.'**
-  String get noCommissionDueForFutsal;
-
-  /// No description provided for @settlementNotAvailableForFutsal.
-  ///
-  /// In en, this message translates to:
-  /// **'Settlement is not available for this futsal yet.'**
-  String get settlementNotAvailableForFutsal;
-
-  /// No description provided for @couldNotLoadFutsalBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load the futsal breakdown.'**
-  String get couldNotLoadFutsalBreakdown;
-
-  /// No description provided for @requestSettlementEmptyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Request a settlement and Hamro Futsal will pay your balance out to you.'**
-  String get requestSettlementEmptyMessage;
 
   /// No description provided for @scanAnyQrToPay.
   ///
@@ -17670,12 +17250,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pay to'**
   String get payTo;
-
-  /// No description provided for @phoneNumberCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number copied.'**
-  String get phoneNumberCopied;
 
   /// No description provided for @chooseAnExistingPhoto.
   ///
@@ -17838,6 +17412,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{{count} saved venue} other{{count} saved venues}}'**
   String savedVenuesCount(int count);
+
+  /// No description provided for @services.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get services;
+
+  /// No description provided for @planOneMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Month'**
+  String get planOneMonth;
+
+  /// No description provided for @planSixMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'6 Months'**
+  String get planSixMonths;
+
+  /// No description provided for @planOneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Year'**
+  String get planOneYear;
+
+  /// No description provided for @perVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'per venue'**
+  String get perVenue;
+
+  /// No description provided for @pricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}/month'**
+  String pricePerMonth(String amount);
+
+  /// No description provided for @savePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String savePercent(int percent);
+
+  /// No description provided for @mostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get mostPopular;
+
+  /// No description provided for @bestValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value'**
+  String get bestValue;
+
+  /// No description provided for @chooseVenuesToPaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for the venues you pick, or for every venue at once.'**
+  String get chooseVenuesToPaySubtitle;
+
+  /// No description provided for @payPerVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Per venue'**
+  String get payPerVenue;
+
+  /// No description provided for @payAllAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'All at once'**
+  String get payAllAtOnce;
+
+  /// No description provided for @allVenuesIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} venues are included in this payment.'**
+  String allVenuesIncluded(int count);
+
+  /// No description provided for @planExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan expired'**
+  String get planExpired;
+
+  /// No description provided for @amountToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount to pay'**
+  String get amountToPay;
+
+  /// No description provided for @planForVenues.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} × {count, plural, =1{{count} venue} other{{count} venues}}'**
+  String planForVenues(String plan, int count);
+
+  /// No description provided for @sendServicePaymentUsingQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the amount to Hamro Futsal using this QR.'**
+  String get sendServicePaymentUsingQr;
+
+  /// No description provided for @submitServicePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit payment'**
+  String get submitServicePayment;
+
+  /// No description provided for @selectAtLeastOneVenueToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one venue to pay for.'**
+  String get selectAtLeastOneVenueToPay;
+
+  /// No description provided for @servicePaymentSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment sent for verification. The plan starts once it is approved.'**
+  String get servicePaymentSubmitted;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment history'**
+  String get paymentHistory;
+
+  /// No description provided for @noServicePaymentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet'**
+  String get noServicePaymentsYet;
+
+  /// No description provided for @servicePaymentsAppearHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans you pay for will appear here.'**
+  String get servicePaymentsAppearHere;
+
+  /// No description provided for @verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verified;
+
+  /// No description provided for @paidOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {date}'**
+  String paidOnDate(String date);
+
+  /// No description provided for @freeTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Free trial'**
+  String get freeTrial;
+
+  /// No description provided for @planActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan active'**
+  String get planActive;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Ends today} =1{1 day left} other{{count} days left}}'**
+  String daysLeft(int count);
+
+  /// No description provided for @endsOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String endsOnDate(String date);
+
+  /// No description provided for @endedOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String endedOnDate(String date);
+
+  /// No description provided for @venuesCoveredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{covered} of {total} venues covered'**
+  String venuesCoveredCount(int covered, int total);
+
+  /// No description provided for @upgradeYourServicePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade your service plan'**
+  String get upgradeYourServicePlan;
+
+  /// No description provided for @upgradeYourServicePlanSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how long to pay for. Prices are per venue.'**
+  String get upgradeYourServicePlanSubtitle;
+
+  /// No description provided for @whoIsThisPaymentFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is this payment for?'**
+  String get whoIsThisPaymentFor;
+
+  /// No description provided for @continueToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to pay'**
+  String get continueToPay;
+
+  /// No description provided for @paymentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No payments yet} =1{1 payment} other{{count} payments}}'**
+  String paymentsCount(int count);
+
+  /// No description provided for @awaitingVerificationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} awaiting verification'**
+  String awaitingVerificationCount(int count);
+
+  /// No description provided for @proofFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than {maxSizeMb} MB. Choose a smaller one.'**
+  String proofFileTooLarge(int maxSizeMb);
+
+  /// No description provided for @couldNotReadProofFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read that file. Try another one.'**
+  String get couldNotReadProofFile;
+
+  /// No description provided for @paymentPendingForVenues.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment for these venues is already awaiting verification.'**
+  String get paymentPendingForVenues;
+
+  /// No description provided for @venueCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue coverage'**
+  String get venueCoverage;
+
+  /// No description provided for @upgradePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade plan'**
+  String get upgradePlan;
+
+  /// No description provided for @payForServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay for services'**
+  String get payForServices;
+
+  /// No description provided for @serviceAmountNpr.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (NPR)'**
+  String get serviceAmountNpr;
+
+  /// No description provided for @fullServiceAmountInOnePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'The full amount is paid in one payment.'**
+  String get fullServiceAmountInOnePayment;
+
+  /// No description provided for @venuesOnTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'On trial'**
+  String get venuesOnTrial;
+
+  /// No description provided for @venueRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue Rules'**
+  String get venueRules;
+
+  /// No description provided for @couldNotReadServicesResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the server\'s reply. Please try again.'**
+  String get couldNotReadServicesResponse;
+
+  /// No description provided for @paymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment details'**
+  String get paymentDetails;
+
+  /// No description provided for @couldNotLoadServicePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load service payments'**
+  String get couldNotLoadServicePayments;
+
+  /// No description provided for @servicePaymentUnderReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re checking this payment. The plan starts once it\'s verified.'**
+  String get servicePaymentUnderReviewHint;
+
+  /// No description provided for @plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get plan;
+
+  /// No description provided for @reviewedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviewed on'**
+  String get reviewedOn;
+
+  /// No description provided for @amountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount due'**
+  String get amountDue;
+
+  /// No description provided for @plansCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans created'**
+  String get plansCreated;
+
+  /// No description provided for @viewReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'View receipt'**
+  String get viewReceipt;
+
+  /// No description provided for @couldNotLoadReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the receipt'**
+  String get couldNotLoadReceipt;
+
+  /// No description provided for @couldNotLoadServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your services'**
+  String get couldNotLoadServices;
+
+  /// No description provided for @testAccountNeverBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Test account: bookings are never blocked.'**
+  String get testAccountNeverBlocked;
+
+  /// No description provided for @venuesUnderReviewSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Venues with a payment under review are skipped.'**
+  String get venuesUnderReviewSkipped;
+
+  /// No description provided for @planScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan scheduled'**
+  String get planScheduled;
+
+  /// No description provided for @noPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan'**
+  String get noPlan;
+
+  /// No description provided for @startsOnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String startsOnDate(String date);
+
+  /// No description provided for @renewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew plan'**
+  String get renewPlan;
+
+  /// No description provided for @notCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Not covered'**
+  String get notCovered;
+
+  /// No description provided for @noVenuesToCover.
+  ///
+  /// In en, this message translates to:
+  /// **'No venues yet. Add a venue to choose a plan for it.'**
+  String get noVenuesToCover;
+
+  /// No description provided for @paymentUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment under review'**
+  String get paymentUnderReview;
+
+  /// No description provided for @bonusDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 trial day} other{+{count} trial days}}'**
+  String bonusDays(int count);
+
+  /// No description provided for @datesAreEstimates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates are estimates; they\'re confirmed when the payment is verified.'**
+  String get datesAreEstimates;
+
+  /// No description provided for @noPlansAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No plans are available right now.'**
+  String get noPlansAvailable;
+
+  /// No description provided for @planRenewalNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan renewal needed'**
+  String get planRenewalNeeded;
+
+  /// No description provided for @planRenewalNeededMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This venue\'s service plan has ended. Renew it to keep taking bookings.'**
+  String get planRenewalNeededMessage;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @submitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get submitted;
+
+  /// No description provided for @coverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Coverage'**
+  String get coverage;
+
+  /// No description provided for @pricePerVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per venue'**
+  String get pricePerVenue;
+
+  /// No description provided for @referenceCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference copied'**
+  String get referenceCopied;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @pdfReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF receipt'**
+  String get pdfReceipt;
+
+  /// No description provided for @endingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soon'**
+  String get endingSoon;
+
+  /// No description provided for @renewalStartsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal starts {date}'**
+  String renewalStartsOn(String date);
+
+  /// No description provided for @noPlanForVenueYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan yet. Choose one below.'**
+  String get noPlanForVenueYet;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @showAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String showAllCount(int count);
 }
 
 class _AppLocalizationsDelegate

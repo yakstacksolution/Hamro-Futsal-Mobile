@@ -29,8 +29,7 @@ final class VendorOnboardingRepositoryImpl
     }
 
     final dynamic value = response.getValue();
-    final Map<String, dynamic> data = _extractResponseData(value);
-    return right(VendorOnboardingResponseModel.fromJson(data));
+    return right(_parseVenue(value));
   }
 
   @override
@@ -43,9 +42,7 @@ final class VendorOnboardingRepositoryImpl
     }
 
     final dynamic value = response.getValue();
-    final data = VendorOnboardingResponseModel.fromJson(
-      _extractResponseData(value),
-    );
+    final data = _parseVenue(value);
     // final Map<String, dynamic> data = _extractResponseData(value);
     return right(data);
   }
@@ -60,9 +57,7 @@ final class VendorOnboardingRepositoryImpl
     }
 
     final dynamic value = response.getValue();
-    final data = VendorOnboardingResponseModel.fromJson(
-      _extractResponseData(value),
-    );
+    final data = _parseVenue(value);
     return right(data);
   }
 
@@ -102,7 +97,9 @@ final class VendorOnboardingRepositoryImpl
   Future<Either<AppException, void>> deleteCourt(int courtId) async {
     final response = await _remoteDataSource.deleteCourt(courtId);
     if (response.isError()) {
-      return left(ResponseHelper.error(response.getErrorMsg()));
+      // The whole response, as the venues section does, so the server's own
+      // message reaches the snackbar.
+      return left(ResponseHelper.error(response));
     }
     return right(null);
   }
@@ -119,6 +116,18 @@ final class VendorOnboardingRepositoryImpl
       response.getValue(),
     );
     return right(courts);
+  }
+
+  /// The venue from `data`, keeping `onboarding_completed` even when the API
+  /// sends it beside `data` rather than inside it.
+  VendorOnboardingResponseModel _parseVenue(dynamic payload) {
+    final Map<String, dynamic> data = Map<String, dynamic>.of(
+      _extractResponseData(payload),
+    );
+    if (hasOnboardingCompletedFlag(payload)) {
+      data['onboarding_completed'] = true;
+    }
+    return VendorOnboardingResponseModel.fromJson(data);
   }
 
   Map<String, dynamic> _extractResponseData(dynamic payload) {

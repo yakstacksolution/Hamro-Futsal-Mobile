@@ -1,3 +1,4 @@
+import 'package:hamro_futsal/core/helper/subscription_required_signal.dart';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -283,6 +284,11 @@ class ApiCallWrapper {
       DioException dioError = error;
       statusCode = dioError.response?.statusCode ?? 0;
       responseData = _decodeBytesBody(dioError.response?.data);
+      // A booking action on a venue whose plan has run out: the app shell
+      // sends the vendor to Services to renew.
+      if (statusCode == 403) {
+        SubscriptionRequiredSignal.instance.reportIfRequired(responseData);
+      }
       final bool isUpload = dioError.requestOptions.data is FormData;
       if (isUpload && dioError.type == DioExceptionType.sendTimeout) {
         errorDescription = StringConstants.uploadSendTimedOut;

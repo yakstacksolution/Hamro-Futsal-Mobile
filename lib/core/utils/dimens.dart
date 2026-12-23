@@ -226,9 +226,9 @@ class AppDimens {
   // clipped the status tag ("Bo…"). Two per row now start at ~800px.
   static const double courtSlotCardMinWidth = 390;
 
-  static const double accountShortcutsColumnWidth = 340;
-  static const double accountListMaxWidth = 900;
-  static const double accountDashboardMaxWidth = 1200;
+  static const double serviceSideColumnWidth = 340;
+  static const double serviceListMaxWidth = 900;
+  static const double serviceDashboardMaxWidth = 1200;
 
   static const double rewardsColumnMaxWidth = 720;
   static const double rewardsShellMaxWidth = 1160;

@@ -54,8 +54,10 @@ final class VendorOnboardingRemoteDataSourceImpl
 
   @override
   Future<Result> deleteCourt(int courtId) async {
-    return await Client.instance().getAuthManager().deleteVendorOnboardingCourt(
-      courtId,
+    // The same POST `delete-court` with `court_id` in the body that the
+    // venues section uses.
+    return await Client.instance().getAuthManager().deleteVendorCourt(
+      <String, dynamic>{'court_id': courtId},
     );
   }
 }

@@ -153,25 +153,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get account => 'खाता';
 
   @override
-  String get financeAndPayouts => 'वित्त र भुक्तानी';
-
-  @override
   String get accountStatement => 'स्टेटमेन्ट';
-
-  @override
-  String get recentActivity => 'हालैका गतिविधि';
-
-  @override
-  String get credit => 'क्रेडिट';
-
-  @override
-  String get debit => 'डेबिट';
-
-  @override
-  String get bookingDate => 'बुकिङ मिति';
-
-  @override
-  String get recorded => 'रेकर्ड गरिएको';
 
   @override
   String get reference => 'सन्दर्भ';
@@ -210,37 +192,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get futsalBooking => 'फुटसल बुकिङ';
 
   @override
-  String get availableBalance => 'उपलब्ध ब्यालेन्स';
-
-  @override
   String get commissionPaid => 'तिरिएको कमिसन';
 
   @override
-  String get couldNotParseAccountFromServer =>
-      'सर्भरबाट तपाईंको खाता पढ्न सकिएन।';
-
-  @override
-  String get couldNotSubmitSettlementRequest =>
-      'सेटलमेन्ट अनुरोध पेस गर्न सकिएन।';
-
-  @override
-  String get pendingClearance => 'क्लियरेन्स बाँकी';
-
-  @override
   String get requestSettlement => 'सेटलमेन्ट अनुरोध गर्नुहोस्';
-
-  @override
-  String get commissionPayable => 'तिर्न बाँकी कमिसन';
-
-  @override
-  String get payCommission => 'कमिसन तिर्नुहोस्';
-
-  @override
-  String get commissionSettled =>
-      'कमिसन भुक्तानी प्रमाणीकरणका लागि Hamro Futsal मा पठाइयो।';
-
-  @override
-  String get noCommissionDue => 'अहिले कुनै कमिसन तिर्न बाँकी छैन।';
 
   @override
   String get settlementNoteHint => 'बैंक / वालेट विवरण, कैफियत…';
@@ -250,14 +205,8 @@ class AppLocalizationsNe extends AppLocalizations {
       'सेटलमेन्ट अनुरोध स्वीकृतिका लागि Hamro Futsal मा पठाइयो।';
 
   @override
-  String get settlements => 'सेटलमेन्टहरू';
-
-  @override
   String get settlementAwaitingApproval =>
       'एउटा सेटलमेन्ट पहिले नै स्वीकृतिको पर्खाइमा छ।';
-
-  @override
-  String get totalEarned => 'कुल आम्दानी';
 
   @override
   String get totalSettled => 'सेटल भएको';
@@ -479,12 +428,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settlement => 'सेटलमेन्ट';
 
   @override
-  String get requestedAmount => 'अनुरोध गरिएको';
-
-  @override
-  String get stillClearing => 'क्लियर हुँदै';
-
-  @override
   String get requestedOn => 'अनुरोध मिति';
 
   @override
@@ -497,22 +440,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get maximumPayable => 'अधिकतम तिर्न मिल्ने';
 
   @override
-  String get singleVenue => 'एउटा भेन्यु';
-
-  @override
   String get viewPaymentProof => 'भुक्तानी प्रमाण हेर्नुहोस्';
-
-  @override
-  String get viewProof => 'प्रमाण हेर्नुहोस्';
-
-  @override
-  String get approvedAmount => 'स्वीकृत';
-
-  @override
-  String get txnShort => 'कारोबार';
-
-  @override
-  String get transactionReferenceCopied => 'कारोबार सन्दर्भ नम्बर कपी भयो।';
 
   @override
   String get balancedPackageForActiveFutsalOperations =>
@@ -577,9 +505,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get bookingTypeOnline => 'अनलाइन';
-
-  @override
-  String get bookingUnitSuffix => ' / बुकिङ';
 
   @override
   String get bookingAlerts => 'बुकिङ सूचनाहरू';
@@ -704,13 +629,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get changePhoto => 'फोटो परिवर्तन गर्नुहोस्';
 
   @override
-  String get changeServicePlan => 'सेवा योजना परिवर्तन गर्ने?';
-
-  @override
-  String get changeServicePlanConfirmation =>
-      'के तपाईं आफ्नो सेवा योजना परिवर्तन गर्न चाहनुहुन्छ? तपाईंको कमिसन दर नयाँ योजनाअनुसार अपडेट हुनेछ।';
-
-  @override
   String get charge => 'शुल्क';
 
   @override
@@ -761,9 +679,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get chooseVenue => 'भेन्यु छान्नुहोस्';
 
   @override
-  String get chooseYourPlan => 'आफ्नो योजना छान्नुहोस्';
-
-  @override
   String get clear => 'हटाउनुहोस्';
 
   @override
@@ -803,13 +718,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get collectPaymentOrDepositBeforeABookingIsConfirmed =>
       'बुकिङ पक्का हुनुअघि भुक्तानी वा धरौटी लिनुहोस्।';
-
-  @override
-  String get commissionPackageAndPlatformSupportDetails =>
-      'कमिसन प्याकेज र प्लेटफर्म सहयोगको विवरण';
-
-  @override
-  String get commissions => 'कमिसनहरू';
 
   @override
   String get companyDocs => 'कम्पनीका कागजात';
@@ -1028,10 +936,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get couldNotParsePaymentQrFromServer =>
       'सर्भरबाट भुक्तानी QR पढ्न सकिएन।';
-
-  @override
-  String get couldNotParsePublicPackagesFromServer =>
-      'सर्भरबाट सार्वजनिक प्याकेजहरू पढ्न सकिएन।';
 
   @override
   String get couldNotParsePublicServicesFromServer =>
@@ -1284,7 +1188,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get descriptionAboutYourCourt => 'आफ्नो कोर्टबारे विवरण...';
 
   @override
-  String get descriptionAboutYourFutsal => 'आफ्नो फुटसलबारे विवरण...';
+  String get descriptionAboutYourFutsal => 'आफ्नो भेन्युबारे विवरण...';
 
   @override
   String get designedAroundTheWayLocalPlayersActuallyBook =>
@@ -1361,10 +1265,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get enterCurrentPassword => 'हालको पासवर्ड हाल्नुहोस्';
 
   @override
-  String get enterFutsalClubName => 'फुटसल क्लबको नाम हाल्नुहोस्';
+  String get enterFutsalClubName => 'भेन्युको नाम हाल्नुहोस्';
 
   @override
-  String get enterFutsalRegistrationNumber => 'फुटसल दर्ता नम्बर हाल्नुहोस्';
+  String get enterFutsalRegistrationNumber => 'भेन्यु दर्ता नम्बर हाल्नुहोस्';
 
   @override
   String get enterNewPassword => 'नयाँ पासवर्ड हाल्नुहोस्';
@@ -1468,10 +1372,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get fullDay => 'पूरा दिन';
 
   @override
-  String get futsal => 'फुटसल';
+  String get futsal => 'भेन्यु';
 
   @override
-  String get futsalAddress => 'फुटसलको ठेगाना';
+  String get futsalAddress => 'भेन्युको ठेगाना';
 
   @override
   String get futsalBookingSimplified => 'फुटसल बुकिङ, सजिलो तरिकाले।';
@@ -1480,25 +1384,25 @@ class AppLocalizationsNe extends AppLocalizations {
   String get futsalBookings => 'फुटसल बुकिङहरू';
 
   @override
-  String get futsalClubName => 'फुटसल क्लबको नाम';
+  String get futsalClubName => 'भेन्युको नाम';
 
   @override
   String get futsalGmailCom => 'futsal@gmail.com';
 
   @override
-  String get futsalInformation => 'फुटसलको जानकारी';
+  String get futsalInformation => 'भेन्युको जानकारी';
 
   @override
   String get futsalName => 'फुटसलको नाम';
 
   @override
-  String get futsalPortfolio => 'फुटसल पोर्टफोलियो';
+  String get futsalPortfolio => 'भेन्यु पोर्टफोलियो';
 
   @override
   String get futsalRules => 'फुटसलका नियमहरू';
 
   @override
-  String get futsalSteps => 'फुटसल चरणहरू';
+  String get futsalSteps => 'भेन्यु चरणहरू';
 
   @override
   String get gallery => 'ग्यालरी';
@@ -1629,7 +1533,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get highlightWhatYourFutsalOffers =>
-      'तपाईंको फुटसलले के दिन्छ, देखाउनुहोस्';
+      'तपाईंको भेन्युले के दिन्छ, देखाउनुहोस्';
 
   @override
   String get holidayDates => 'बिदाका मितिहरू';
@@ -1702,7 +1606,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get invalidCreateFutsalResponseFromServer =>
-      'फुटसल बनाउँदा सर्भरबाट अमान्य प्रतिक्रिया।';
+      'भेन्यु बनाउँदा सर्भरबाट अमान्य प्रतिक्रिया।';
 
   @override
   String get invalidProfileResponseFromServer =>
@@ -1744,7 +1648,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get listYourFutsalHouseRulesForPlayers =>
-      'खेलाडीहरूका लागि आफ्नो फुटसलका नियमहरू लेख्नुहोस्...';
+      'खेलाडीहरूका लागि आफ्नो भेन्युका नियमहरू लेख्नुहोस्...';
 
   @override
   String get loadingAvailableCoupons => 'उपलब्ध कुपनहरू लोड हुँदै…';
@@ -1894,7 +1798,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get newExpense => 'नयाँ खर्च';
 
   @override
-  String get newFutsal => 'नयाँ फुटसल';
+  String get newFutsal => 'नयाँ भेन्यु';
 
   @override
   String get newRental => 'नयाँ भाडा';
@@ -2215,10 +2119,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'तपाईंको व्यवसायलाई मिल्ने सञ्चालन प्याकेज छान्नुहोस्।';
 
   @override
-  String get platformCommissionAndCommercialTerms =>
-      'प्लेटफर्म कमिसन र व्यावसायिक सर्तहरू।';
-
-  @override
   String get playerFacingFacilitiesForThisCourt =>
       'यो कोर्टमा खेलाडीहरूका लागि सुविधाहरू।';
 
@@ -2249,9 +2149,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get policyAndRules => 'नीति र नियम';
 
   @override
-  String get popular => 'लोकप्रिय';
-
-  @override
   String get preferences => 'प्राथमिकताहरू';
 
   @override
@@ -2269,10 +2166,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get primaryBusinessThumbnailForTheFutsalListing =>
-      'फुटसल सूचीका लागि मुख्य व्यवसाय थम्बनेल।';
+      'भेन्यु सूचीका लागि मुख्य व्यवसाय थम्बनेल।';
 
   @override
-  String get primaryFutsalCoverImage => 'फुटसलको मुख्य कभर तस्बिर।';
+  String get primaryFutsalCoverImage => 'भेन्युको मुख्य कभर तस्बिर।';
 
   @override
   String get privacyFirst => 'गोपनीयता पहिलो';
@@ -2368,8 +2265,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String get refundCancellationPolicyCompact => 'रिफन्ड/रद्द नीति';
 
   @override
-  String get refundCancellationPolicyFutsalRulesAndCommissions =>
-      'रिफन्ड/रद्द नीति, फुटसलका नियम र कमिसन।';
+  String get refundCancellationPolicyAndFutsalRules =>
+      'रिफन्ड/रद्द नीति र भेन्यु नियमहरू।';
 
   @override
   String get refundableSecurityDeposit => 'फिर्ता हुने धरौटी';
@@ -2766,11 +2663,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get tellCustomersAboutYourFutsal =>
-      'ग्राहकलाई आफ्नो फुटसलबारे बताउनुहोस्।';
+      'ग्राहकलाई आफ्नो भेन्युबारे बताउनुहोस्।';
 
   @override
   String get tellCustomersAboutYourFutsalSubtitle =>
-      'ग्राहकलाई आफ्नो फुटसलबारे बताउनुहोस्';
+      'ग्राहकलाई आफ्नो भेन्युबारे बताउनुहोस्';
 
   @override
   String get text10Steps => '10% को चरण';
@@ -2974,7 +2871,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get uploadThePrimaryCoverImageForYourFutsalListing =>
-      'आफ्नो फुटसल लिस्टिङको मुख्य कभर फोटो अपलोड गर्नुहोस्।';
+      'आफ्नो भेन्यु लिस्टिङको मुख्य कभर फोटो अपलोड गर्नुहोस्।';
 
   @override
   String get uploadTheQrUsedToCollectAdvancePayment =>
@@ -2986,7 +2883,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get uploadYourFutsalBusinessMediaAndDocuments =>
-      'आफ्नो फुटसल व्यवसायको मिडिया र कागजातहरू अपलोड गर्नुहोस्।';
+      'आफ्नो भेन्यु व्यवसायको मिडिया र कागजातहरू अपलोड गर्नुहोस्।';
 
   @override
   String get use8Characters => '8+ अक्षर प्रयोग गर्नुहोस्';
@@ -3085,6 +2982,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get upNext => 'अर्को';
+
+  @override
+  String get watchOnYouTube => 'YouTube मा हेर्नुहोस्';
 
   @override
   String get couldNotLoadVideos => 'भिडियोहरू लोड गर्न सकिएन।';
@@ -3199,7 +3099,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get yourTeam => 'तपाईंको टिम';
 
   @override
-  String get yourVenues => 'तपाईंका भेन्युहरू';
+  String get yourVenues => 'तपाईंका खेल भेन्युहरू';
 
   @override
   String get accountType => 'खाताको प्रकार';
@@ -3479,9 +3379,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get weekendOfferNotification =>
       'यो सप्ताहान्त कुनै पनि बिहानको स्लट बुक गर्नुहोस् र 15% बचत गर्नुहोस्।';
-
-  @override
-  String get yesChange => 'हो, बदल्नुहोस्';
 
   @override
   String get yesterday => 'हिजो';
@@ -5712,6 +5609,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get enterValidPhoneNumber => 'मान्य फोन नम्बर हाल्नुहोस्';
 
   @override
+  String get advancedPayment => 'अग्रिम भुक्तानी';
+
+  @override
   String get amountReceivedNpr => 'प्राप्त रकम (NPR)';
 
   @override
@@ -6102,11 +6002,11 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get provideFutsalName => 'कृपया आफ्नो फुटसलको नाम दिनुहोस्।';
+  String get provideFutsalName => 'कृपया आफ्नो भेन्युको नाम दिनुहोस्।';
 
   @override
   String get uniqueSlugRequired =>
-      'तपाईंको फुटसल प्रोफाइलका लागि अद्वितीय slug चाहिन्छ।';
+      'तपाईंको भेन्यु प्रोफाइलका लागि अद्वितीय slug चाहिन्छ।';
 
   @override
   String get slugInvalidCharacters =>
@@ -6125,15 +6025,15 @@ class AppLocalizationsNe extends AppLocalizations {
       'कृपया मान्य वेबसाइट वा सामाजिक सञ्जाल लिङ्क दिनुहोस् (http/https सहित)।';
 
   @override
-  String get provideFutsalDescription => 'कृपया आफ्नो फुटसलको विवरण दिनुहोस्।';
+  String get provideFutsalDescription => 'कृपया आफ्नो भेन्युको विवरण दिनुहोस्।';
 
   @override
   String get enterCompleteFutsalAddress =>
-      'कृपया आफ्नो फुटसलको पूरा ठेगाना हाल्नुहोस्।';
+      'कृपया आफ्नो भेन्युको पूरा ठेगाना हाल्नुहोस्।';
 
   @override
   String get specifyFutsalExactLocation =>
-      'कृपया आफ्नो फुटसलको सही स्थान तोक्नुहोस्।';
+      'कृपया आफ्नो भेन्युको सही स्थान तोक्नुहोस्।';
 
   @override
   String get provideLongitudeAndLatitude =>
@@ -6141,25 +6041,22 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get selectAtLeastOneFutsalAmenityOrFeature =>
-      'कृपया आफ्नो फुटसलका लागि कम्तीमा एउटा सुविधा वा विशेषता छान्नुहोस्।';
+      'कृपया आफ्नो भेन्युका लागि कम्तीमा एउटा सुविधा वा विशेषता छान्नुहोस्।';
 
   @override
   String get specifyCancellationPolicy =>
       'कृपया आफ्नो रद्द गर्ने नीति तोक्नुहोस्।';
 
   @override
-  String get provideFutsalRules => 'कृपया आफ्नो फुटसलका नियमहरू दिनुहोस्।';
-
-  @override
-  String get specifyCommissionPercentage => 'कृपया कमिसन प्रतिशत तोक्नुहोस्।';
+  String get provideFutsalRules => 'कृपया आफ्नो भेन्युका नियमहरू दिनुहोस्।';
 
   @override
   String get uploadFutsalCoverImage =>
-      'कृपया आफ्नो फुटसलको कभर फोटो अपलोड गर्नुहोस्।';
+      'कृपया आफ्नो भेन्युको कभर फोटो अपलोड गर्नुहोस्।';
 
   @override
   String get uploadAtLeastOneGalleryImage =>
-      'कृपया फुटसल ग्यालरीमा कम्तीमा एउटा फोटो अपलोड गर्नुहोस्।';
+      'कृपया भेन्यु ग्यालरीमा कम्तीमा एउटा फोटो अपलोड गर्नुहोस्।';
 
   @override
   String get uploadRequiredCompanyDocuments =>
@@ -6241,11 +6138,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get createFutsalVenueFirst =>
-      'पहिले आफ्नो फुटसल भेन्यु बनाउनुहोस् — कोर्टहरू सेभ गरिएको भेन्युमा थपिन्छन्।';
+      'पहिले आफ्नो भेन्यु बनाउनुहोस् — कोर्टहरू सेभ गरिएको भेन्युमा थपिन्छन्।';
 
   @override
   String get finishFutsalStepsBeforeCourts =>
-      'कोर्ट सेटअप गर्नु अघि फुटसलका सबै चरणहरू पूरा गर्नुहोस्।';
+      'कोर्ट सेटअप गर्नु अघि भेन्युका सबै चरणहरू पूरा गर्नुहोस्।';
 
   @override
   String get next => 'अर्को';
@@ -6308,7 +6205,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get completeAndSaveFutsalBeforeAddingCourts =>
-      'कोर्ट थप्नु अघि फुटसल भेन्यु पूरा गरेर सेभ गर्नुहोस्।';
+      'कोर्ट थप्नु अघि भेन्यु पूरा गरेर सेभ गर्नुहोस्।';
 
   @override
   String get mediaLibrary => 'मिडिया लाइब्रेरी';
@@ -6452,20 +6349,20 @@ class AppLocalizationsNe extends AppLocalizations {
       'आफ्नो पहिलो कोर्टको नाम लेख्नुहोस्। तपाईं यसलाई पछि बदल्न सक्नुहुन्छ।\nकोर्टको लागि उचित मानक नाम प्रयोग गर्नुहोस्।';
 
   @override
-  String get courtSetupSentenceCase => 'कोर्ट सेटअप';
+  String get courtSetupSentenceCase => 'खेल कोर्ट सेटअप';
 
   @override
-  String get futsalSetup => 'फुटसल सेटअप';
+  String get futsalSetup => 'खेल भेन्यु सेटअप';
 
   @override
-  String get courtDetailsAndBookingSetup => 'कोर्ट विवरण र बुकिङ सेटअप';
+  String get courtDetailsAndBookingSetup => 'खेल कोर्टको विवरण र बुकिङ सेटअप';
 
   @override
-  String get businessProfileAndLocation => 'व्यवसाय प्रोफाइल र स्थान';
+  String get businessProfileAndLocation => 'खेल भेन्युको प्रोफाइल र स्थान';
 
   @override
   String futsalStatusLabel(String status) {
-    return 'फुटसल $status';
+    return 'खेल भेन्यु $status';
   }
 
   @override
@@ -6473,8 +6370,8 @@ class AppLocalizationsNe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count कोर्ट',
-      one: '$count कोर्ट',
+      other: '$count खेल कोर्ट',
+      one: '$count खेल कोर्ट',
     );
     return '$_temp0';
   }
@@ -6488,23 +6385,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get loadingMatchFormats => 'खेलका ढाँचाहरू लोड हुँदैछन्...';
-
-  @override
-  String get basicPlanDescriptionHtml =>
-      '<ul><li>आधारभूत सूचीकरण</li><li>सामान्य दृश्यता</li><li>इमेल सहायता</li></ul>';
-
-  @override
-  String get standardPlanDescriptionHtml =>
-      '<ul><li>प्राथमिकता सहायता</li><li>विशेष सूचीकरण</li><li>गतिविधि लग</li><li>विस्तृत रिपोर्ट</li></ul>';
-
-  @override
-  String planPercentLabel(int percent) {
-    return 'प्लान $percent%';
-  }
-
-  @override
-  String get defaultPackageDescriptionHtml =>
-      '<p>छानिएको प्याकेज अनुसार प्लेटफर्म सहायता</p>';
 
   @override
   String get playerFacingFacilitiesAtCourt =>
@@ -10141,51 +10021,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'अर्कै शब्द प्रयोग गर्नुहोस्, वा अन्य खण्डहरू हेर्नुहोस्।';
 
   @override
-  String get bookingIncome => 'बुकिङ आम्दानी';
-
-  @override
-  String get opponentMatchIncome => 'प्रतिद्वन्द्वी खेल आम्दानी';
-
-  @override
-  String get platformCommission => 'प्लेटफर्म कमिसन';
-
-  @override
-  String get settlementPayout => 'सेटलमेन्ट भुक्तानी';
-
-  @override
-  String get refund => 'फिर्ता रकम';
-
-  @override
-  String get adjustment => 'समायोजन';
-
-  @override
-  String get processing => 'प्रक्रियामा';
-
-  @override
-  String get failed => 'असफल';
-
-  @override
-  String get enterAValidAmount => 'मान्य रकम लेख्नुहोस्।';
-
-  @override
-  String amountCantExceed(String amount) {
-    return 'रकम $amount भन्दा बढी हुन सक्दैन।';
-  }
-
-  @override
-  String settleTheFull(String amount) {
-    return 'पूरा $amount सेटल गर्नुहोस्।';
-  }
-
-  @override
-  String uploadReceiptBeforeSubmittingMax(int maxSizeMb) {
-    return 'पेश गर्नुअघि भुक्तानी रसिद अपलोड गर्नुहोस् (बढीमा $maxSizeMb MB)।';
-  }
-
-  @override
-  String get allFutsals => 'सबै फुटसल';
-
-  @override
   String proofTypesMaxSize(String types, int maxSizeMb) {
     return '$types · बढीमा $maxSizeMb MB';
   }
@@ -10194,25 +10029,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get scanAndPay => 'स्क्यान गरी भुक्तानी गर्नुहोस्';
 
   @override
-  String get sendCommissionUsingQr =>
-      'यो QR प्रयोग गरेर Hamro Futsal लाई कमिसन पठाउनुहोस्।';
-
-  @override
-  String get commissionToPay => 'तिर्नुपर्ने कमिसन';
-
-  @override
   String get confirmThePayment => 'भुक्तानी पुष्टि गर्नुहोस्';
 
   @override
   String get enterWhatYouSentAndAttachReceipt =>
       'तपाईंले पठाएको रकम लेख्नुहोस् र प्रमाणका रूपमा रसिद संलग्न गर्नुहोस्।';
-
-  @override
-  String get commissionAmountNpr => 'कमिसन रकम (NPR)';
-
-  @override
-  String get fullCommissionInOneRequest =>
-      'पूरा कमिसन एउटै अनुरोधमा तिर्नुपर्छ।';
 
   @override
   String get transactionReference => 'ट्रान्जेक्सन रेफरेन्स';
@@ -10235,14 +10056,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get submitting => 'पेश गर्दै…';
 
   @override
-  String get submitCommissionPayment => 'कमिसन भुक्तानी पेश गर्नुहोस्';
-
-  @override
-  String fileSizeBytes(int bytes) {
-    return '$bytes B';
-  }
-
-  @override
   String get uploadPaymentProof => 'भुक्तानी प्रमाण अपलोड गर्नुहोस्';
 
   @override
@@ -10250,71 +10063,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'पेश गर्नुअघि भुक्तानी रसिद अपलोड गर्नुहोस्।';
 
   @override
-  String get noAccountActivityYet => 'अहिलेसम्म खातामा कुनै गतिविधि छैन';
-
-  @override
-  String get accountActivityWillAppearHere =>
-      'बुकिङ आम्दानी, प्लेटफर्म कमिसन र भुक्तानीहरू यहाँ देखिनेछन्।';
-
-  @override
   String get manage => 'व्यवस्थापन गर्नुहोस्';
-
-  @override
-  String get commissionPaymentNotAvailable =>
-      'कमिसन भुक्तानी अहिले उपलब्ध छैन।';
-
-  @override
-  String get futsalBreakdown => 'फुटसल अनुसार विवरण';
-
-  @override
-  String get futsalBreakdownTitle => 'फुटसल अनुसार विवरण';
-
-  @override
-  String futsalCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count फुटसल',
-      one: '$count फुटसल',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get noSettlementsYet => 'अहिलेसम्म कुनै सेटलमेन्ट छैन';
-
-  @override
-  String settlementsInProgress(int inProgress, int total) {
-    return '$inProgress प्रक्रियामा · कुल $total';
-  }
-
-  @override
-  String settlementsTotal(int total) {
-    return 'कुल $total';
-  }
-
-  @override
-  String get noFutsalsYet => 'अहिलेसम्म कुनै फुटसल छैन';
-
-  @override
-  String get futsalBalancesWillAppearHere =>
-      'तपाईंका प्रत्येक फुटसलको ब्यालेन्स यहाँ देखिनेछ।';
-
-  @override
-  String get noCommissionDueForFutsal =>
-      'यो फुटसलको अहिलेसम्म कुनै कमिसन बाँकी छैन।';
-
-  @override
-  String get settlementNotAvailableForFutsal =>
-      'यो फुटसलका लागि सेटलमेन्ट अझै उपलब्ध छैन।';
-
-  @override
-  String get couldNotLoadFutsalBreakdown =>
-      'फुटसल अनुसार विवरण लोड गर्न सकिएन।';
-
-  @override
-  String get requestSettlementEmptyMessage =>
-      'सेटलमेन्ट अनुरोध गर्नुहोस्, Hamro Futsal ले तपाईंको ब्यालेन्स तपाईंलाई भुक्तानी गर्नेछ।';
 
   @override
   String get scanAnyQrToPay => 'भुक्तानी गर्न जुनसुकै QR स्क्यान गर्नुहोस्';
@@ -10324,9 +10073,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get payTo => 'भुक्तानी पाउने';
-
-  @override
-  String get phoneNumberCopied => 'फोन नम्बर कपी भयो।';
 
   @override
   String get chooseAnExistingPhoto => 'अघि नै भएको फोटो छान्नुहोस्';
@@ -10451,5 +10197,322 @@ class AppLocalizationsNe extends AppLocalizations {
       one: '$count सेभ गरिएको भेन्यु',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get services => 'सेवाहरू';
+
+  @override
+  String get planOneMonth => '1 महिना';
+
+  @override
+  String get planSixMonths => '6 महिना';
+
+  @override
+  String get planOneYear => '1 वर्ष';
+
+  @override
+  String get perVenue => 'प्रति भेन्यु';
+
+  @override
+  String pricePerMonth(String amount) {
+    return '$amount/महिना';
+  }
+
+  @override
+  String savePercent(int percent) {
+    return '$percent% बचत';
+  }
+
+  @override
+  String get mostPopular => 'सबैभन्दा लोकप्रिय';
+
+  @override
+  String get bestValue => 'सबैभन्दा फाइदाजनक';
+
+  @override
+  String get chooseVenuesToPaySubtitle =>
+      'छानेका भेन्युका लागि वा सबै भेन्युका लागि एकैपटक तिर्नुहोस्।';
+
+  @override
+  String get payPerVenue => 'भेन्यु अनुसार';
+
+  @override
+  String get payAllAtOnce => 'सबै एकैपटक';
+
+  @override
+  String allVenuesIncluded(int count) {
+    return 'यो भुक्तानीमा सबै $count भेन्यु समावेश छन्।';
+  }
+
+  @override
+  String get planExpired => 'प्लानको म्याद सकियो';
+
+  @override
+  String get amountToPay => 'तिर्नुपर्ने रकम';
+
+  @override
+  String planForVenues(String plan, int count) {
+    return '$plan × $count भेन्यु';
+  }
+
+  @override
+  String get sendServicePaymentUsingQr =>
+      'यो QR प्रयोग गरी Hamro Futsal लाई रकम पठाउनुहोस्।';
+
+  @override
+  String get submitServicePayment => 'भुक्तानी पेश गर्नुहोस्';
+
+  @override
+  String get selectAtLeastOneVenueToPay =>
+      'तिर्नका लागि कम्तीमा एउटा भेन्यु छान्नुहोस्।';
+
+  @override
+  String get servicePaymentSubmitted =>
+      'भुक्तानी प्रमाणीकरणका लागि पठाइयो। स्वीकृत भएपछि प्लान सुरु हुन्छ।';
+
+  @override
+  String get paymentHistory => 'भुक्तानी इतिहास';
+
+  @override
+  String get noServicePaymentsYet => 'अहिलेसम्म कुनै भुक्तानी छैन';
+
+  @override
+  String get servicePaymentsAppearHere =>
+      'तपाईंले तिरेका प्लानहरू यहाँ देखिनेछन्।';
+
+  @override
+  String get verified => 'प्रमाणित';
+
+  @override
+  String paidOnDate(String date) {
+    return '$date मा तिरिएको';
+  }
+
+  @override
+  String get freeTrial => 'निःशुल्क ट्रायल';
+
+  @override
+  String get planActive => 'प्लान सक्रिय';
+
+  @override
+  String daysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दिन बाँकी',
+      zero: 'आज सकिन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String endsOnDate(String date) {
+    return '$date मा सकिन्छ';
+  }
+
+  @override
+  String endedOnDate(String date) {
+    return '$date मा सकियो';
+  }
+
+  @override
+  String venuesCoveredCount(int covered, int total) {
+    return '$total मध्ये $covered भेन्यु समेटिएका';
+  }
+
+  @override
+  String get upgradeYourServicePlan => 'आफ्नो सेवा प्लान अपग्रेड गर्नुहोस्';
+
+  @override
+  String get upgradeYourServicePlanSubtitle =>
+      'कति समयका लागि तिर्ने छान्नुहोस्। मूल्य प्रति भेन्यु हो।';
+
+  @override
+  String get whoIsThisPaymentFor => 'यो भुक्तानी कुन भेन्युका लागि हो?';
+
+  @override
+  String get continueToPay => 'भुक्तानीमा जानुहोस्';
+
+  @override
+  String paymentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भुक्तानी',
+      zero: 'अहिलेसम्म कुनै भुक्तानी छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String awaitingVerificationCount(int count) {
+    return '$count प्रमाणीकरण पर्खँदै';
+  }
+
+  @override
+  String proofFileTooLarge(int maxSizeMb) {
+    return 'फाइल $maxSizeMb MB भन्दा ठूलो छ। सानो फाइल छान्नुहोस्।';
+  }
+
+  @override
+  String get couldNotReadProofFile =>
+      'त्यो फाइल पढ्न सकिएन। अर्को प्रयास गर्नुहोस्।';
+
+  @override
+  String get paymentPendingForVenues =>
+      'यी भेन्युका लागि एउटा भुक्तानी प्रमाणीकरण पर्खिरहेको छ।';
+
+  @override
+  String get venueCoverage => 'भेन्यु कभरेज';
+
+  @override
+  String get upgradePlan => 'प्लान अपग्रेड गर्नुहोस्';
+
+  @override
+  String get payForServices => 'सेवाका लागि भुक्तानी';
+
+  @override
+  String get serviceAmountNpr => 'रकम (NPR)';
+
+  @override
+  String get fullServiceAmountInOnePayment => 'पूरा रकम एकैपटक तिरिन्छ।';
+
+  @override
+  String get venuesOnTrial => 'ट्रायलमा';
+
+  @override
+  String get venueRules => 'भेन्युका नियमहरू';
+
+  @override
+  String get couldNotReadServicesResponse =>
+      'सर्भरको जवाफ पढ्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get paymentDetails => 'भुक्तानी विवरण';
+
+  @override
+  String get couldNotLoadServicePayments => 'सेवा भुक्तानीहरू लोड गर्न सकिएन';
+
+  @override
+  String get servicePaymentUnderReviewHint =>
+      'हामी यो भुक्तानी जाँच गर्दैछौं। प्रमाणित भएपछि योजना सुरु हुन्छ।';
+
+  @override
+  String get plan => 'योजना';
+
+  @override
+  String get reviewedOn => 'समीक्षा मिति';
+
+  @override
+  String get amountDue => 'तिर्नुपर्ने रकम';
+
+  @override
+  String get plansCreated => 'सिर्जना भएका योजनाहरू';
+
+  @override
+  String get viewReceipt => 'रसिद हेर्नुहोस्';
+
+  @override
+  String get couldNotLoadReceipt => 'रसिद लोड गर्न सकिएन';
+
+  @override
+  String get couldNotLoadServices => 'तपाईंका सेवाहरू लोड गर्न सकिएन';
+
+  @override
+  String get testAccountNeverBlocked =>
+      'परीक्षण खाता: बुकिङहरू कहिल्यै रोकिँदैनन्।';
+
+  @override
+  String get venuesUnderReviewSkipped =>
+      'समीक्षामा रहेको भुक्तानी भएका भेन्युहरू छोडिन्छन्।';
+
+  @override
+  String get planScheduled => 'योजना तय भएको';
+
+  @override
+  String get noPlan => 'योजना छैन';
+
+  @override
+  String startsOnDate(String date) {
+    return '$date देखि सुरु';
+  }
+
+  @override
+  String get renewPlan => 'योजना नवीकरण';
+
+  @override
+  String get notCovered => 'कभर नभएको';
+
+  @override
+  String get noVenuesToCover =>
+      'अहिलेसम्म कुनै भेन्यु छैन। योजना छान्न भेन्यु थप्नुहोस्।';
+
+  @override
+  String get paymentUnderReview => 'भुक्तानी समीक्षामा';
+
+  @override
+  String bonusDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count ट्रायल दिन',
+      one: '+१ ट्रायल दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get datesAreEstimates =>
+      'मितिहरू अनुमानित हुन्; भुक्तानी प्रमाणित भएपछि पक्का हुन्छन्।';
+
+  @override
+  String get noPlansAvailable => 'अहिले कुनै योजना उपलब्ध छैन।';
+
+  @override
+  String get planRenewalNeeded => 'योजना नवीकरण आवश्यक';
+
+  @override
+  String get planRenewalNeededMessage =>
+      'यो भेन्युको सेवा योजना सकिएको छ। बुकिङ लिन जारी राख्न नवीकरण गर्नुहोस्।';
+
+  @override
+  String get notNow => 'अहिले होइन';
+
+  @override
+  String get submitted => 'पेश गरिएको';
+
+  @override
+  String get coverage => 'कभरेज';
+
+  @override
+  String get pricePerVenue => 'प्रति भेन्यु मूल्य';
+
+  @override
+  String get referenceCopied => 'सन्दर्भ कपी गरियो';
+
+  @override
+  String get copy => 'कपी';
+
+  @override
+  String get pdfReceipt => 'PDF रसिद';
+
+  @override
+  String get endingSoon => 'छिट्टै सकिँदै';
+
+  @override
+  String renewalStartsOn(String date) {
+    return 'नवीकरण $date देखि सुरु';
+  }
+
+  @override
+  String get noPlanForVenueYet => 'अहिलेसम्म योजना छैन। तल एउटा छान्नुहोस्।';
+
+  @override
+  String get showLess => 'कम देखाउनुहोस्';
+
+  @override
+  String showAllCount(int count) {
+    return 'सबै देखाउनुहोस् ($count)';
   }
 }

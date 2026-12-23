@@ -8,6 +8,7 @@ import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/google_map_style.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
+import 'package:hamro_futsal/core/widgets/google_tiles_map.dart';
 import 'package:hamro_futsal/core/widgets/static_google_map.dart';
 
 class CourtLocationMapSection extends StatelessWidget {
@@ -158,9 +159,10 @@ class CourtLocationMapSection extends StatelessWidget {
                           // IgnorePointer keeps the platform view from taking
                           // the page's scroll; the tap opens the full map.
                           // macOS / desktop: the plugin has no map there, so
-                          // the same key draws a Static API image instead.
+                          // flutter_map draws Google's tiles, or OpenStreetMap's
+                          // when the key cannot use the Map Tiles API.
                           child: !supportsNativeGoogleMap
-                              ? StaticGoogleMap(
+                              ? DesktopMapPreview(
                                   latitude: latitude!,
                                   longitude: longitude!,
                                   zoom: 15,

@@ -28,6 +28,14 @@ void main() {
       expect(fields.containsKey('total_amount'), isFalse);
     });
 
+    // Payment turned off on Manual booking & adjustments: a free booking.
+    test('a free booking sends 0, not a blank', () {
+      final Object? total = _request(totalAmount: 0).toFields()['total_amount'];
+      // `0`, not `0.0`.
+      expect(total, isA<int>());
+      expect(total, 0);
+    });
+
     test('the rest of the payload is unaffected either way', () {
       for (final double? amount in <double?>[null, 1200]) {
         final Map<String, dynamic> fields = _request(

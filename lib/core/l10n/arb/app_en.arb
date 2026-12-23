@@ -44,13 +44,7 @@
   "whichTeamWillPlay": "Which team will play?",
   "yourTeamShare": "Your team's share",
   "account": "Account",
-  "financeAndPayouts": "Finance & Payouts",
   "accountStatement": "Statement",
-  "recentActivity": "Recent activity",
-  "credit": "Credit",
-  "debit": "Debit",
-  "bookingDate": "Booking date",
-  "recorded": "Recorded",
   "reference": "Reference",
   "bookedOn": "Booked on",
   "bookedBy": "Booked by",
@@ -63,21 +57,11 @@
   "futsalCourt": "Futsal court",
   "customerBooking": "Customer booking",
   "futsalBooking": "Futsal booking",
-  "availableBalance": "Available balance",
   "commissionPaid": "Commission paid",
-  "couldNotParseAccountFromServer": "Could not read your account from the server.",
-  "couldNotSubmitSettlementRequest": "Could not submit the settlement request.",
-  "pendingClearance": "Pending clearance",
   "requestSettlement": "Request Settlement",
-  "commissionPayable": "Commission payable",
-  "payCommission": "Pay Commission",
-  "commissionSettled": "Commission payment sent to Hamro Futsal for verification.",
-  "noCommissionDue": "No commission due right now.",
   "settlementNoteHint": "Bank / wallet details, remarks…",
   "settlementRequestSubmitted": "Settlement request sent to Hamro Futsal for approval.",
-  "settlements": "Settlements",
   "settlementAwaitingApproval": "A settlement is already awaiting approval.",
-  "totalEarned": "Total earned",
   "totalSettled": "Settled",
   "active": "Active",
   "courtStatus": "Court status",
@@ -148,18 +132,11 @@
   "balanceDue": "Balance due",
   "paidAmount": "Paid amount",
   "settlement": "Settlement",
-  "requestedAmount": "Requested",
-  "stillClearing": "still clearing",
   "requestedOn": "Requested on",
   "paidOn": "Paid on",
   "updatedOn": "Updated on",
   "maximumPayable": "Maximum payable",
-  "singleVenue": "Single venue",
   "viewPaymentProof": "View payment proof",
-  "viewProof": "View proof",
-  "approvedAmount": "Approved",
-  "txnShort": "Txn",
-  "transactionReferenceCopied": "Transaction reference copied.",
   "balancedPackageForActiveFutsalOperations": "Balanced package for active futsal operations.",
   "basePrice": "Base price",
   "basic": "Basic",
@@ -180,7 +157,6 @@
   "manualBooking": "Manual Booking",
   "bookingTypeManual": "Walk-in",
   "bookingTypeOnline": "Online",
-  "bookingUnitSuffix": " / booking",
   "bookingAlerts": "Booking Alerts",
   "bookingAndCancellationTerms": "Booking and cancellation terms",
   "bookingAndPayment": "Booking & Payment",
@@ -220,8 +196,6 @@
   "changeImage": "Change image",
   "changePassword": "Change Password",
   "changePhoto": "Change photo",
-  "changeServicePlan": "Change service plan?",
-  "changeServicePlanConfirmation": "Do you want to change your service plan? Your commission rate will be updated to the new plan.",
   "charge": "Charge",
   "chargePerUnitPerHour": "Charge per unit per hour",
   "chat": "Chat",
@@ -237,7 +211,6 @@
   "choosePackage": "Choose Package",
   "chooseThePackageThatMatchesYourCurrentStageAndOp2398b90f": "Choose the package that matches your current stage and operational needs.",
   "chooseVenue": "Choose venue",
-  "chooseYourPlan": "Choose Your Plan",
   "clear": "Clear",
   "clearAll": "Clear All",
   "clearFormat": "Clear Format",
@@ -251,8 +224,6 @@
   "code": "Code",
   "collectNow": "Collect now",
   "collectPaymentOrDepositBeforeABookingIsConfirmed": "Collect payment or deposit before a booking is confirmed.",
-  "commissionPackageAndPlatformSupportDetails": "Commission package and platform support details",
-  "commissions": "Commissions",
   "companyDocs": "Company Docs",
   "companyDocuments": "Company documents",
   "completeCourtDetails": "Complete court details",
@@ -316,7 +287,6 @@
   "couldNotParseMediaListFromServer": "Could not parse media list from server.",
   "couldNotParseReviewsFromServer": "Could not parse reviews from server.",
   "couldNotParsePaymentQrFromServer": "Could not parse payment QR from server.",
-  "couldNotParsePublicPackagesFromServer": "Could not parse public packages from server.",
   "couldNotParsePublicServicesFromServer": "Could not parse public services from server.",
   "couldNotParsePublicTemplatesFromServer": "Could not parse public templates from server.",
   "couldNotParseVenueCourtsFromServer": "Could not parse venue courts from server.",
@@ -392,7 +362,7 @@
   "describeYourFutsalFacilitiesAndWhatMakesItSpecial": "Describe your futsal, facilities, and what makes it special.",
   "description": "Description",
   "descriptionAboutYourCourt": "Description about your court...",
-  "descriptionAboutYourFutsal": "Description about your futsal...",
+  "descriptionAboutYourFutsal": "Description about your venue...",
   "designedAroundTheWayLocalPlayersActuallyBook": "Designed around the way local players actually book.",
   "digitalProductsForModernSportsBusinesses": "Digital products for modern sports businesses.",
   "directions": "Directions",
@@ -416,8 +386,8 @@
   "endTime": "End time",
   "enterCouponCode": "Enter coupon code",
   "enterCurrentPassword": "Enter current password",
-  "enterFutsalClubName": "Enter futsal club name",
-  "enterFutsalRegistrationNumber": "Enter Futsal registration number",
+  "enterFutsalClubName": "Enter venue name",
+  "enterFutsalRegistrationNumber": "Enter venue registration number",
   "enterNewPassword": "Enter new password",
   "enterVenueId": "Enter venue ID",
   "enterYourAddress": "Enter your address",
@@ -450,17 +420,17 @@
   "fromDate": "From date",
   "fromServerSuffix": " from server.",
   "fullDay": "Full day",
-  "futsal": "Futsal",
-  "futsalAddress": "Futsal Address",
+  "futsal": "Venue",
+  "futsalAddress": "Venue Address",
   "futsalBookingSimplified": "Futsal booking, simplified.",
   "futsalBookings": "Futsal Bookings",
-  "futsalClubName": "Futsal Club Name",
+  "futsalClubName": "Venue Name",
   "futsalGmailCom": "futsal@gmail.com",
-  "futsalInformation": "Futsal Information",
+  "futsalInformation": "Venue Information",
   "futsalName": "Futsal Name",
-  "futsalPortfolio": "Futsal Portfolio",
+  "futsalPortfolio": "Venues Portfolio",
   "futsalRules": "Futsal Rules",
-  "futsalSteps": "Futsal Steps",
+  "futsalSteps": "Venue Steps",
   "gallery": "Gallery",
   "general": "General",
   "goBack": "Go back",
@@ -500,7 +470,7 @@
   "submitFeedback": "Submit feedback",
   "feedbackHelpNote": "Your response helps us improve the app experience, support flow, and service quality.",
   "highlightTheServicesAndOnSiteFacilitiesYourVenueOffers": "Highlight the services and on-site facilities your venue offers.",
-  "highlightWhatYourFutsalOffers": "Highlight what your futsal offers",
+  "highlightWhatYourFutsalOffers": "Highlight what your venue offers",
   "holidayDates": "Holiday dates",
   "holidayPrice": "Holiday price",
   "home": "Home",
@@ -522,7 +492,7 @@
   "insert": "Insert",
   "insertLink": "Insert Link",
   "invalidAuthenticationResponseFromServer": "Invalid authentication response from server.",
-  "invalidCreateFutsalResponseFromServer": "Invalid create futsal response from server.",
+  "invalidCreateFutsalResponseFromServer": "Invalid create venue response from server.",
   "invalidProfileResponseFromServer": "Invalid profile response from server.",
   "italic": "Italic",
   "jpgPngOrPdfUpTo10Mb": "JPG, PNG or PDF · up to 10 MB",
@@ -535,7 +505,7 @@
   "didntReceiveCode": "Didn't receive code",
   "link": "Link",
   "linkCopiedToClipboard": "Link copied to clipboard.",
-  "listYourFutsalHouseRulesForPlayers": "List your futsal house rules for players...",
+  "listYourFutsalHouseRulesForPlayers": "List your venue house rules for players...",
   "loadingAvailableCoupons": "Loading available coupons…",
   "loadingCategories": "Loading categories…",
   "loadingMediaLibrary": "Loading media library...",
@@ -582,7 +552,7 @@
   "netRevenue": "Net revenue",
   "newCourt": "New Court",
   "newExpense": "New Expense",
-  "newFutsal": "New Futsal",
+  "newFutsal": "New Venue",
   "newRental": "New rental",
   "newRequest": "New Request",
   "completeRequest": "Complete Request",
@@ -682,7 +652,6 @@
   "pickFrom": "Pick from...",
   "pickCorrectedFileToReplacePrefix": "Pick a corrected file to replace ",
   "pickTheOperationalPackageThatFitsYourBusiness": "Pick the operational package that fits your business.",
-  "platformCommissionAndCommercialTerms": "Platform commission and commercial terms.",
   "playerFacingFacilitiesForThisCourt": "Player-facing facilities for this court.",
   "playerOptions": "Player options",
   "players": "Players",
@@ -692,14 +661,13 @@
   "pngJpgJpegWebp": "PNG, JPG, JPEG, WEBP",
   "policies": "Policies",
   "policyAndRules": "Policy & Rules",
-  "popular": "Popular",
   "preferences": "Preferences",
   "price": "Price",
   "priceBreakdown": "Price breakdown",
   "priceRange": "Price Range",
   "pricingOperationalDetailsAndRegistrationInformation": "Pricing, operational details, and registration information.",
-  "primaryBusinessThumbnailForTheFutsalListing": "Primary business thumbnail for the futsal listing.",
-  "primaryFutsalCoverImage": "Primary futsal cover image.",
+  "primaryBusinessThumbnailForTheFutsalListing": "Primary business thumbnail for the venue listing.",
+  "primaryFutsalCoverImage": "Primary venue cover image.",
   "privacyFirst": "Privacy First",
   "profile": "Profile",
   "profilePhoto": "Profile photo",
@@ -730,7 +698,7 @@
   "refundCancellationAndCustomerBookingGuidelines": "Refund, cancellation, and customer booking guidelines",
   "refundCancellationPolicy": "Refund / Cancellation Policy",
   "refundCancellationPolicyCompact": "Refund/Cancellation Policy",
-  "refundCancellationPolicyFutsalRulesAndCommissions": "Refund/cancellation policy, futsal rules, and commissions.",
+  "refundCancellationPolicyAndFutsalRules": "Refund/cancellation policy and venue rules.",
   "refundableSecurityDeposit": "Refundable security deposit",
   "registrationNumberExample": "REG-2026-00123",
   "registrationNumber": "Registration Number",
@@ -856,8 +824,8 @@
   "teamOptions": "Team options",
   "tellCustomersAboutThisCourt": "Tell customers about this court.",
   "tellCustomersAboutThisCourtSubtitle": "Tell customers about this court",
-  "tellCustomersAboutYourFutsal": "Tell customers about your futsal.",
-  "tellCustomersAboutYourFutsalSubtitle": "Tell customers about your futsal",
+  "tellCustomersAboutYourFutsal": "Tell customers about your venue.",
+  "tellCustomersAboutYourFutsalSubtitle": "Tell customers about your venue",
   "text10Steps": "10% steps",
   "text5v5": "5v5",
   "text97798xxxxxxxx": "+977-98XXXXXXXX",
@@ -920,10 +888,10 @@
   "uploadPaymentReceipt": "Upload payment receipt",
   "uploadPhotosAndMemories": "Upload Photos and Memories",
   "uploadRegistrationPanLicenseAndRelatedDocuments": "Upload registration, PAN, license, and related documents.",
-  "uploadThePrimaryCoverImageForYourFutsalListing": "Upload the primary cover image for your futsal listing.",
+  "uploadThePrimaryCoverImageForYourFutsalListing": "Upload the primary cover image for your venue listing.",
   "uploadTheQrUsedToCollectAdvancePayment": "Upload the QR used to collect advance payment.",
   "uploadTheQrUsedToCollectAdvancePayments": "Upload the QR used to collect advance payments",
-  "uploadYourFutsalBusinessMediaAndDocuments": "Upload your futsal business media and documents.",
+  "uploadYourFutsalBusinessMediaAndDocuments": "Upload your venue business media and documents.",
   "use8Characters": "Use 8+ characters",
   "passwordMustDifferFromCurrent": "Use at least 8 characters, different from your current password.",
   "useFaceIdOrFingerprintToSignIn": "Use Face ID or fingerprint to sign in",
@@ -953,6 +921,7 @@
   "vendorVideosSubtitle": "Short videos on setting up your venue, courts and bookings.",
   "moreVideos": "More videos",
   "upNext": "Up next",
+  "watchOnYouTube": "Watch on YouTube",
   "couldNotLoadVideos": "Could not load videos.",
   "couldNotParseVideosFromServer": "Could not read the videos from the server.",
   "startHere": "Start here",
@@ -987,7 +956,7 @@
   "yourAccountAndBookingInformationStayProtected": "Your account and booking information stay protected.",
   "yourName": "Your name",
   "yourTeam": "Your team",
-  "yourVenues": "Your Venues",
+  "yourVenues": "Your Sports Venues",
   "accountType": "Account Type",
   "address": "Address",
   "amenitiesNotes": "Amenities Notes",
@@ -1077,7 +1046,6 @@
   "unread": "Unread",
   "weekendOffer": "Weekend offer",
   "weekendOfferNotification": "Book any morning slot this weekend and save 15%.",
-  "yesChange": "Yes, change",
   "yesterday": "Yesterday",
   "youHaveReadEveryNotification": "You have read every notification. Nice work!",
   "bookingPaymentsWillAppearHere": "Payments linked to your bookings will appear here.",
@@ -2448,6 +2416,7 @@
   "enterCustomerName": "Enter the customer's name",
   "enterCustomerPhone": "Enter the customer's phone number",
   "enterValidPhoneNumber": "Enter a valid phone number",
+  "advancedPayment": "Advanced payment",
   "amountReceivedNpr": "Amount received (NPR)",
   "enterAmountOrRemovePayment": "Enter an amount, or remove this payment",
   "addPaymentRemark": "Add a payment remark",
@@ -2800,22 +2769,21 @@
       }
     }
   },
-  "provideFutsalName": "Please provide the name of your futsal.",
-  "uniqueSlugRequired": "A unique slug is required for your futsal profile.",
+  "provideFutsalName": "Please provide the name of your venue.",
+  "uniqueSlugRequired": "A unique slug is required for your venue profile.",
   "slugInvalidCharacters": "The slug may only contain lowercase letters, numbers, and hyphens.",
   "enterValidContactPhone": "Please enter a valid contact phone number.",
   "enterValidContactEmail": "Please enter a valid contact email address.",
   "provideValidWebsiteOrSocialLink": "Please provide a valid website or social media link (including http/https).",
-  "provideFutsalDescription": "Please provide a description for your futsal.",
-  "enterCompleteFutsalAddress": "Please enter the complete address of your futsal.",
-  "specifyFutsalExactLocation": "Please specify the exact location of your futsal.",
+  "provideFutsalDescription": "Please provide a description for your venue.",
+  "enterCompleteFutsalAddress": "Please enter the complete address of your venue.",
+  "specifyFutsalExactLocation": "Please specify the exact location of your venue.",
   "provideLongitudeAndLatitude": "Please provide both longitude and latitude coordinates.",
-  "selectAtLeastOneFutsalAmenityOrFeature": "Please select at least one amenity or feature for your futsal.",
+  "selectAtLeastOneFutsalAmenityOrFeature": "Please select at least one amenity or feature for your venue.",
   "specifyCancellationPolicy": "Please specify your cancellation policy.",
-  "provideFutsalRules": "Please provide the rules for your futsal.",
-  "specifyCommissionPercentage": "Please specify the commission percentage.",
-  "uploadFutsalCoverImage": "Please upload a cover image for your futsal.",
-  "uploadAtLeastOneGalleryImage": "Please upload at least one image to the futsal gallery.",
+  "provideFutsalRules": "Please provide the rules for your venue.",
+  "uploadFutsalCoverImage": "Please upload a cover image for your venue.",
+  "uploadAtLeastOneGalleryImage": "Please upload at least one image to the venue gallery.",
   "uploadRequiredCompanyDocuments": "Please upload the required company documents before proceeding.",
   "enterCourtName": "Enter the court name.",
   "enterCourtBasePrice": "Enter the court base price.",
@@ -2860,8 +2828,8 @@
       }
     }
   },
-  "createFutsalVenueFirst": "Create your futsal venue first — courts are added to a saved venue.",
-  "finishFutsalStepsBeforeCourts": "Finish every futsal step before setting up courts.",
+  "createFutsalVenueFirst": "Create your venue first — courts are added to a saved venue.",
+  "finishFutsalStepsBeforeCourts": "Finish every venue step before setting up courts.",
   "next": "Next",
   "continueToCourts": "Continue to Courts",
   "reviewAndPublishTitle": "Review & Publish",
@@ -2898,7 +2866,7 @@
       }
     }
   },
-  "completeAndSaveFutsalBeforeAddingCourts": "Complete and save the futsal venue before adding courts.",
+  "completeAndSaveFutsalBeforeAddingCourts": "Complete and save the venue before adding courts.",
   "mediaLibrary": "Media Library",
   "selectSavedMediaOrAddNewFiles": "Select saved media or add new files for this section.",
   "removeFromSavedCollectionPrompt": "Do you want to remove \"{name}\" from your saved collection?",
@@ -3007,11 +2975,11 @@
     }
   },
   "enterFirstCourtNameHelper": "Enter a name for your first court. You can change it later.\nMake sure to use a proper standard name for the court.",
-  "courtSetupSentenceCase": "Court setup",
-  "futsalSetup": "Futsal setup",
-  "courtDetailsAndBookingSetup": "Court details and booking setup",
-  "businessProfileAndLocation": "Business profile and location",
-  "futsalStatusLabel": "Futsal {status}",
+  "courtSetupSentenceCase": "Sports Court Setup",
+  "futsalSetup": "Sports Venue Setup",
+  "courtDetailsAndBookingSetup": "Sports court details and booking setup",
+  "businessProfileAndLocation": "Sports venue profile and location",
+  "futsalStatusLabel": "Venue {status}",
   "@futsalStatusLabel": {
     "placeholders": {
       "status": {
@@ -3019,7 +2987,7 @@
       }
     }
   },
-  "courtCountLabel": "{count, plural, =1{{count} court} other{{count} courts}}",
+  "courtCountLabel": "{count, plural, =1{{count} sports court} other{{count} sports courts}}",
   "@courtCountLabel": {
     "placeholders": {
       "count": {
@@ -3030,17 +2998,6 @@
   "onboardingProgressSavedBeforeHome": "Your current onboarding progress will be saved before returning home.",
   "loadingCourtTypes": "Loading court types...",
   "loadingMatchFormats": "Loading match formats...",
-  "basicPlanDescriptionHtml": "<ul><li>Basic listing</li><li>Standard visibility</li><li>Email support</li></ul>",
-  "standardPlanDescriptionHtml": "<ul><li>Priority support</li><li>Featured listing</li><li>Activity logs</li><li>Detailed reports</li></ul>",
-  "planPercentLabel": "Plan {percent}%",
-  "@planPercentLabel": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "defaultPackageDescriptionHtml": "<p>Platform support based on selected package</p>",
   "playerFacingFacilitiesAtCourt": "Player-facing facilities available at this court.",
   "courtSpecificServicesAndEquipment": "Court-specific services and equipment.",
   "noFacilitiesAvailableRightNow": "No facilities available right now. Please try again later.",
@@ -5606,40 +5563,6 @@
     }
   },
   "tryDifferentWordOrBrowse": "Try a different word, or browse the other sections.",
-  "bookingIncome": "Booking income",
-  "opponentMatchIncome": "Opponent match income",
-  "platformCommission": "Platform commission",
-  "settlementPayout": "Settlement payout",
-  "refund": "Refund",
-  "adjustment": "Adjustment",
-  "processing": "Processing",
-  "failed": "Failed",
-  "enterAValidAmount": "Enter a valid amount.",
-  "amountCantExceed": "Amount can't exceed {amount}.",
-  "@amountCantExceed": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "settleTheFull": "Settle the full {amount}.",
-  "@settleTheFull": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "uploadReceiptBeforeSubmittingMax": "Upload the payment receipt before submitting (max {maxSizeMb} MB).",
-  "@uploadReceiptBeforeSubmittingMax": {
-    "placeholders": {
-      "maxSizeMb": {
-        "type": "int"
-      }
-    }
-  },
-  "allFutsals": "All futsals",
   "proofTypesMaxSize": "{types} · Max {maxSizeMb} MB",
   "@proofTypesMaxSize": {
     "placeholders": {
@@ -5652,73 +5575,20 @@
     }
   },
   "scanAndPay": "Scan and pay",
-  "sendCommissionUsingQr": "Send the commission to Hamro Futsal using this QR.",
-  "commissionToPay": "Commission to pay",
   "confirmThePayment": "Confirm the payment",
   "enterWhatYouSentAndAttachReceipt": "Enter what you sent and attach the receipt as proof.",
-  "commissionAmountNpr": "Commission amount (NPR)",
-  "fullCommissionInOneRequest": "The full commission must be paid in one request.",
   "transactionReference": "Transaction reference",
   "transactionReferenceHint": "Bank / eSewa / Khalti transaction ID",
   "enterPaymentTransactionReference": "Enter the payment transaction reference.",
   "noteOptional": "Note (optional)",
   "paymentRemark": "Payment remark",
   "submitting": "Submitting…",
-  "submitCommissionPayment": "Submit Commission Payment",
-  "fileSizeBytes": "{bytes} B",
-  "@fileSizeBytes": {
-    "placeholders": {
-      "bytes": {
-        "type": "int"
-      }
-    }
-  },
   "uploadPaymentProof": "Upload payment proof",
   "uploadReceiptBeforeSubmitting": "Upload the payment receipt before submitting.",
-  "noAccountActivityYet": "No account activity yet",
-  "accountActivityWillAppearHere": "Booking income, platform commission and payouts will appear here.",
   "manage": "Manage",
-  "commissionPaymentNotAvailable": "Commission payment is not available right now.",
-  "futsalBreakdown": "Futsal breakdown",
-  "futsalBreakdownTitle": "Futsal Breakdown",
-  "futsalCount": "{count, plural, =1{{count} futsal} other{{count} futsals}}",
-  "@futsalCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "noSettlementsYet": "No settlements yet",
-  "settlementsInProgress": "{inProgress} in progress · {total} total",
-  "@settlementsInProgress": {
-    "placeholders": {
-      "inProgress": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "settlementsTotal": "{total} total",
-  "@settlementsTotal": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "noFutsalsYet": "No futsals yet",
-  "futsalBalancesWillAppearHere": "Balances for each of your futsals will appear here.",
-  "noCommissionDueForFutsal": "No commission due for this futsal yet.",
-  "settlementNotAvailableForFutsal": "Settlement is not available for this futsal yet.",
-  "couldNotLoadFutsalBreakdown": "Could not load the futsal breakdown.",
-  "requestSettlementEmptyMessage": "Request a settlement and Hamro Futsal will pay your balance out to you.",
   "scanAnyQrToPay": "Scan any QR to pay",
   "scanToPay": "Scan to pay",
   "payTo": "Pay to",
-  "phoneNumberCopied": "Phone number copied.",
   "chooseAnExistingPhoto": "Choose an existing photo",
   "takeAPhotoNow": "Take a photo now",
   "browseYourDocuments": "Browse your documents",
@@ -5796,6 +5666,208 @@
   "venuesYouSaveForLater": "Venues you save for later",
   "savedVenuesCount": "{count, plural, =1{{count} saved venue} other{{count} saved venues}}",
   "@savedVenuesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "services": "Services",
+  "planOneMonth": "1 Month",
+  "planSixMonths": "6 Months",
+  "planOneYear": "1 Year",
+  "perVenue": "per venue",
+  "pricePerMonth": "{amount}/month",
+  "@pricePerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "savePercent": "Save {percent}%",
+  "@savePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "mostPopular": "Most popular",
+  "bestValue": "Best value",
+  "chooseVenuesToPaySubtitle": "Pay for the venues you pick, or for every venue at once.",
+  "payPerVenue": "Per venue",
+  "payAllAtOnce": "All at once",
+  "allVenuesIncluded": "All {count} venues are included in this payment.",
+  "@allVenuesIncluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planExpired": "Plan expired",
+  "amountToPay": "Amount to pay",
+  "planForVenues": "{plan} × {count, plural, =1{{count} venue} other{{count} venues}}",
+  "@planForVenues": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendServicePaymentUsingQr": "Send the amount to Hamro Futsal using this QR.",
+  "submitServicePayment": "Submit payment",
+  "selectAtLeastOneVenueToPay": "Select at least one venue to pay for.",
+  "servicePaymentSubmitted": "Payment sent for verification. The plan starts once it is approved.",
+  "paymentHistory": "Payment history",
+  "noServicePaymentsYet": "No payments yet",
+  "servicePaymentsAppearHere": "Plans you pay for will appear here.",
+  "verified": "Verified",
+  "paidOnDate": "Paid {date}",
+  "@paidOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "freeTrial": "Free trial",
+  "planActive": "Plan active",
+  "daysLeft": "{count, plural, =0{Ends today} =1{1 day left} other{{count} days left}}",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "endsOnDate": "Ends {date}",
+  "@endsOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "endedOnDate": "Ended {date}",
+  "@endedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "venuesCoveredCount": "{covered} of {total} venues covered",
+  "@venuesCoveredCount": {
+    "placeholders": {
+      "covered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "upgradeYourServicePlan": "Upgrade your service plan",
+  "upgradeYourServicePlanSubtitle": "Choose how long to pay for. Prices are per venue.",
+  "whoIsThisPaymentFor": "Who is this payment for?",
+  "continueToPay": "Continue to pay",
+  "paymentsCount": "{count, plural, =0{No payments yet} =1{1 payment} other{{count} payments}}",
+  "@paymentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "awaitingVerificationCount": "{count} awaiting verification",
+  "@awaitingVerificationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proofFileTooLarge": "The file is larger than {maxSizeMb} MB. Choose a smaller one.",
+  "@proofFileTooLarge": {
+    "placeholders": {
+      "maxSizeMb": {
+        "type": "int"
+      }
+    }
+  },
+  "couldNotReadProofFile": "Could not read that file. Try another one.",
+  "paymentPendingForVenues": "A payment for these venues is already awaiting verification.",
+  "venueCoverage": "Venue coverage",
+  "upgradePlan": "Upgrade plan",
+  "payForServices": "Pay for services",
+  "serviceAmountNpr": "Amount (NPR)",
+  "fullServiceAmountInOnePayment": "The full amount is paid in one payment.",
+  "venuesOnTrial": "On trial",
+  "venueRules": "Venue Rules",
+  "couldNotReadServicesResponse": "Couldn't read the server's reply. Please try again.",
+  "paymentDetails": "Payment details",
+  "couldNotLoadServicePayments": "Couldn't load service payments",
+  "servicePaymentUnderReviewHint": "We're checking this payment. The plan starts once it's verified.",
+  "plan": "Plan",
+  "reviewedOn": "Reviewed on",
+  "amountDue": "Amount due",
+  "plansCreated": "Plans created",
+  "viewReceipt": "View receipt",
+  "couldNotLoadReceipt": "Couldn't load the receipt",
+  "couldNotLoadServices": "Couldn't load your services",
+  "testAccountNeverBlocked": "Test account: bookings are never blocked.",
+  "venuesUnderReviewSkipped": "Venues with a payment under review are skipped.",
+  "planScheduled": "Plan scheduled",
+  "noPlan": "No plan",
+  "startsOnDate": "Starts {date}",
+  "@startsOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "renewPlan": "Renew plan",
+  "notCovered": "Not covered",
+  "noVenuesToCover": "No venues yet. Add a venue to choose a plan for it.",
+  "paymentUnderReview": "Payment under review",
+  "bonusDays": "{count, plural, =1{+1 trial day} other{+{count} trial days}}",
+  "@bonusDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "datesAreEstimates": "Dates are estimates; they're confirmed when the payment is verified.",
+  "noPlansAvailable": "No plans are available right now.",
+  "planRenewalNeeded": "Plan renewal needed",
+  "planRenewalNeededMessage": "This venue's service plan has ended. Renew it to keep taking bookings.",
+  "notNow": "Not now",
+  "submitted": "Submitted",
+  "coverage": "Coverage",
+  "pricePerVenue": "Price per venue",
+  "referenceCopied": "Reference copied",
+  "copy": "Copy",
+  "pdfReceipt": "PDF receipt",
+  "endingSoon": "Ending soon",
+  "renewalStartsOn": "Renewal starts {date}",
+  "@renewalStartsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noPlanForVenueYet": "No plan yet. Choose one below.",
+  "showLess": "Show less",
+  "showAllCount": "Show all ({count})",
+  "@showAllCount": {
     "placeholders": {
       "count": {
         "type": "int"

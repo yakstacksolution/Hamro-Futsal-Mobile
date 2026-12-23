@@ -1,0 +1,240 @@
+{
+  "status": "success",
+  "message": "Subscription overview fetched successfully.",
+  "data": {
+    "is_exempt": false,
+    "summary": {
+      "state": "trial",
+      "state_label": "Free trial",
+      "venue": {
+        "id": 1,
+        "name": "Dhananjay sport",
+        "slug": "dhananjay-sport"
+      },
+      "type": "trial",
+      "starts_on": "2026-12-02",
+      "ends_on": "2027-01-01",
+      "covered_until": "2027-01-01",
+      "days_left": 29,
+      "total_days": 31,
+      "progress_percent": 6,
+      "venues_covered": 8,
+      "venues_total": 8,
+      "needs_renewal": false,
+      "message": null
+    },
+    "counts": {
+      "trial": 8,
+      "active": 0,
+      "expired": 0,
+      "scheduled": 0,
+      "none": 0
+    },
+    "payments": {
+      "count": 0,
+      "pending_count": 0
+    },
+    "venues": [
+      {
+        "venue": {
+          "id": 1,
+          "name": "Dhananjay sport",
+          "slug": "dhananjay-sport"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 3,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 2,
+          "name": "Dhanawantary Sports",
+          "slug": "dhanawantary-sports"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 31,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 57,
+          "name": "Test futsal",
+          "slug": "test-futsal-3"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 32,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 58,
+          "name": "Susan test futsal",
+          "slug": "susan-test-futsal"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 33,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 60,
+          "name": "Koteswar Futsal",
+          "slug": "koteswar-futsal"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 34,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 61,
+          "name": "Velox futsal",
+          "slug": "velox-futsal"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 35,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 64,
+          "name": "Raj sports",
+          "slug": "raj-sports"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 36,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      },
+      {
+        "venue": {
+          "id": 66,
+          "name": "hu",
+          "slug": "hu"
+        },
+        "status": "trial",
+        "status_label": "Free trial",
+        "is_covered": true,
+        "days_left": 29,
+        "covered_until": "2027-01-01",
+        "current_subscription": {
+          "id": 37,
+          "type": "trial",
+          "package": "Growth",
+          "starts_on": "2026-12-02",
+          "ends_on": "2027-01-01",
+          "days_left": 29,
+          "total_days": 31,
+          "progress_percent": 6
+        },
+        "next_subscription": null,
+        "ended_on": null,
+        "has_pending_payment": false
+      }
+    ]
+  }
+}

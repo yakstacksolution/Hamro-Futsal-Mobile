@@ -1902,9 +1902,7 @@ IconData _vendorFieldIcon(String label, TextInputType? keyboardType) {
     return Icons.location_on_outlined;
   }
   if (normalized.contains('time')) return Icons.schedule_rounded;
-  if (normalized.contains('price') ||
-      normalized.contains('payment') ||
-      normalized.contains('commission')) {
+  if (normalized.contains('price') || normalized.contains('payment')) {
     return Icons.payments_outlined;
   }
   if (normalized.contains('description') ||

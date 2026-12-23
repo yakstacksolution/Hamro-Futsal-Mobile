@@ -175,12 +175,9 @@ class _OperationsViewState extends State<_OperationsView> {
       ),
       builder: (BuildContext sheetContext) => BlocProvider<VendorOpsBloc>.value(
         value: bloc,
-        child: Padding(
-          // Lifts the form above the keyboard.
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
-          ),
-
+        // Lifts the form above the keyboard. Only this inset widget follows
+        // the keyboard's animation; the sheet below it is not rebuilt.
+        child: _KeyboardInsetPadding(
           child: DraggableScrollableSheet(
             expand: false,
             initialChildSize: 0.92,
@@ -303,6 +300,26 @@ class _OperationsViewState extends State<_OperationsView> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Pads [child] by the keyboard's height.
+///
+/// The inset is read here rather than in the sheet's builder: read there, it
+/// made the whole sheet — every field of the booking form — rebuild on each
+/// frame of the keyboard opening or closing (e.g. when a scroll dismisses it).
+/// Here only this padding rebuilds, and [child] is reused as is.
+class _KeyboardInsetPadding extends StatelessWidget {
+  const _KeyboardInsetPadding({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: child,
     );
   }
 }
@@ -730,10 +747,17 @@ class _AvailabilitySectionState extends State<_AvailabilitySection> {
       buildWhen: (VendorOpsState a, VendorOpsState b) =>
           a.view != b.view || a.date != b.date,
       builder: (BuildContext context, VendorOpsState state) {
-        // The content's width decides where the view's controls go.
-        return SliverLayoutBuilder(
-          builder: (BuildContext context, SliverConstraints constraints) =>
-              _sections(context, state, constraints.crossAxisExtent),
+        // Read here, not in the width builder: a change then rebuilds this
+        // builder, which hands the width builder a fresh widget.
+        final double gutter = _opsGutter(context);
+        final bool tabletOrWider = context.isTabletOrWider;
+        // The content's width decides where the view's controls go. Only the
+        // breakpoint matters, so scrolling (which changes the sliver
+        // constraints every frame) no longer rebuilds the whole board.
+        return OpsSliverWidthBuilder<bool>(
+          select: (double width) => width >= _barControlsMinWidth,
+          builder: (BuildContext context, bool roomForBar) =>
+              _sections(state, gutter, tabletOrWider && roomForBar),
         );
       },
     );
@@ -741,10 +765,11 @@ class _AvailabilitySectionState extends State<_AvailabilitySection> {
 
   static const double _barControlsMinWidth = 720;
 
-  Widget _sections(BuildContext context, VendorOpsState state, double width) {
+  void _onViewChanged(OpsAvailabilityView v) =>
+      context.read<VendorOpsBloc>().add(VendorOpsViewChanged(v));
+
+  Widget _sections(VendorOpsState state, double gutter, bool wide) {
     final bool week = state.view == OpsAvailabilityView.week;
-    final double gutter = _opsGutter(context);
-    final bool wide = context.isTabletOrWider && width >= _barControlsMinWidth;
     // Tablet and desktop, given the room: the view's own controls ride in
     // the pinned bar, between the title and the Day / Week tabs, always
     // in reach — the week's dates, or the day's date and status key.
@@ -759,8 +784,7 @@ class _AvailabilitySectionState extends State<_AvailabilitySection> {
             gutter: gutter,
             weekControls: weekInBar,
             dayControls: dayInBar,
-            onChanged: (OpsAvailabilityView v) =>
-                context.read<VendorOpsBloc>().add(VendorOpsViewChanged(v)),
+            onChanged: _onViewChanged,
           ),
         ),
         if (week)

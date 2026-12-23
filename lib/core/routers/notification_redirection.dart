@@ -20,7 +20,14 @@ import 'package:hamro_futsal/features/message/presentation/pages/chat_page.dart'
 const int _bookingsTabIndex = 1;
 const int _messagesTabIndex = 2;
 
-enum _NotificationKind { chat, booking, opponentMatch, payment, reward }
+enum _NotificationKind {
+  chat,
+  booking,
+  opponentMatch,
+  payment,
+  reward,
+  subscription,
+}
 
 String? _pendingType;
 Map<String, dynamic>? _pendingPayload;
@@ -43,10 +50,29 @@ bool isSupportedNotificationPayload(Map<String, dynamic> payload) =>
     _kindOfPayload(payload) != null;
 
 _NotificationKind? _kindOfPayload(Map<String, dynamic> payload) =>
+    _subscriptionKindOf(payload) ??
     _kindOf(payload['type']?.toString()) ??
     _kindOf(payload['action_type']?.toString()) ??
     _kindOf(payload['category']?.toString()) ??
     _kindOfTarget(payload['action_target']?.toString());
+
+/// Service-plan notifications (`action_type: subscription_payment`) name a
+/// "payment" too, so they are recognised before the booking-payment match.
+_NotificationKind? _subscriptionKindOf(Map<String, dynamic> payload) {
+  for (final String key in const <String>['action_type', 'type', 'category']) {
+    final String value = payload[key]?.toString().toLowerCase() ?? '';
+    if (value.contains('subscription')) return _NotificationKind.subscription;
+  }
+  final String target =
+      payload['action_target']?.toString().trim().toLowerCase() ?? '';
+  if (target.contains('/subscription') || target.startsWith('/services')) {
+    return _NotificationKind.subscription;
+  }
+  return null;
+}
+
+_NotificationKind? _resolveKind(String? type, Map<String, dynamic> payload) =>
+    _subscriptionKindOf(payload) ?? _kindOf(type) ?? _kindOfPayload(payload);
 
 _NotificationKind? _kindOfTarget(String? target) {
   final String path = target?.trim().toLowerCase() ?? '';
@@ -64,6 +90,8 @@ _NotificationKind? _kindOfTarget(String? target) {
 _NotificationKind? _kindOf(String? type) {
   final String value = type?.trim().toLowerCase() ?? '';
   if (value.isEmpty) return null;
+
+  if (value.contains('subscription')) return _NotificationKind.subscription;
 
   switch (value) {
     case 'chat':
@@ -116,7 +144,7 @@ void notificationRedirection(
   String type, {
   Map<String, dynamic> payloadData = const <String, dynamic>{},
 }) {
-  final _NotificationKind? kind = _kindOf(type) ?? _kindOfPayload(payloadData);
+  final _NotificationKind? kind = _resolveKind(type, payloadData);
   if (kind == null) {
     debugPrint('Ignoring unsupported notification type: $type');
     return;
@@ -149,7 +177,7 @@ void flushPendingNotificationNavigation() {
   final GoRouter? router = AppRouters.instance;
   final _NotificationKind? kind = payload == null
       ? null
-      : (_kindOf(type) ?? _kindOfPayload(payload));
+      : _resolveKind(type, payload);
 
   if (type == null ||
       payload == null ||
@@ -178,6 +206,9 @@ void flushPendingNotificationNavigation() {
       break;
     case _NotificationKind.reward:
       navigation = _navigateToRewards(router);
+      break;
+    case _NotificationKind.subscription:
+      navigation = _navigateToServicePayment(router, payload);
       break;
   }
 
@@ -248,6 +279,44 @@ Future<dynamic> _navigateToBooking(
   return router.pushNamed<void>(AppRouterParams.bookingOverview.name);
 }
 
+/// The payment the notification is about, or Services when it names none.
+Future<dynamic> _navigateToServicePayment(
+  GoRouter router,
+  Map<String, dynamic> payload,
+) {
+  final int? id = servicePaymentIdFromPayload(payload);
+  if (id == null) {
+    return router.pushNamed<void>(AppRouterParams.services.name);
+  }
+  return router.pushNamed<void>(
+    AppRouterParams.servicePaymentDetails.name,
+    pathParameters: <String, String>{'id': '$id'},
+  );
+}
+
+@visibleForTesting
+int? servicePaymentIdFromPayload(Map<String, dynamic> payload) {
+  int? positive(Object? value) {
+    final int? id = int.tryParse(value?.toString().trim() ?? '');
+    return id != null && id > 0 ? id : null;
+  }
+
+  final int? direct =
+      positive(payload['payment_id']) ??
+      positive(payload['subscription_payment_id']);
+  if (direct != null) return direct;
+  final String entityType =
+      payload['entity_type']?.toString().toLowerCase() ?? '';
+  if (entityType.contains('payment')) {
+    final int? entity = positive(payload['entity_id']);
+    if (entity != null) return entity;
+  }
+  final String target = payload['action_target']?.toString() ?? '';
+  final RegExpMatch? match = RegExp(r'payments/(\d+)').firstMatch(target);
+  if (match != null) return positive(match.group(1));
+  return positive(payload['action_id']) ?? positive(payload['entity_id']);
+}
+
 Future<dynamic> _navigateToRewards(GoRouter router) {
   return router.pushNamed<void>(AppRouterParams.rewards.name);
 }
@@ -263,6 +332,7 @@ String _dedupeSignature(_NotificationKind kind, Map<String, dynamic> payload) {
       payload['conversation_id'] ??
       payload['conversationId'] ??
       payload['booking_id'] ??
+      payload['payment_id'] ??
       payload['notification_id'] ??
       payload['entity_id'] ??
       payload['request_id'] ??

@@ -13,7 +13,6 @@ import 'package:hamro_futsal/features/public/presentation/bloc/public_templates/
 import 'package:hamro_futsal/features/vendor/presentation/bloc/vendor_onboarding_cubit/vendor_onboarding_cubit.dart';
 import 'package:hamro_futsal/features/vendor/presentation/models/vendor_onboarding_models.dart';
 import 'package:hamro_futsal/features/vendor/presentation/utils/vendor_template_defaults.dart';
-import 'package:hamro_futsal/features/vendor/presentation/widgets/vendor_onboarding/sections/futsal_plan_selection_widget.dart';
 import 'package:hamro_futsal/features/vendor/presentation/widgets/vendor_onboarding/vendor_form_components.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
@@ -328,7 +327,6 @@ class _FutsalPolicySectionState extends State<FutsalPolicySection> {
           const SizedBox(height: AppDimens.sizeX12),
           if (widget.subsectionIndex == 0) _buildCancellationPolicy(),
           if (widget.subsectionIndex == 1) _buildFutsalRules(),
-          if (widget.subsectionIndex == 2) const FutsalPlanSelectionWidget(),
         ],
       ),
     );
@@ -375,15 +373,9 @@ class _FutsalPolicySectionState extends State<FutsalPolicySection> {
         );
       case 1:
         return _PolicySectionMeta(
-          title: StringConstants.futsalRules,
+          title: StringConstants.venueRules,
           subtitle: StringConstants.venueRulesAndPlayerConductDetails,
           icon: Icons.rule_rounded,
-        );
-      case 2:
-        return _PolicySectionMeta(
-          title: StringConstants.chooseYourPlan,
-          subtitle: StringConstants.commissionPackageAndPlatformSupportDetails,
-          icon: Icons.workspace_premium_rounded,
         );
       default:
         return _PolicySectionMeta(

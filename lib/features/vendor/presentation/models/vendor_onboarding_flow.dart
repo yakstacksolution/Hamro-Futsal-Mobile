@@ -13,7 +13,7 @@ enum FutsalSection { information, policyRules, business }
 
 enum FutsalInformationSubstep { basicInfo, location, amenitiesFeatures }
 
-enum FutsalPolicySubstep { cancellationPolicy, futsalRules, commissions }
+enum FutsalPolicySubstep { cancellationPolicy, futsalRules }
 
 enum FutsalBusinessSubstep { coverImage, gallery, companyDocuments }
 
@@ -174,8 +174,7 @@ List<VendorSectionDefinition> get futsalSectionDefinitions =>
       VendorSectionDefinition(
         id: 'futsal_policy_rules',
         title: StringConstants.policyAndRules,
-        subtitle:
-            StringConstants.refundCancellationPolicyFutsalRulesAndCommissions,
+        subtitle: StringConstants.refundCancellationPolicyAndFutsalRules,
         icon: Icons.policy_rounded,
         substeps: <VendorSubstepDefinition>[
           VendorSubstepDefinition(
@@ -185,13 +184,8 @@ List<VendorSectionDefinition> get futsalSectionDefinitions =>
           ),
           VendorSubstepDefinition(
             id: 'futsal_rules',
-            title: StringConstants.futsalRules,
+            title: StringConstants.venueRules,
             subtitle: StringConstants.houseRulesForPlayersAndBookings,
-          ),
-          VendorSubstepDefinition(
-            id: 'commissions',
-            title: StringConstants.commissions,
-            subtitle: StringConstants.platformCommissionAndCommercialTerms,
           ),
         ],
       ),
