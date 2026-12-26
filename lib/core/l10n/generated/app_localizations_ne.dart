@@ -92,7 +92,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो बुकिङमा प्रमाणित गर्नुपर्ने कुनै भुक्तानी छैन।';
 
   @override
-  String get acceptWithin => 'स्वीकार गर्ने समयसीमा';
+  String get acceptWithin => 'बन्द हुन बाँकी';
 
   @override
   String get approvePayment => 'भुक्तानी स्वीकृत गर्नुहोस्';
@@ -107,7 +107,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get rejectPayment => 'भुक्तानी अस्वीकार गर्नुहोस्';
 
   @override
-  String get preferredVenue => 'रोजेको भेन्यु';
+  String get preferredVenue => 'भेन्यु छान्नुहोस्';
 
   @override
   String get rejectionReasonHint => 'यो प्रमाण किन अमान्य छ? (जस्तै: गलत रकम)';
@@ -131,7 +131,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get requestExpiredMessage =>
-      'यो अनुरोधको म्याद सकियो र अब स्वीकार गर्न सकिँदैन।';
+      'यो म्याच बन्द भयो। सहभागी हुने समय सकियो।';
 
   @override
   String get invitationNoLongerAvailable => 'यो निमन्त्रणा अब उपलब्ध छैन।';
@@ -209,7 +209,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'एउटा सेटलमेन्ट पहिले नै स्वीकृतिको पर्खाइमा छ।';
 
   @override
-  String get totalSettled => 'सेटल भएको';
+  String get totalSettled => 'पक्का म्याच';
 
   @override
   String get active => 'सक्रिय';
@@ -504,6 +504,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get bookingTypeManual => 'वाक-इन';
 
   @override
+  String get bookingTypeRegular => 'सामान्य';
+
+  @override
   String get bookingTypeOnline => 'अनलाइन';
 
   @override
@@ -701,7 +704,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'पूरै दिन वा निश्चित घण्टा मात्र बन्द गर्नुहोस्।';
 
   @override
-  String get closedAcceptWindowExpired => 'बन्द — स्वीकार गर्ने समय सकियो';
+  String get closedAcceptWindowExpired => 'बन्द भयो। समय सकियो।';
 
   @override
   String get closedDate => 'बन्द मिति';
@@ -1068,6 +1071,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get createShopPayload => 'पसल पेलोड बनाउनुहोस्';
 
   @override
+  String get createNewTeam => 'नयाँ टिम बनाउनुहोस्';
+
+  @override
   String get createTeam => 'टिम बनाउनुहोस्';
 
   @override
@@ -1385,6 +1391,68 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get futsalClubName => 'भेन्युको नाम';
+
+  @override
+  String get addBooking => 'बुकिङ थप्नुहोस्';
+
+  @override
+  String get venueBookings => 'भेन्यु बुकिङ';
+
+  @override
+  String get playerCourtOrBookingId => 'खेलाडी, कोर्ट वा बुकिङ ID';
+
+  @override
+  String get venueCourtOrBookingId => 'भेन्यु, कोर्ट वा बुकिङ ID';
+
+  @override
+  String get allSports => 'सबै खेल';
+
+  @override
+  String get needsYourConfirmation => 'तपाईंको पुष्टि आवश्यक';
+
+  @override
+  String get verifyPaymentBeforeConfirming =>
+      'पहिले भुक्तानी जाँचेर स्वीकृत गर्नुहोस्, त्यसपछि बुकिङ स्वीकार गर्नुहोस्।';
+
+  @override
+  String bookingsShown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count बुकिङ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allVenueTypes => 'सबै प्रकार';
+
+  @override
+  String get noBookingsForVenueType =>
+      'यो भेन्यु प्रकारका लागि कुनै बुकिङ छैन।';
+
+  @override
+  String get venueType => 'भेन्युको प्रकार';
+
+  @override
+  String get selectVenueType => 'भेन्युको प्रकार छान्नुहोस्';
+
+  @override
+  String get loadingVenueTypes => 'भेन्युका प्रकारहरू लोड हुँदैछन्...';
+
+  @override
+  String get couldNotLoadVenueTypes => 'भेन्युका प्रकारहरू लोड गर्न सकिएन।';
+
+  @override
+  String get venueTypeLockedAfterApproval =>
+      'भेन्यु स्वीकृत भएपछि यसको प्रकार परिवर्तन गर्न सकिँदैन।';
+
+  @override
+  String get chooseVenueTypeYouPrefer =>
+      'आफूलाई मनपर्ने भेन्युको प्रकार छान्नुहोस्';
+
+  @override
+  String get noVenueTypesAvailable => 'कुनै भेन्यु प्रकार उपलब्ध छैन।';
 
   @override
   String get futsalGmailCom => 'futsal@gmail.com';
@@ -1804,10 +1872,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get newRental => 'नयाँ भाडा';
 
   @override
-  String get newRequest => 'नयाँ अनुरोध';
+  String get newRequest => 'म्याच पोस्ट गर्नुहोस्';
 
   @override
-  String get completeRequest => 'अनुरोध पूरा गर्नुहोस्';
+  String get completeRequest => 'आफ्नो पोस्ट पूरा गर्नुहोस्';
 
   @override
   String get completeSetup => 'पूरा गर्नुहोस्';
@@ -2306,7 +2374,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get removePlayer => 'खेलाडी हटाउने?';
 
   @override
-  String get removeRequest => 'अनुरोध हटाउने?';
+  String get removeRequest => 'यो म्याच हटाउने?';
 
   @override
   String get removeRequestAction => 'अनुरोध हटाउनुहोस्';
@@ -2342,7 +2410,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reply => 'जवाफ दिनुहोस्';
 
   @override
-  String get requests => 'अनुरोधहरू';
+  String get requests => 'म्याचहरू';
 
   @override
   String get requireAdvancePayment => 'अग्रिम भुक्तानी अनिवार्य';
@@ -3965,7 +4033,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get newLabel => 'नयाँ';
 
   @override
-  String get invitationSent => 'निमन्त्रणा पठाइयो';
+  String get invitationSent => 'टिमको जवाफ आयो';
 
   @override
   String get accepted => 'स्वीकृत';
@@ -3980,7 +4048,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get awaitingYourPick => 'तपाईंको छनोटको प्रतीक्षामा';
 
   @override
-  String get autoRejected => 'स्वतः अस्वीकृत';
+  String get autoRejected => 'छानिएन';
 
   @override
   String get evenSplit => 'बराबर';
@@ -4134,7 +4202,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'तपाईंका टिमहरू अझै लोड हुँदैछन् — केही बेरमा फेरि प्रयास गर्नुहोस्।';
 
   @override
-  String get findAnOpponent => 'प्रतिद्वन्द्वी खोज्नुहोस्';
+  String get findAnOpponent => 'म्याच पोस्ट गर्नुहोस्';
 
   @override
   String get couldNotLoadOpponentRequests =>
@@ -4265,7 +4333,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get bookingReference => 'बुकिङ रेफरेन्स';
 
   @override
-  String get costSplit => 'खर्च बाँडफाँड';
+  String get costSplit => 'खर्च';
 
   @override
   String get totalCourtFee => 'कुल कोर्ट शुल्क';
@@ -4324,7 +4392,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String selectOpponentConfirmSolo(String teamName) {
-    return 'म्याच बनाइनेछ र भेन्यु यो अनुरोधसँग जोडिनेछ। $teamName सँगको च्याट रुम स्वतः खुल्नेछ।';
+    return 'म्याच पक्का हुन्छ र $teamName सँग च्याट खुल्छ।';
   }
 
   @override
@@ -4332,14 +4400,14 @@ class AppLocalizationsNe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       others,
       locale: localeName,
-      other: '$others निमन्त्रणा',
-      one: '$others निमन्त्रणा',
+      other: 'बाँकी $others टिम',
+      one: 'बाँकी $others टिम',
     );
-    return '$teamName सँग म्याच बनाइनेछ र भेन्यु यो अनुरोधसँग जोडिनेछ। बाँकी $_temp0 स्वतः अस्वीकार हुनेछन्।';
+    return '$teamName सँग म्याच पक्का हुन्छ। $_temp0लाई अस्वीकार गरिनेछ।';
   }
 
   @override
-  String get confirmOpponent => 'प्रतिद्वन्द्वी पुष्टि गर्नुहोस्';
+  String get confirmOpponent => 'हो, यिनीहरूसँग खेल्ने';
 
   @override
   String matchConfirmedWithTeam(String teamName) {
@@ -4439,7 +4507,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get invitations => 'निमन्त्रणाहरू';
+  String get invitations => 'सोधेको';
 
   @override
   String get requestNoLongerAvailable => 'यो अनुरोध अब उपलब्ध छैन।';
@@ -4451,20 +4519,20 @@ class AppLocalizationsNe extends AppLocalizations {
   String get selectOneOpponent => 'एक प्रतिद्वन्द्वी छान्नुहोस्';
 
   @override
-  String get noInvitationsYet => 'अहिलेसम्म कुनै निमन्त्रणा छैन';
+  String get noInvitationsYet => 'अहिले यहाँ केही छैन';
 
   @override
-  String get loadingInvitations => 'निमन्त्रणाहरू लोड हुँदै…';
+  String get loadingInvitations => 'टिमहरू लोड हुँदै…';
 
   @override
-  String get checkingForNewInvitations => 'नयाँ निमन्त्रणा जाँच गर्दै…';
+  String get checkingForNewInvitations => 'नयाँ टिम हेर्दै…';
 
   @override
-  String get waitingForTeamsToAccept => 'टिमहरूले स्वीकार गर्ने प्रतीक्षामा';
+  String get waitingForTeamsToAccept => 'टिमहरूको प्रतीक्षामा';
 
   @override
   String get pullDownToRefreshInvitations =>
-      'रिफ्रेस गर्न तल तान्नुहोस्। निमन्त्रणा आउँदा तपाईंलाई सूचना दिइनेछ।';
+      'कुनै टिमले खेल्न चाहे हामी खबर गर्नेछौं। रिफ्रेस गर्न तल तान्नुहोस्।';
 
   @override
   String get viewMatchDetails => 'म्याच विवरण हेर्नुहोस्';
@@ -4525,7 +4593,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String rosterTooSmallForFormat(int formatSize) {
-    return 'अनुरोध गरिएको फर्म्याटका लागि यो टिममा $formatSize भन्दा कम खेलाडी छन्।';
+    return 'यो टिममा $formatSize भन्दा कम खेलाडी छन्।';
   }
 
   @override
@@ -4549,25 +4617,25 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो अनुरोधकर्तालाई अझै सन्देश पठाउन सकिँदैन।';
 
   @override
-  String get acceptRequest => 'अनुरोध स्वीकार गर्नुहोस्';
+  String get acceptRequest => 'यो म्याच खेल्नुहोस्';
 
   @override
   String get acceptanceSentRequesterWillConfirm =>
-      'स्वीकृति पठाइयो — अनुरोधकर्ताले प्रतिद्वन्द्वी पुष्टि गर्नेछन्।';
+      'पठाइयो! तपाईंको टिम छानिए हामी खबर गर्नेछौं।';
 
   @override
   String get acceptChallengeNoPaymentNeeded =>
       'यो च्यालेन्ज स्वीकार गर्नुहोस् — भुक्तानी आवश्यक छैन';
 
   @override
-  String get messageToTheRequester => 'अनुरोधकर्तालाई सन्देश';
+  String get messageToTheRequester => 'सन्देश (वैकल्पिक)';
 
   @override
   String get anythingOtherCaptainShouldKnow =>
       'अर्को कप्तानले थाहा पाउनुपर्ने कुनै कुरा…';
 
   @override
-  String get sendAcceptance => 'स्वीकृति पठाउनुहोस्';
+  String get sendAcceptance => 'खेल्न सोध्नुहोस्';
 
   @override
   String get requestHasNoContactToMessage =>
@@ -4606,12 +4674,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String draftNotPublishedFinishStep(String step) {
-    return 'ड्राफ्ट — अझै प्रकाशित भएको छैन। पठाउन $step पूरा गर्नुहोस्।';
+    return 'अझै पोस्ट भएको छैन। अब: $step।';
   }
 
   @override
   String removeRequestConfirmation(String teamName) {
-    return 'यसले $teamName बाट अनुरोध हटाउनेछ। यो पूर्ववत् गर्न सकिँदैन।';
+    return '$teamName ले पोस्ट गरेको म्याच हट्नेछ। यो फिर्ता ल्याउन सकिँदैन।';
   }
 
   @override
@@ -4657,35 +4725,35 @@ class AppLocalizationsNe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count टिम खेल्न चाहन्छन् — एउटा छान्नुहोस्',
-      one: '$count टिम खेल्न चाहन्छ — एउटा छान्नुहोस्',
+      other: '$count टिम खेल्न चाहन्छन्। एउटा छान्नुहोस्',
+      one: '$count टिम खेल्न चाहन्छ। हेर्नुहोस्',
     );
     return '$_temp0';
   }
 
   @override
   String get submittedWaitingForApproval =>
-      'पेस गरियो — टिमहरूले देख्नुअघि स्वीकृतिको प्रतीक्षामा।';
+      'जाँच हुँदैछ। स्वीकृत भएपछि टिमहरूले देख्नेछन्।';
 
   @override
   String get acceptanceSentWaitingForPick =>
-      'स्वीकृति पठाइयो — अनुरोधकर्ताले प्रतिद्वन्द्वी छान्ने प्रतीक्षामा';
+      'तपाईंले खेल्न सोध्नुभयो। उनीहरूले टिम छान्ने प्रतीक्षामा।';
 
   @override
   String get noInvitationsYetMessage =>
-      'तपाईंको टिमले स्वीकार गरेका अनुरोधहरू अनुरोधकर्ताले प्रतिद्वन्द्वी नछानुन्जेल यहाँ देखिन्छन्।';
+      'तपाईंले खेल्न सोधेका म्याच अर्को टिमले नछानुन्जेल यहाँ रहन्छन्।';
 
   @override
-  String get needOpponent => 'प्रतिद्वन्द्वी चाहियो';
+  String get needOpponent => 'खुला';
 
   @override
-  String get myRequests => 'मेरा अनुरोधहरू';
+  String get myRequests => 'मेरा पोस्ट';
 
   @override
   String get couldNotLoadTheseRequests => 'यी अनुरोधहरू लोड गर्न सकिएन।';
 
   @override
-  String get awaitingInvitations => 'निमन्त्रणाको प्रतीक्षामा';
+  String get awaitingInvitations => 'टिमहरूको प्रतीक्षामा';
 
   @override
   String get kickOffTimeNotSetYet => 'किकअफ समय अझै तोकिएको छैन';
@@ -4697,27 +4765,28 @@ class AppLocalizationsNe extends AppLocalizations {
   String get viewMatchDetailsTitle => 'म्याच विवरण हेर्नुहोस्';
 
   @override
-  String get acceptRequestTitle => 'अनुरोध स्वीकार गर्नुहोस्';
+  String get acceptRequestTitle => 'यो म्याच खेल्नुहोस्';
 
   @override
-  String get nothingToActOn => 'गर्नुपर्ने केही छैन';
+  String get nothingToActOn => 'अहिले खुला म्याच छैन';
 
   @override
-  String get openRequestsWillAppearHere => 'खुला अनुरोधहरू यहाँ देखिनेछन्।';
+  String get openRequestsWillAppearHere =>
+      'आफ्नै म्याच पोस्ट गर्नुहोस्, अरू टिम तपाईंकहाँ आउनेछन्।';
 
   @override
-  String get noRequestsSent => 'कुनै अनुरोध पठाइएको छैन';
+  String get noRequestsSent => 'तपाईंले म्याच पोस्ट गर्नुभएको छैन';
 
   @override
   String get noRequestsSentMessage =>
-      'तपाईंले प्रतिद्वन्द्वीलाई पठाएका अनुरोधहरू जवाफको प्रतीक्षा गर्दा यहाँ देखिनेछन्।';
+      'म्याच पोस्ट गर्नुहोस्, टिमहरूले तपाईंसँग खेल्न सोध्नेछन्।';
 
   @override
-  String get noSettledRequests => 'कुनै टुंगिएका अनुरोध छैनन्';
+  String get noSettledRequests => 'अहिले पक्का म्याच छैन';
 
   @override
   String get noSettledRequestsMessage =>
-      'स्वीकृत, अस्वीकृत र बन्द अनुरोधहरू यहाँ देखिनेछन्।';
+      'दुवै टिम सहमत भएपछि म्याच यहाँ देखिन्छ।';
 
   @override
   String get fillInExternalVenueDetails =>
@@ -4754,7 +4823,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get reviewAndPublishMessage =>
-      'प्रकाशित भएपछि, हरेक योग्य टिमले यो अनुरोध देखेर तपाईंलाई निमन्त्रणा पठाउन सक्छ। तपाईं आफूलाई मनपर्ने प्रतिद्वन्द्वी छान्नुहुन्छ।';
+      'टिमहरूले खेल्न सोध्नेछन्। तपाईंले मन परेको टिम छान्नुहुन्छ।';
 
   @override
   String loserPaysPercent(int percent) {
@@ -4776,22 +4845,22 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get teamAndMatch => 'टिम र म्याच';
+  String get teamAndMatch => 'टिम';
 
   @override
-  String get publish => 'प्रकाशित गर्नुहोस्';
+  String get publish => 'पोस्ट';
 
   @override
-  String get teamAndMatchSubtitle => 'तपाईंको टिम, फर्म्याट र स्तर';
+  String get teamAndMatchSubtitle => 'को खेल्छ';
 
   @override
-  String get attachTheCourtBooking => 'कोर्ट बुकिङ जोड्नुहोस्';
+  String get attachTheCourtBooking => 'कहाँ र कहिले';
 
   @override
   String get whoPaysWhat => 'कसले के तिर्ने';
 
   @override
-  String get reviewAndGoLive => 'जाँच गरी लाइभ गर्नुहोस्';
+  String get reviewAndGoLive => 'जाँचेर पोस्ट गर्नुहोस्';
 
   @override
   String get someMatchDetailsStillLoading =>
@@ -4829,7 +4898,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get futsalVenue => 'फुटसल भेन्यु';
 
   @override
-  String get publishRequest => 'अनुरोध प्रकाशित गर्नुहोस्';
+  String get publishRequest => 'म्याच पोस्ट गर्नुहोस्';
 
   @override
   String get continueLabel => 'जारी राख्नुहोस्';
@@ -4886,14 +4955,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get myBookingsLower => 'मेरा बुकिङहरू';
 
   @override
-  String get bookedElsewhere => 'अन्यत्र बुक गरिएको';
+  String get bookedElsewhere => 'मैले अन्त बुक गरेको छु';
 
   @override
   String get chooseFromYourBookings => 'आफ्ना बुकिङहरूबाट छान्नुहोस्';
 
   @override
-  String get bookingDetailsFilledInForYou =>
-      'कोर्ट, मिति, समय र शुल्क आफैँ भरिन्छ';
+  String get bookingDetailsFilledInForYou => 'मिति, समय र शुल्क आफैं भरिन्छ';
 
   @override
   String get bookingAttached => 'बुकिङ जोडियो';
@@ -4926,11 +4994,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get bookedDateAndTime => 'बुक गरिएको मिति र समय';
 
   @override
-  String get findAndBookACourtNow => 'अहिले कोर्ट खोजेर बुक गर्नुहोस्';
+  String get findAndBookACourtNow => 'कोर्ट र समय छान्नुहोस्';
 
   @override
-  String get chooseCourtDateAndSlot =>
-      'कोर्ट, मिति र उपलब्ध समय स्लट छान्नुहोस्';
+  String get chooseCourtDateAndSlot => 'खाली समय हेरेर बुक गर्नुहोस्';
 
   @override
   String get open => 'खुला';
@@ -4939,10 +5006,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get configureTheCostSplitRule => 'खर्च बाँडफाँडको नियम मिलाउनुहोस्';
 
   @override
-  String get reviewAndPublish => 'समीक्षा गरेर प्रकाशित गर्नुहोस्';
+  String get reviewAndPublish => 'जाँचेर पोस्ट गर्नुहोस्';
 
   @override
-  String get addAMessageOptional => 'सन्देश थप्नुहोस् (वैकल्पिक)';
+  String get addAMessageOptional => 'सन्देश (वैकल्पिक)';
 
   @override
   String get requestSummary => 'अनुरोधको सारांश';
@@ -5062,12 +5129,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get bookingsLower => 'बुकिङहरू';
 
   @override
-  String get bookedLower => 'बुक भएको';
-
-  @override
-  String get freeLower => 'खाली';
-
-  @override
   String get valueLower => 'मूल्य';
 
   @override
@@ -5168,9 +5229,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String freeCount(Object count) {
-    return '$count खाली';
-  }
+  String get availableThisWeek => 'यो हप्ता उपलब्ध';
 
   @override
   String slotsDuration(Object duration) {
@@ -5214,11 +5273,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String pastSlotSemantics(String time) {
     return '$time, बितिसकेको';
-  }
-
-  @override
-  String percentBooked(int percent) {
-    return '$percent% बुक भयो';
   }
 
   @override
@@ -6771,6 +6825,14 @@ class AppLocalizationsNe extends AppLocalizations {
   String get failedToLoadRecentBookings => 'हालका बुकिङहरू लोड गर्न सकिएन।';
 
   @override
+  String searchedLatestBookings(int count, int total) {
+    return '$total मध्ये पछिल्ला $count बुकिङ खोजियो।';
+  }
+
+  @override
+  String get searchOlderBookings => 'पुराना बुकिङ खोज्नुहोस्';
+
+  @override
   String get noMatchingBookings => 'मिल्दो बुकिङ छैन';
 
   @override
@@ -6850,7 +6912,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get editDateFilter => 'मिति फिल्टर सम्पादन';
 
   @override
-  String get newestFirst => 'नयाँ पहिले';
+  String get nearestFirst => 'नजिकको मिति पहिले';
 
   @override
   String get oldestFirst => 'पुरानो पहिले';
@@ -6998,7 +7060,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get enterAmountGreaterThanZero => 'शून्यभन्दा बढी रकम लेख्नुहोस्।';
 
   @override
-  String get manualBookingAndAdjustments => 'म्यानुअल बुकिङ र समायोजन';
+  String get bookForCustomer => 'ग्राहकका लागि बुकिङ गर्नुहोस्';
+
+  @override
+  String get bookForCustomerIntro =>
+      'भेन्यु र ग्राहकको विवरण राख्नुहोस्, त्यसपछि मिति र समय छान्नुहोस्। भुक्तानी अन्तिममा हुन्छ।';
 
   @override
   String get noVenuesToBookYet => 'बुक गर्न अहिलेसम्म कुनै भेन्यू छैन';
@@ -7008,17 +7074,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'कोर्टसहितको भेन्यू स्वीकृत भएपछि, तपाईं यहाँबाट त्यसको वाक-इन बुकिङ लिन सक्नुहुन्छ।';
 
   @override
-  String get chooseWhereBookingWillBeCreated =>
-      'यो बुकिङ कहाँ बनाउने छान्नुहोस्।';
-
-  @override
   String get selectAVenueDot => 'भेन्यू छान्नुहोस्।';
 
   @override
   String get customerDetails => 'ग्राहक विवरण';
-
-  @override
-  String get walkInCustomerContactInfo => 'वाक-इन ग्राहकको सम्पर्क जानकारी।';
 
   @override
   String get enterCustomerPhoneNumber => 'ग्राहकको फोन नम्बर लेख्नुहोस्';
@@ -7027,18 +7086,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get bookingDetailsSentenceCase => 'बुकिङ विवरण';
 
   @override
-  String get setInitialPaymentAndBookingStatus =>
-      'सुरुको भुक्तानी र बुकिङ स्थिति तोक्नुहोस्।';
-
-  @override
   String get totalAmountNpr => 'कुल रकम (NPR)';
 
   @override
   String get leaveBlankToUseSlotPrices =>
       'स्लटको मूल्य प्रयोग गर्न खाली छोड्नुहोस्';
-
-  @override
-  String get enterBookingDetails => 'बुकिङ विवरण लेख्नुहोस्';
 
   @override
   String get nextSelectDateAndTimeSlot =>
@@ -7165,6 +7217,16 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get couldNotLoadProducts => 'उत्पादनहरू लोड गर्न सकिएन';
+
+  @override
+  String get noProductsForBooking => 'तपाईंसँग कुनै उत्पादन छैन';
+
+  @override
+  String get addProductFirst =>
+      'कृपया पहिले उत्पादन थप्नुहोस्। त्यसपछि यो बुकिङमा थप्न सक्नुहुन्छ।';
+
+  @override
+  String get goToProducts => 'उत्पादनहरूमा जानुहोस्';
 
   @override
   String get noProductsAvailable => 'कुनै उत्पादन उपलब्ध छैन';
@@ -8752,6 +8814,29 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get couldNotDownloadChatMedia => 'च्याट मिडिया डाउनलोड गर्न सकिएन।';
+
+  @override
+  String tooManyRequestsTryAgainInMinutes(int minutes) {
+    return 'धेरै अनुरोधहरू भए। कृपया $minutes मिनेटपछि फेरि प्रयास गर्नुहोस्।';
+  }
+
+  @override
+  String get tooManyRequestsTryLater =>
+      'धेरै अनुरोधहरू भए। कृपया पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get tooManyCodesForThisEmail =>
+      'यो इमेलका लागि धेरै पटक कोड मागिएको छ। कृपया फेरि माग्नुअघि पर्खनुहोस्।';
+
+  @override
+  String tryAgainInTime(String time) {
+    return '$time मा फेरि प्रयास गर्नुहोस्';
+  }
+
+  @override
+  String resendCodeInTime(String time) {
+    return '$time मा कोड फेरि पठाउनुहोस्';
+  }
 
   @override
   String tooManyRequestsTryAgainIn(int seconds) {
@@ -10514,5 +10599,416 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String showAllCount(int count) {
     return 'सबै देखाउनुहोस् ($count)';
+  }
+
+  @override
+  String get howItWorks => 'यो कसरी काम गर्छ';
+
+  @override
+  String get opponentHintOpen => 'खेल्ने टिम खोजिरहेका टिमहरू।';
+
+  @override
+  String get opponentHintMine =>
+      'तपाईंले पोस्ट गरेका म्याच। कोसँग खेल्ने छान्नुहोस्।';
+
+  @override
+  String get opponentHintAsked => 'अर्को टिमले छान्ने प्रतीक्षामा।';
+
+  @override
+  String get opponentHintConfirmed => 'खेल्न तयार। च्याट गर्न खोल्नुहोस्।';
+
+  @override
+  String get opponentHintTeams => 'तपाईंका टिम र खेलाडी।';
+
+  @override
+  String get joinAMatch => 'म्याचमा खेल्नुहोस्';
+
+  @override
+  String get joinMatchStep1 => '“खुला” बाट एउटा म्याच छान्नुहोस्।';
+
+  @override
+  String get joinMatchStep2 => 'आफ्नो टिम छानेर खेल्न सोध्नुहोस्।';
+
+  @override
+  String get joinMatchStep3 =>
+      'उनीहरूले तपाईंलाई छाने म्याच पक्का हुन्छ र च्याट खुल्छ।';
+
+  @override
+  String get postYourOwnMatch => 'आफ्नै म्याच पोस्ट गर्नुहोस्';
+
+  @override
+  String get postMatchStep1 => 'आफ्नो टिम, कोर्ट र कसले तिर्ने छान्नुहोस्।';
+
+  @override
+  String get postMatchStep2 => 'टिमहरूले तपाईंसँग खेल्न सोध्छन्।';
+
+  @override
+  String get postMatchStep3 => 'एउटा टिम छान्नुहोस्। म्याच पक्का।';
+
+  @override
+  String youPayOfTotal(String share, String total) {
+    return 'तपाईंले $total मध्ये $share तिर्ने';
+  }
+
+  @override
+  String loserPaysOfTotal(String amount, String total) {
+    return 'हार्नेले $total मध्ये $amount तिर्ने';
+  }
+
+  @override
+  String get finishAndPost => 'पूरा गरेर पोस्ट गर्नुहोस्';
+
+  @override
+  String get whereWillYouPlay => 'तपाईं कहाँ खेल्नुहुन्छ?';
+
+  @override
+  String get useMyBooking => 'मेरो बुकिङ प्रयोग गर्ने';
+
+  @override
+  String get useMyBookingHint => 'यो एपमा बुक गरेको कोर्ट';
+
+  @override
+  String get bookedElsewhereHint => 'भेन्यु, समय र शुल्क लेख्नुहोस्';
+
+  @override
+  String get bookACourtNow => 'अहिले कोर्ट बुक गर्ने';
+
+  @override
+  String get bookACourtNowHint => 'भेन्यु र खाली समय खोज्नुहोस्';
+
+  @override
+  String get whoPaysForTheCourt => 'कोर्टको पैसा कसले तिर्ने?';
+
+  @override
+  String get splitEqually => 'बराबर बाँड्ने';
+
+  @override
+  String get splitEquallyHint => 'दुवै टिमले आधा-आधा तिर्ने';
+
+  @override
+  String get chooseMyShare => 'मेरो भाग छान्ने';
+
+  @override
+  String get chooseMyShareHint => 'तपाईंको टिमले कति तिर्ने तोक्नुहोस्';
+
+  @override
+  String get loserPaysMore => 'हार्नेले बढी तिर्ने';
+
+  @override
+  String get loserPaysMoreHint => 'म्याचको नतिजाले तय गर्छ';
+
+  @override
+  String winAndYouPay(String amount) {
+    return 'जिते: $amount। भेन्युमा तिर्नुहोस्।';
+  }
+
+  @override
+  String get payAtTheVenueNote =>
+      'अहिले पैसा तिर्नु पर्दैन। कोर्ट शुल्क भेन्युमा तिरिन्छ।';
+
+  @override
+  String get teamsThatWantToPlay => 'खेल्न चाहने टिमहरू';
+
+  @override
+  String get chooseThisTeam => 'यो टिमसँग खेल्ने';
+
+  @override
+  String get seeOpenMatches => 'खुला म्याच हेर्नुहोस्';
+
+  @override
+  String get matchModeTeam => 'टोली';
+
+  @override
+  String get matchModeIndividual => 'व्यक्तिगत';
+
+  @override
+  String get soloYou => 'तपाईं';
+
+  @override
+  String get soloOpenGames => 'खुला खेलहरू';
+
+  @override
+  String get soloMyGames => 'मेरा खेलहरू';
+
+  @override
+  String get soloHostGame => 'खेल आयोजना गर्नुहोस्';
+
+  @override
+  String get individualComingSoon => 'चाँडै आउँदैछ';
+
+  @override
+  String get individualComingSoonMessage =>
+      'हामी यसमा काम गर्दैछौं। चाँडै तपाईं टोली बिना, एक्लै पनि खेलमा सामेल हुन सक्नुहुनेछ।';
+
+  @override
+  String get playWithTeam => 'टोलीसँग खेल्नुहोस्';
+
+  @override
+  String get soloPreviewNote =>
+      'नमुना खेलहरूसहितको पूर्वावलोकन। यहाँबाट अहिले अरू खेलाडीलाई केही पठाइँदैन।';
+
+  @override
+  String soloJoinedOf(int joined, int total) {
+    return '$total मध्ये $joined सहभागी';
+  }
+
+  @override
+  String soloSpotsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ठाउँ बाँकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soloFull => 'खेल भरिएको छ';
+
+  @override
+  String get soloFreeToJoin => 'सहभागी हुन निःशुल्क';
+
+  @override
+  String get soloAnyPosition => 'जुनसुकै पोजिसन';
+
+  @override
+  String soloLookingFor(String positions) {
+    return 'चाहिएको: $positions';
+  }
+
+  @override
+  String get soloHosting => 'आयोजक';
+
+  @override
+  String get soloJoined => 'सहभागी';
+
+  @override
+  String get soloJoinGame => 'खेलमा सहभागी हुनुहोस्';
+
+  @override
+  String get soloGroupChat => 'समूह च्याट';
+
+  @override
+  String get soloOpenGroupChat => 'समूह च्याट खोल्नुहोस्';
+
+  @override
+  String get soloChatNotReady => 'यो खेलको समूह च्याट अझै खुलेको छैन।';
+
+  @override
+  String get soloChatLocked =>
+      'आयोजक र अरू खेलाडीसँग च्याट गर्न खेलमा सहभागी हुनुहोस्।';
+
+  @override
+  String get soloChatJoined =>
+      'खेलका सबैसँग जर्सी, भेट्ने समय र टोली मिलाउनुहोस्।';
+
+  @override
+  String get soloWhereDoYouPlay => 'तपाईं कहाँ खेल्न चाहनुहुन्छ?';
+
+  @override
+  String get soloYouPayAtVenue => 'तपाईंले स्थलमा तिर्ने';
+
+  @override
+  String get soloYouAreIn => 'तपाईं सहभागी हुनुभयो। कोर्टमा भेटौँला!';
+
+  @override
+  String get soloGameDetails => 'खेल विवरण';
+
+  @override
+  String get soloTheGame => 'खेल';
+
+  @override
+  String get soloHostedBy => 'आयोजक';
+
+  @override
+  String get soloHost => 'आयोजक';
+
+  @override
+  String get soloPositionsNeeded => 'आवश्यक पोजिसन';
+
+  @override
+  String get soloHostPays => 'केही पर्दैन, आयोजकले तिर्ने';
+
+  @override
+  String get soloFromTheHost => 'आयोजकबाट';
+
+  @override
+  String get soloPlayers => 'खेलाडीहरू';
+
+  @override
+  String soloFriendsOfHost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'आयोजकका $count साथी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soloLeaveGame => 'खेल छोड्नुहोस्';
+
+  @override
+  String get soloLeaveGameMessage =>
+      'तपाईंको ठाउँ अरूका लागि खुल्छ र तपाईं समूह च्याटबाट हट्नुहुन्छ।';
+
+  @override
+  String get soloCancelGame => 'खेल रद्द गर्नुहोस्';
+
+  @override
+  String get soloCancelGameMessage =>
+      'सहभागी सबैको ठाउँ हट्छ। तपाईंको कोर्ट बुकिङ भने रद्द हुँदैन।';
+
+  @override
+  String get soloGameNotAvailable => 'यो खेल अब उपलब्ध छैन।';
+
+  @override
+  String get soloCouldNotLoad => 'खेलहरू लोड गर्न सकिएन';
+
+  @override
+  String get soloNoOpenGames => 'अहिले कुनै खुला खेल छैन';
+
+  @override
+  String get soloNoOpenGamesMessage =>
+      'एउटा खेल आयोजना गर्नुहोस् र खेलाडीलाई आउन दिनुहोस्।';
+
+  @override
+  String get soloNoGamesOfMine => 'तपाईं अझै कुनै खेलमा हुनुहुन्न';
+
+  @override
+  String get soloNoGamesOfMineMessage =>
+      'तपाईं सहभागी भएका वा आयोजना गरेका खेल यहाँ देखिन्छन्।';
+
+  @override
+  String get soloSeeOpenGames => 'खुला खेल हेर्नुहोस्';
+
+  @override
+  String get soloGameAndPlayers => 'खेल र खेलाडी';
+
+  @override
+  String get soloPlayersNeeded => 'तपाईंलाई कति खेलाडी चाहिन्छ?';
+
+  @override
+  String soloPlayersNeededHint(int total, int have) {
+    return 'जम्मा $total जना खेल्छन्। तपाईंसहित $have जना छन्।';
+  }
+
+  @override
+  String get soloWhichPositions => 'कुन पोजिसन?';
+
+  @override
+  String get soloSkillLevel => 'खेल स्तर';
+
+  @override
+  String get soloWhoPays => 'कोर्टको पैसा कसले तिर्छ?';
+
+  @override
+  String get soloEveryonePays => 'सबैले बराबर तिर्ने';
+
+  @override
+  String get soloIPay => 'कोर्टको पैसा म तिर्छु';
+
+  @override
+  String get soloIPayHint => 'खेलाडीहरू निःशुल्क सहभागी हुन्छन्।';
+
+  @override
+  String soloSpotsToFill(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count खेलाडी चाहिन्छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get soloNoteToPlayers => 'खेलाडीका लागि नोट (ऐच्छिक)';
+
+  @override
+  String get soloNoteHint => 'जर्सीको रङ, पार्किङ, खेल्ने शैली';
+
+  @override
+  String get soloPublishHint =>
+      'सबै ठाउँ नभरिएसम्म खेलाडी सहभागी हुन सक्छन्। सहभागी सबैले समूह च्याट पाउँछन्।';
+
+  @override
+  String get soloPostGame => 'खेल पोस्ट गर्नुहोस्';
+
+  @override
+  String get soloPosted => 'तपाईंको खेल पोस्ट भयो।';
+
+  @override
+  String get soloHowJoin1 => 'खुला खेल र आफ्नो पोजिसन छान्नुहोस्।';
+
+  @override
+  String get soloHowJoin2 => 'समूहमा अरू खेलाडीसँग च्याट गर्नुहोस्।';
+
+  @override
+  String get soloHowJoin3 => 'आउनुहोस् र स्थलमा आफ्नो भाग तिर्नुहोस्।';
+
+  @override
+  String get soloHowHost1 => 'कति खेलाडी चाहिन्छ भन्नुहोस्।';
+
+  @override
+  String get soloHowHost2 =>
+      'बुक गरेको कोर्ट थप्नुहोस्, वा अहिले बुक गर्नुहोस्।';
+
+  @override
+  String get soloHowHost3 =>
+      'पोस्ट गर्नुहोस्। नभरिएसम्म खेलाडी सहभागी हुन्छन्।';
+
+  @override
+  String get paymentDue => 'भुक्तानी बाँकी';
+
+  @override
+  String freeOfTotal(int free, int total) {
+    return '$total मध्ये $free उपलब्ध';
+  }
+
+  @override
+  String hourSlots(int count) {
+    return '$count घण्टाका स्लट';
+  }
+
+  @override
+  String hoursLong(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count घण्टा',
+      one: '$count घण्टा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get slotEnded => 'सकियो';
+
+  @override
+  String get slotNow => 'अहिले';
+
+  @override
+  String get slotNext => 'अर्को';
+
+  @override
+  String get bookSlot => 'बुक';
+
+  @override
+  String get showFewer => 'कम देखाउनुहोस्';
+
+  @override
+  String get nothingHere => 'यो दिन यहाँ केही छैन।';
+
+  @override
+  String amountStillDue(String amount) {
+    return '$amount बाँकी';
+  }
+
+  @override
+  String get partial => 'आंशिक';
+
+  @override
+  String receivedOfTotal(String received, String total) {
+    return '$total मध्ये $received प्राप्त';
   }
 }

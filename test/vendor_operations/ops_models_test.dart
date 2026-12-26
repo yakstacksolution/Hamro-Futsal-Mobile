@@ -377,6 +377,81 @@ void main() {
     expect(s.courts.last.closedReason, 'Closed all day');
   });
 
+  test('counts slots to sell, and bookings by how they are paid', () {
+    final List<BookingModel> bookings = <BookingModel>[
+      booking(
+        id: 1,
+        courtId: 1,
+        start: '18:00:00',
+        end: '20:00:00',
+        total: 1200,
+        paid: 1200,
+      ),
+      booking(
+        id: 2,
+        courtId: 1,
+        start: '20:00:00',
+        end: '21:00:00',
+        total: 1200,
+        paid: 500,
+      ),
+      booking(
+        id: 3,
+        courtId: 1,
+        start: '21:00:00',
+        end: '22:00:00',
+        total: 1200,
+        paid: 0,
+      ),
+      // Free of charge: nothing to collect.
+      booking(
+        id: 4,
+        courtId: 1,
+        start: '22:00:00',
+        end: '23:00:00',
+        total: 0,
+        paid: 0,
+      ),
+    ];
+    final OpsCourt open = court(open: 1020, close: 1440); // 17:00–24:00
+    void check(OpsSummary s, int slots) {
+      expect(s.bookingCount, 4);
+      expect(s.availableSlots, slots);
+      expect(s.countOf(OpsPaymentState.paid), 2);
+      expect(s.countOf(OpsPaymentState.partial), 1);
+      expect(s.countOf(OpsPaymentState.unpaid), 1);
+      expect(s.bookingValue, 3600);
+      expect(s.paidValue, 1700);
+      expect(s.outstanding, 1900);
+    }
+
+    check(
+      summarizeBoard(
+        buildOpsBoard(
+          courts: <OpsCourt>[open],
+          bookings: bookings,
+          date: day,
+          today: DateTime(2026, 9, 1),
+          nowMinute: 0,
+        ),
+      ),
+      2,
+    );
+    // The same court's week: six more days of seven slots.
+    check(
+      summarizeWeek(
+        buildWeekTable(
+          court: open,
+          bookings: bookings,
+          weekStart: day,
+          today: DateTime(2026, 9, 1),
+          nowMinute: 0,
+        ),
+      ),
+      2 + 6 * 7,
+    );
+  });
+
   group('week table', () {
     test('runs Sunday to Saturday around any date', () {
       expect(weekStartOf(DateTime(2026, 9, 26)), DateTime(2026, 9, 20));
@@ -412,8 +487,8 @@ void main() {
     test('the stored week start reads back, unknown as Sunday', () {
       expect(OpsWeekStart.fromKey('today'), OpsWeekStart.today);
       expect(OpsWeekStart.fromKey('sunday'), OpsWeekStart.sunday);
-      expect(OpsWeekStart.fromKey(null), OpsWeekStart.sunday);
-      expect(OpsWeekStart.fromKey('monday'), OpsWeekStart.sunday);
+      expect(OpsWeekStart.fromKey(null), OpsWeekStart.today);
+      expect(OpsWeekStart.fromKey('monday'), OpsWeekStart.today);
     });
 
     test('rows are slot times, columns are days, cells carry status', () {

@@ -8,7 +8,10 @@ class VendorOnboardingResponseModel {
     this.mainStep = 0,
     this.subStep = 0,
     this.onboardingCompleted = false,
+    this.status = '',
     this.futsalName = '',
+    this.venueTypeId,
+    this.venueTypeName = '',
     this.slug = '',
     this.registrationNumber = '',
     this.phone = '',
@@ -34,7 +37,16 @@ class VendorOnboardingResponseModel {
 
   /// The venue's onboarding is finished on the server (`onboarding_completed`).
   final bool onboardingCompleted;
+
+  /// The venue's own `status`: `active`, `approved`, `pending`, `inactive`, …
+  final String status;
+
+  /// A venue goes live once approved, so `active` counts as approved too.
+  bool get isApproved =>
+      const <String>{'active', 'approved'}.contains(status.toLowerCase());
   final String futsalName;
+  final int? venueTypeId;
+  final String venueTypeName;
   final String slug;
   final String registrationNumber;
   final String phone;
@@ -63,7 +75,10 @@ class VendorOnboardingResponseModel {
       mainStep: _asInt(data['main_step']) ?? 0,
       subStep: _asInt(data['sub_step']) ?? 0,
       onboardingCompleted: _onboardingCompleted(data),
+      status: _asTrimmedString(data['status']),
       futsalName: _asTrimmedString(data['futsal_name'] ?? data['name']),
+      venueTypeId: _venueTypeId(data),
+      venueTypeName: _venueTypeName(data),
       slug: _asTrimmedString(data['slug']),
       registrationNumber: _asTrimmedString(data['registration_number']),
       phone: _asTrimmedString(data['phone'] ?? data['phone_number']),
@@ -95,6 +110,8 @@ class VendorOnboardingResponseModel {
   FutsalDraft toDraft() {
     return FutsalDraft(
       title: futsalName.trim(),
+      venueTypeId: venueTypeId,
+      venueTypeName: venueTypeName,
       slug: slug.trim(),
       registrationNumber: registrationNumber.trim(),
       phone: phone.trim(),
@@ -120,6 +137,17 @@ class VendorOnboardingResponseModel {
       companyDocuments: companyDocuments,
     );
   }
+}
+
+/// `venue_type_id`, or the id of a nested `venue_type` object.
+int? _venueTypeId(Map<String, dynamic> data) {
+  final Object? type = data['venue_type'];
+  return _asInt(data['venue_type_id'] ?? (type is Map ? type['id'] : type));
+}
+
+String _venueTypeName(Map<String, dynamic> data) {
+  final Object? type = data['venue_type'];
+  return type is Map ? _asTrimmedString(type['name']) : '';
 }
 
 UploadRef? _uploadFromAny(dynamic value) {

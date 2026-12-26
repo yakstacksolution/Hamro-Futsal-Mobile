@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:dart_pusher_channels/dart_pusher_channels.dart';
@@ -7,7 +8,6 @@ import 'package:hamro_futsal/core/api/api_client/api_constants.dart';
 import 'package:hamro_futsal/core/config/app_environment.dart';
 import 'package:hamro_futsal/core/helper/share_preferences.dart';
 import 'package:hamro_futsal/core/socket/reverb_connection.dart';
-import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
 
 class VendorOpsLiveEvent {
   const VendorOpsLiveEvent({
@@ -21,20 +21,6 @@ class VendorOpsLiveEvent {
   final String name;
 
   final Map<String, dynamic> data;
-}
-
-abstract final class VendorOpsChannels {
-  static String day(DateTime date) => 'private-vendor.booking.${isoDate(date)}';
-
-  static String week({
-    required DateTime start,
-    required DateTime end,
-    required int venueId,
-    required int courtId,
-  }) =>
-      'private-vendor.start_date.${isoDate(start)}'
-      '.end_date.${isoDate(end)}'
-      '.venue-id.$venueId.court-id.$courtId';
 }
 
 abstract class VendorOpsSocketService {
@@ -70,7 +56,7 @@ final class ReverbVendorOpsSocketService implements VendorOpsSocketService {
     '${APIEndpoint.baseUrl}/broadcasting/auth',
   );
 
-  String? get _accessToken {
+  static String? get _accessToken {
     if (!AppSettings().isInitialized) return null;
     final String? token = AppSettings().tokenModel.accessToken?.trim();
     return token == null || token.isEmpty ? null : token;
@@ -82,8 +68,7 @@ final class ReverbVendorOpsSocketService implements VendorOpsSocketService {
   @override
   void watch(List<String> channels) {
     if (_events.isClosed) return;
-    final String? token = _accessToken;
-    if (token == null || !ReverbConnection.instance.isEnabled) return;
+    if (_accessToken == null || !ReverbConnection.instance.isEnabled) return;
 
     final Set<String> wanted = <String>{
       for (final String c in channels) _privateName(c),
@@ -98,10 +83,7 @@ final class ReverbVendorOpsSocketService implements VendorOpsSocketService {
         authorizationDelegate:
             EndpointAuthorizableChannelTokenAuthorizationDelegate.forPrivateChannel(
               authorizationEndpoint: Uri.parse(_authUrl),
-              headers: <String, String>{
-                'Accept': 'application/json',
-                'Authorization': 'Bearer $token',
-              },
+              headers: _AuthHeaders(),
             ),
         onEvent: (PusherChannelsReadEvent e) => _route(name, e),
       );
@@ -154,4 +136,18 @@ final class ReverbVendorOpsSocketService implements VendorOpsSocketService {
     _watching.clear();
     _events.close();
   }
+}
+
+/// Read on every request: a channel is authorised again on each reconnect, and
+/// by then the token it was first joined with may have been renewed.
+final class _AuthHeaders extends UnmodifiableMapBase<String, String> {
+  @override
+  Iterable<String> get keys => const <String>['Accept', 'Authorization'];
+
+  @override
+  String? operator [](Object? key) => switch (key) {
+    'Accept' => 'application/json',
+    'Authorization' => 'Bearer ${ReverbVendorOpsSocketService._accessToken}',
+    _ => null,
+  };
 }

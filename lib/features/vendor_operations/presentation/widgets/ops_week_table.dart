@@ -1,6 +1,8 @@
 import 'package:hamro_futsal/core/date_time/app_date_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/utils/currency.dart';
@@ -8,10 +10,12 @@ import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
 import 'package:hamro_futsal/features/vendor_operations/domain/ops_models.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/bloc/vendor_ops_bloc.dart';
+import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_home_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_style.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
+/// One court's week: a row per slot, a column per day.
 class OpsWeekTableView extends StatelessWidget {
   const OpsWeekTableView({
     super.key,
@@ -65,27 +69,13 @@ class OpsWeekTableView extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            // simply that court's.
             if (courts.length > 1) ...<Widget>[
               _CourtPicker(
                 courts: courts,
                 selected: court,
-
-                freeThisWeek: <int, int>{
-                  for (final OpsCourt c in courts)
-                    if (state.weekSlotsFor(c.id, state.weekStart)
-                        case final OpsCourtWeekAvailability server)
-                      c.id: buildWeekTable(
-                        court: c,
-                        bookings: const <BookingModel>[],
-                        weekStart: state.weekStart,
-                        today: KathmanduClock.today(),
-                        nowMinute: KathmanduClock.minuteOfDay(),
-                        server: server,
-                      ).freeCount,
-                },
+                rightInset: rightInset,
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: showWeekControls ? 8 : 14),
             ],
             if (showWeekControls) ...<Widget>[
               Padding(
@@ -95,58 +85,67 @@ class OpsWeekTableView extends StatelessWidget {
                   mode: state.weekStartMode,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
             ],
-            if (live == null && state.weekSlotsError != null)
-              Padding(
-                padding: margin,
-                child: _Message(
-                  icon: Icons.cloud_off_rounded,
-                  text: state.weekSlotsError!,
-                  actionLabel: StringConstants.retry,
-                  onAction: () => bloc.add(const VendorOpsRefreshed()),
-                ),
-              )
-            else if (live == null)
-              _TableSkeleton(
-                edgeToEdge: rightInset > 0,
-                rowCount: _skeletonRows(court, state.weekStart),
-                todayIndex: KathmanduClock.today()
-                    .difference(state.weekStart)
-                    .inDays,
-              )
-            else ...<Widget>[
-              Stack(
-                children: <Widget>[
-                  RepaintBoundary(
-                    child: _Table(
-                      edgeToEdge: rightInset > 0,
-
-                      focusDay: state.date.difference(state.weekStart).inDays,
-                      stickyTop: stickyTop,
-
-                      weekInCorner: showWeekControls,
-                      table: buildWeekTable(
-                        court: court,
-                        bookings: state.weekBookings,
-                        weekStart: state.weekStart,
-                        today: KathmanduClock.today(),
-                        nowMinute: KathmanduClock.minuteOfDay(),
-                        server: live,
-                      ),
-                      onBookingTap: onBookingTap,
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                if (live == null && state.weekSlotsError != null) {
+                  return Padding(
+                    padding: margin,
+                    child: _Message(
+                      icon: Icons.cloud_off_rounded,
+                      text: state.weekSlotsError!,
+                      actionLabel: StringConstants.retry,
+                      onAction: () => bloc.add(const VendorOpsRefreshed()),
                     ),
-                  ),
-                  if (state.weekSlotsLoading)
-                    const Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      child: LinearProgressIndicator(minHeight: 2),
-                    ),
-                ],
-              ),
-            ],
+                  );
+                }
+                // Days that have to be scrolled run to the screen's edge, so
+                // as many as possible show; a whole week keeps the margin.
+                final double bleed = _TableState.fits(c.maxWidth - rightInset)
+                    ? 0
+                    : rightInset;
+                return Padding(
+                  padding: bleed > 0 ? EdgeInsets.zero : margin,
+                  child: live == null
+                      ? _TableSkeleton(
+                          bleed: bleed,
+                          rowCount: _skeletonRows(court, state.weekStart),
+                        )
+                      : Stack(
+                          children: <Widget>[
+                            RepaintBoundary(
+                              child: _Table(
+                                key: const Key('ops-week-table'),
+                                bleed: bleed,
+                                focusDay: state.date
+                                    .difference(state.weekStart)
+                                    .inDays,
+                                stickyTop: stickyTop,
+                                weekInCorner: showWeekControls,
+                                table: buildWeekTable(
+                                  court: court,
+                                  bookings: state.weekBookings,
+                                  weekStart: state.weekStart,
+                                  today: KathmanduClock.today(),
+                                  nowMinute: KathmanduClock.minuteOfDay(),
+                                  server: live,
+                                ),
+                                onBookingTap: onBookingTap,
+                              ),
+                            ),
+                            if (state.weekSlotsLoading)
+                              const Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                child: LinearProgressIndicator(minHeight: 2),
+                              ),
+                          ],
+                        ),
+                );
+              },
+            ),
           ],
         );
       },
@@ -171,164 +170,120 @@ class _CourtPicker extends StatelessWidget {
   const _CourtPicker({
     required this.courts,
     required this.selected,
-    required this.freeThisWeek,
+    required this.rightInset,
   });
 
   final List<OpsCourt> courts;
   final OpsCourt selected;
+  final double rightInset;
 
-  final Map<int, int> freeThisWeek;
+  static const double _gap = 8;
+
+  /// Two courts share the width; more of them scroll, the next one in sight.
+  double _tileWidth(double available) {
+    final double half = (available - _gap) / 2;
+    return courts.length == 2 ? half.clamp(130, 220) : half.clamp(130, 158);
+  }
 
   @override
   Widget build(BuildContext context) {
     final VendorOpsBloc bloc = context.read<VendorOpsBloc>();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: <Widget>[
-          for (final OpsCourt c in courts) ...<Widget>[
-            _CourtChip(
-              court: c,
-              selected: c.id == selected.id,
-              freeThisWeek: freeThisWeek[c.id],
-              onTap: () => bloc.add(VendorOpsWeekCourtChanged(c.id)),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final double width = _tileWidth(c.maxWidth - rightInset);
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.only(right: rightInset),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (final OpsCourt court in courts) ...<Widget>[
+                  if (court != courts.first) const SizedBox(width: _gap),
+                  SizedBox(
+                    width: width,
+                    child: _CourtTile(
+                      court: court,
+                      selected: court.id == selected.id,
+                      onTap: () =>
+                          bloc.add(VendorOpsWeekCourtChanged(court.id)),
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(width: 8),
-          ],
-        ],
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
-class _CourtChip extends StatelessWidget {
-  const _CourtChip({
+/// A court to look at. The chosen one is outlined in green.
+class _CourtTile extends StatelessWidget {
+  const _CourtTile({
     required this.court,
     required this.selected,
     required this.onTap,
-    this.freeThisWeek,
   });
 
   final OpsCourt court;
   final bool selected;
   final VoidCallback onTap;
-  final int? freeThisWeek;
-
-  static const double width = 184;
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = LightColor.secondaryColor;
-    final String meta = <String>[
-      formatDuration(court.slotMinutes),
-      if (freeThisWeek != null)
-        freeThisWeek == 0
-            ? StringConstants.fullThisWeek
-            : StringConstants.freeCount(freeThisWeek!),
-    ].join(' · ');
-
+    const BorderRadius radius = OpsHomeStyle.cardRadius;
     return Semantics(
       button: true,
       selected: selected,
-      label: '${court.name}, ${court.venueName}, $meta',
-      child: ExcludeSemantics(
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
-          width: width,
-          decoration: BoxDecoration(
-            color: selected
-                ? accent.withValues(alpha: 0.08)
-                : LightColor.cardColor,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(
-              color: selected ? accent : LightColor.dividerColor,
-              width: 0.5,
-            ),
-          ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(4),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 5, 6, 5),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Text(
-                            court.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              height: 1.2,
-                              fontWeight: FontWeight.w800,
-                              color: LightColor.primaryTextColor,
-                            ),
-                          ),
-                          const SizedBox(height: 1),
-                          Text(
-                            court.venueName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              height: 1.2,
-                              color: LightColor.secondaryTextColor,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            meta,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              height: 1.2,
-                              fontWeight: FontWeight.w700,
-                              color: freeThisWeek == 0
-                                  ? LightColor.warningColor
-                                  : LightColor.brandTextColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 2),
-                    AnimatedOpacity(
-                      duration: const Duration(milliseconds: 160),
-                      opacity: selected ? 1 : 0,
-                      child: Icon(
-                        Icons.check_circle_rounded,
-                        size: 13,
-                        color: accent,
-                      ),
-                    ),
-                  ],
+      label: '${court.name}, ${court.venueName}',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? HomeHeaderColors.greenSoft : BookingsColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: selected
+              ? BorderSide(color: BookingsColors.greenFill)
+              : BorderSide(
+                  color: BookingsColors.cardBorder,
+                  width: OpsHomeStyle.cardLine,
                 ),
-              ),
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _line(
+                  court.name,
+                  size: OpsHomeStyle.medium,
+                  color: HomeHeaderColors.ink,
+                  weight: FontWeight.w700,
+                ),
+                _line(court.venueName, color: HomeHeaderColors.hint),
+              ],
             ),
           ),
         ),
       ),
     );
   }
-}
 
-String _weekRange(DateTime start, {bool withYear = false}) {
-  final DateTime end = start.add(const Duration(days: 6));
-  final String startMonth = AppDateFormat.monthShort(start);
-  final String endMonth = AppDateFormat.monthShort(end);
-  final String a = '$startMonth ${AppDateFormat.day(start)}';
-  final String b = endMonth == startMonth
-      ? AppDateFormat.day(end)
-      : '$endMonth ${AppDateFormat.day(end)}';
-  return withYear ? '$a – $b, ${AppDateFormat.year(end)}' : '$a – $b';
+  Widget _line(
+    String text, {
+    required Color color,
+    double size = OpsHomeStyle.small,
+    FontWeight weight = FontWeight.w400,
+  }) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: OpsHomeStyle.text(size: size, color: color, weight: weight),
+  );
 }
 
 class OpsWeekControls extends StatelessWidget {
@@ -341,76 +296,85 @@ class OpsWeekControls extends StatelessWidget {
           a.weekStart != b.weekStart ||
           a.weekStartMode != b.weekStartMode ||
           a.date != b.date,
-      builder: (BuildContext context, VendorOpsState state) =>
-          _WeekNavigator(weekStart: state.weekStart, mode: state.weekStartMode),
+      builder: (BuildContext context, VendorOpsState state) => _WeekNavigator(
+        weekStart: state.weekStart,
+        mode: state.weekStartMode,
+        inBar: true,
+      ),
     );
   }
 }
 
+/// The week shown, laid out like the Day view's own row of dates.
 class _WeekNavigator extends StatelessWidget {
-  const _WeekNavigator({required this.weekStart, required this.mode});
+  const _WeekNavigator({
+    required this.weekStart,
+    required this.mode,
+    this.inBar = false,
+  });
 
   final DateTime weekStart;
   final OpsWeekStart mode;
 
-  String _range() => _weekRange(weekStart, withYear: true);
+  /// In the pinned bar everything keeps together at its end.
+  final bool inBar;
 
   @override
   Widget build(BuildContext context) {
     final VendorOpsBloc bloc = context.read<VendorOpsBloc>();
     final DateTime date = bloc.state.date;
+    final Widget range = Align(
+      alignment: inBar
+          ? AlignmentDirectional.centerEnd
+          : AlignmentDirectional.centerStart,
+      child: _WeekStartPicker(
+        range: opsWeekRange(weekStart, withYear: true),
+        mode: mode,
+        onChanged: (OpsWeekStart m) => bloc.add(VendorOpsWeekStartChanged(m)),
+      ),
+    );
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
       children: <Widget>[
-        IconButton(
+        Expanded(child: range),
+        const SizedBox(width: 8),
+        OpsIconButton(
+          glyph: BookingsGlyph.chevronLeft,
           tooltip: StringConstants.previousWeek,
-          visualDensity: VisualDensity.compact,
+          boxed: false,
           onPressed: () => bloc.add(
             VendorOpsDateChanged(date.subtract(const Duration(days: 7))),
           ),
-          icon: const Icon(Icons.chevron_left_rounded),
         ),
-        Flexible(
-          child: Text(
-            _range(),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: LightColor.primaryTextColor,
+        // The last arrow lines up with the edge of the cards.
+        Transform.translate(
+          offset: Offset(inBar ? 0 : 10, 0),
+          child: OpsIconButton(
+            glyph: BookingsGlyph.chevronRight,
+            tooltip: StringConstants.nextWeek,
+            boxed: false,
+            onPressed: () => bloc.add(
+              VendorOpsDateChanged(date.add(const Duration(days: 7))),
             ),
           ),
-        ),
-        IconButton(
-          tooltip: StringConstants.nextWeek,
-          visualDensity: VisualDensity.compact,
-          onPressed: () =>
-              bloc.add(VendorOpsDateChanged(date.add(const Duration(days: 7)))),
-          icon: const Icon(Icons.chevron_right_rounded),
-        ),
-        const SizedBox(width: 4),
-        _WeekStartPicker(
-          mode: mode,
-          onChanged: (OpsWeekStart m) => bloc.add(VendorOpsWeekStartChanged(m)),
         ),
       ],
     );
   }
 }
 
+/// The dates on show; a tap chooses the day the week starts from.
 class _WeekStartPicker extends StatefulWidget {
-  const _WeekStartPicker({required this.mode, required this.onChanged});
+  const _WeekStartPicker({
+    required this.range,
+    required this.mode,
+    required this.onChanged,
+  });
+
+  final String range;
 
   final OpsWeekStart mode;
   final ValueChanged<OpsWeekStart> onChanged;
-
-  static IconData iconOf(OpsWeekStart mode) => switch (mode) {
-    OpsWeekStart.sunday => Icons.calendar_view_week_rounded,
-    OpsWeekStart.today => Icons.today_rounded,
-  };
 
   @override
   State<_WeekStartPicker> createState() => _WeekStartPickerState();
@@ -425,23 +389,23 @@ class _WeekStartPickerState extends State<_WeekStartPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = LightColor.secondaryColor;
-    final DateTime today = KathmanduClock.today();
     return PopupMenuButton<OpsWeekStart>(
       key: const Key('ops-week-start'),
       tooltip: StringConstants.weekStartsFrom,
-      initialValue: widget.mode,
       position: PopupMenuPosition.under,
       offset: const Offset(0, 6),
-      color: LightColor.cardColor,
+      color: BookingsColors.surface,
       surfaceTintColor: Colors.transparent,
-      elevation: 6,
+      elevation: 3,
       shadowColor: LightColor.shadowOf(0.10),
-      constraints: const BoxConstraints(minWidth: 272, maxWidth: 296),
+      constraints: const BoxConstraints(minWidth: 232, maxWidth: 280),
       menuPadding: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: LightColor.dividerColor),
+        borderRadius: OpsHomeStyle.cardRadius,
+        side: BorderSide(
+          color: BookingsColors.cardBorder,
+          width: OpsHomeStyle.cardLine,
+        ),
       ),
       onOpened: () => _setOpen(true),
       onCanceled: () => _setOpen(false),
@@ -452,72 +416,58 @@ class _WeekStartPickerState extends State<_WeekStartPicker> {
       itemBuilder: (BuildContext context) => <PopupMenuEntry<OpsWeekStart>>[
         PopupMenuItem<OpsWeekStart>(
           enabled: false,
-          height: 34,
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 2),
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
-            StringConstants.weekStartsFromHeader,
-            style: TextStyle(
-              fontSize: 10,
-              letterSpacing: 0.8,
-              fontWeight: FontWeight.w800,
-              color: LightColor.hintTextColor,
+            StringConstants.weekStartsFrom,
+            style: OpsHomeStyle.text(
+              size: OpsHomeStyle.small,
+              color: HomeHeaderColors.hint,
             ),
           ),
         ),
-        for (final OpsWeekStart m in OpsWeekStart.values)
+        // The usual choice first.
+        for (final OpsWeekStart m in const <OpsWeekStart>[
+          OpsWeekStart.today,
+          OpsWeekStart.sunday,
+        ])
           PopupMenuItem<OpsWeekStart>(
             value: m,
-            height: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: _WeekStartOption(
-              mode: m,
-              selected: m == widget.mode,
-              today: today,
-            ),
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: _WeekStartOption(mode: m, selected: m == widget.mode),
           ),
       ],
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOut,
-        height: 32,
-        padding: const EdgeInsets.only(left: 10, right: 6),
-        decoration: BoxDecoration(
-          color: _open ? accent.withValues(alpha: 0.08) : LightColor.cardColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: _open ? accent : LightColor.dividerColor,
-            width: _open ? 1.2 : 1,
+      child: SizedBox(
+        height: OpsIconButton.bareHeight,
+        // Larger system text shrinks to the row instead of overflowing it.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                widget.range,
+                style: OpsHomeStyle.text(
+                  size: OpsHomeStyle.medium,
+                  weight: FontWeight.w500,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(width: 4),
+              AnimatedRotation(
+                turns: _open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                child: BookingsIcon(
+                  BookingsGlyph.chevronDown,
+                  size: 15,
+                  color: HomeHeaderColors.hint,
+                ),
+              ),
+            ],
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              _WeekStartPicker.iconOf(widget.mode),
-              size: 15,
-              color: LightColor.brandTextColor,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              widget.mode.label,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: LightColor.primaryTextColor,
-              ),
-            ),
-            const SizedBox(width: 2),
-            AnimatedRotation(
-              turns: _open ? 0.5 : 0,
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              child: Icon(
-                Icons.expand_more_rounded,
-                size: 18,
-                color: LightColor.secondaryTextColor,
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -525,173 +475,63 @@ class _WeekStartPickerState extends State<_WeekStartPicker> {
 }
 
 class _WeekStartOption extends StatelessWidget {
-  const _WeekStartOption({
-    required this.mode,
-    required this.selected,
-    required this.today,
-  });
+  const _WeekStartOption({required this.mode, required this.selected});
 
   final OpsWeekStart mode;
   final bool selected;
-  final DateTime today;
-
-  static List<String> get _letters => <String>[
-    StringConstants.sundayInitial,
-    StringConstants.mondayInitial,
-    StringConstants.tuesdayInitial,
-    StringConstants.wednesdayInitial,
-    StringConstants.thursdayInitial,
-    StringConstants.fridayInitial,
-    StringConstants.saturdayInitial,
-  ];
-
-  String get _title => switch (mode) {
-    OpsWeekStart.sunday => StringConstants.calendarWeek,
-    OpsWeekStart.today => StringConstants.startingToday,
-  };
-
-  String get _subtitle => switch (mode) {
-    OpsWeekStart.sunday => StringConstants.sundayToSaturday,
-    OpsWeekStart.today => StringConstants.todayAndNextSixDays,
-  };
-
-  String _range(DateTime start) => _weekRange(start);
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = LightColor.secondaryColor;
-    final DateTime start = weekStartFor(today, mode, today: today);
-    final int todayIndex = today.difference(start).inDays;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-      decoration: BoxDecoration(
-        color: selected ? accent.withValues(alpha: 0.07) : null,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: selected ? accent.withValues(alpha: 0.35) : Colors.transparent,
-        ),
+    final (String title, String days) = switch (mode) {
+      OpsWeekStart.today => (
+        StringConstants.startingToday,
+        StringConstants.todayAndNextSixDays,
       ),
+      OpsWeekStart.sunday => (
+        StringConstants.calendarWeek,
+        StringConstants.sundayToSaturday,
+      ),
+    };
+    return Semantics(
+      selected: selected,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: selected ? accent : LightColor.sunkenColor,
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(
-              _WeekStartPicker.iconOf(mode),
-              size: 18,
-              color: selected
-                  ? LightColor.onBrandSurface
-                  : LightColor.secondaryTextColor,
-            ),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  _title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: LightColor.primaryTextColor,
+                  title,
+                  style: OpsHomeStyle.text(
+                    size: OpsHomeStyle.medium,
+                    color: HomeHeaderColors.ink,
+                    weight: selected ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 1),
                 Text(
-                  _subtitle,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: LightColor.secondaryTextColor,
+                  days,
+                  style: OpsHomeStyle.text(
+                    size: OpsHomeStyle.small,
+                    color: HomeHeaderColors.hint,
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  StringConstants.thisWeekRange(_range(start)),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: selected
-                        ? LightColor.brandTextColor
-                        : LightColor.secondaryTextColor,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                // Its days in order: the first filled, today ringed.
-                Row(
-                  children: <Widget>[
-                    for (int i = 0; i < 7; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(width: 4),
-                      _DayDot(
-                        letter:
-                            _letters[start.add(Duration(days: i)).weekday % 7],
-                        first: i == 0,
-                        today: i == todayIndex,
-                        accent: selected ? accent : LightColor.iconGrey,
-                      ),
-                    ],
-                  ],
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 160),
-            child: Icon(
-              selected
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              key: ValueKey<bool>(selected),
-              size: 20,
-              color: selected ? accent : LightColor.dividerColor,
-            ),
+          const SizedBox(width: 12),
+          // Its place is kept, so both rows wrap alike.
+          SizedBox(
+            width: 20,
+            child: selected
+                ? Icon(
+                    Icons.check_rounded,
+                    size: 20,
+                    color: HomeHeaderColors.green,
+                  )
+                : null,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DayDot extends StatelessWidget {
-  const _DayDot({
-    required this.letter,
-    required this.first,
-    required this.today,
-    required this.accent,
-  });
-
-  final String letter;
-  final bool first;
-  final bool today;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 20,
-      height: 20,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: first ? accent : LightColor.sunkenColor,
-        border: today && !first ? Border.all(color: accent, width: 1.2) : null,
-      ),
-      child: Text(
-        letter,
-        style: TextStyle(
-          fontSize: 9.5,
-          fontWeight: FontWeight.w800,
-          color: first
-              ? LightColor.onBrandSurface
-              : LightColor.secondaryTextColor,
-        ),
       ),
     );
   }
@@ -701,10 +541,11 @@ class _DayDot extends StatelessWidget {
 
 class _Table extends StatefulWidget {
   const _Table({
+    super.key,
     required this.table,
     required this.onBookingTap,
     required this.focusDay,
-    this.edgeToEdge = false,
+    this.bleed = 0,
     this.stickyTop = 0,
     this.weekInCorner = true,
   });
@@ -718,7 +559,8 @@ class _Table extends StatefulWidget {
 
   final int focusDay;
 
-  final bool edgeToEdge;
+  /// The page margin the table runs over on its right; 0 for a whole card.
+  final double bleed;
 
   @override
   State<_Table> createState() => _TableState();
@@ -778,7 +620,8 @@ class _TableState extends State<_Table> {
     if (!mounted) return;
     final RenderObject? box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize || _page == null) return;
-    _tableHeight = box.size.height;
+    // The grid's own height and place: the summary row above it scrolls away.
+    _tableHeight = box.size.height - _WeekSummary.height;
     // The table's place in the page's content: the scroll extent before the
     // sliver holding it, plus where it sits inside that sliver's box. Read
     // this way, not through the viewport's paint transform, which is off
@@ -800,6 +643,7 @@ class _TableState extends State<_Table> {
           sliver.constraints.precedingScrollExtent +
           box.localToGlobal(Offset.zero, ancestor: sliverBox).dy;
     }
+    _contentTop = _contentTop! + _WeekSummary.height;
     _applyStick();
   }
 
@@ -835,7 +679,7 @@ class _TableState extends State<_Table> {
     _scrolledFor = key;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_h.hasClients) return;
-      final double target = ((widget.focusDay - 0.5) * _dayWidth).clamp(
+      final double target = (widget.focusDay * _dayWidth).clamp(
         0,
         _h.position.maxScrollExtent,
       );
@@ -844,12 +688,16 @@ class _TableState extends State<_Table> {
   }
 
   static const double _timeWidthWide = 160;
-  static const double _timeWidthNarrow = 84;
+  static const double _timeWidthNarrow = 82;
   static const double _oneLineFrom = 900;
-  static const double _minDayWidth = 104;
+  static const double _minDayWidth = 108;
 
-  static double _headerHeightFor(bool large) => large ? 58 : 48;
-  static double _rowHeightFor(bool large) => large ? 66 : 54;
+  /// Whether all seven days fit in [width] without scrolling.
+  static bool fits(double width) =>
+      width >= _timeWidthNarrow + 7 * _minDayWidth;
+
+  static double _headerHeightFor(bool large) => large ? 64 : 56;
+  static double _rowHeightFor(bool large) => large ? 68 : 58;
   static const double _largeTextScale = 1.18;
 
   double _headerHeight = _headerHeightFor(false);
@@ -858,175 +706,184 @@ class _TableState extends State<_Table> {
   @override
   Widget build(BuildContext context) {
     if (table.rows.isEmpty) {
-      return _Message(
-        icon: Icons.event_busy_rounded,
-        text: table.closedDays.length == 7
-            ? StringConstants.courtClosedAllWeek(table.court.name)
-            : StringConstants.courtHasNoSlotsThisWeek(table.court.name),
+      return Padding(
+        padding: EdgeInsets.only(right: widget.bleed),
+        child: _Message(
+          icon: Icons.event_busy_rounded,
+          text: table.closedDays.length == 7
+              ? StringConstants.courtClosedAllWeek(table.court.name)
+              : StringConstants.courtHasNoSlotsThisWeek(table.court.name),
+        ),
       );
     }
-    final bool edge = widget.edgeToEdge;
-    final BorderSide line = BorderSide(color: LightColor.dividerColor);
     return Container(
-      decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: edge
-            ? const BorderRadius.horizontal(left: Radius.circular(8))
-            : BorderRadius.circular(8),
-        border: edge
-            ? Border(left: line, top: line, bottom: line)
-            : Border.all(color: LightColor.dividerColor),
-      ),
+      decoration: _tableCard(widget.bleed > 0),
       clipBehavior: Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints c) {
-          final bool oneLine = c.maxWidth >= _oneLineFrom;
-          _headerHeight = _headerHeightFor(oneLine);
-          _rowHeight = _rowHeightFor(oneLine);
-          final double timeWidth = oneLine ? _timeWidthWide : _timeWidthNarrow;
-          final double dayWidth = ((c.maxWidth - timeWidth) / 7).clamp(
-            _minDayWidth,
-            double.infinity,
-          );
-          _dayWidth = dayWidth;
-          _scrollToFocus();
-          // Sizes may have changed without the page scrolling (a new week,
-          // a resize): place the header for them.
-          WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
-          // The rows, under room left for the header.
-          final Widget body = Padding(
-            padding: EdgeInsets.only(top: _headerHeight),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                // Times stay put while the days scroll sideways.
-                SizedBox(
-                  width: timeWidth,
-                  child: Column(
-                    children: <Widget>[
-                      for (final int t in table.rows) _timeCell(t, oneLine),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: _h,
-                    scrollDirection: Axis.horizontal,
-                    // The days are painted once and slid sideways, not
-                    // repainted on every frame of the scroll.
-                    child: RepaintBoundary(
-                      child: SizedBox(
-                        width: dayWidth * 7,
-                        child: Column(
-                          children: <Widget>[
-                            for (int r = 0; r < table.rows.length; r++)
-                              Row(
-                                children: <Widget>[
-                                  for (int d = 0; d < 7; d++)
-                                    SizedBox(
-                                      width: dayWidth,
-                                      height: _rowHeight,
-                                      child: _cell(context, r, d),
-                                    ),
-                                ],
-                              ),
-                          ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _WeekSummary(available: table.freeCount, bleed: widget.bleed),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              final bool oneLine = c.maxWidth >= _oneLineFrom;
+              _headerHeight = _headerHeightFor(oneLine);
+              _rowHeight = _rowHeightFor(oneLine);
+              final double timeWidth = oneLine
+                  ? _timeWidthWide
+                  : _timeWidthNarrow;
+              final double dayWidth = ((c.maxWidth - timeWidth) / 7).clamp(
+                _minDayWidth,
+                double.infinity,
+              );
+              _dayWidth = dayWidth;
+              _scrollToFocus();
+              // Sizes may have changed without the page scrolling (a new week,
+              // a resize): place the header for them.
+              WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+              // The rows, under room left for the header.
+              final Widget body = Padding(
+                padding: EdgeInsets.only(top: _headerHeight),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    // Times stay put while the days scroll sideways.
+                    SizedBox(
+                      width: timeWidth,
+                      child: Column(
+                        children: <Widget>[
+                          for (final int t in table.rows) _timeCell(t, oneLine),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        controller: _h,
+                        scrollDirection: Axis.horizontal,
+                        // The days are painted once and slid sideways, not
+                        // repainted on every frame of the scroll.
+                        child: RepaintBoundary(
+                          child: SizedBox(
+                            width: dayWidth * 7,
+                            child: Column(
+                              children: <Widget>[
+                                for (int r = 0; r < table.rows.length; r++)
+                                  Row(
+                                    children: <Widget>[
+                                      for (int d = 0; d < 7; d++)
+                                        SizedBox(
+                                          width: dayWidth,
+                                          height: _rowHeight,
+                                          child: _cell(context, r, d),
+                                        ),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          );
-          // The day header, sticking under the page's pinned bar while the
-          // rows scroll beneath it, so every slot keeps its date and time.
-          // The day names do not change while the page scrolls: built once
-          // and handed to the builder, so only the header's position, shadow
-          // and corner label follow the scroll.
-          final Widget days = Expanded(
-            child: SingleChildScrollView(
-              controller: _hHeader,
-              scrollDirection: Axis.horizontal,
-              child: SizedBox(
-                width: dayWidth * 7,
-                child: Row(
-                  children: <Widget>[
-                    for (int d = 0; d < 7; d++)
-                      SizedBox(width: dayWidth, child: _dayHeader(d)),
                   ],
                 ),
-              ),
-            ),
-          );
-          final Widget header = ValueListenableBuilder<double>(
-            valueListenable: _stick,
-            child: days,
-            builder: (BuildContext context, double stick, Widget? days) {
-              return Positioned(
-                left: 0,
-                right: 0,
-                top: stick,
-                height: _headerHeight,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: LightColor.background,
-                    boxShadow: stick > 0
-                        ? <BoxShadow>[
-                            BoxShadow(
-                              color: LightColor.shadowColor,
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    children: <Widget>[
-                      SizedBox(
-                        width: timeWidth,
-                        child: _headerCell(
-                          _cornerLabel(stuck: stick > 0 && widget.weekInCorner),
-                        ),
-                      ),
-                      days!,
-                    ],
+              );
+              // The day header, sticking under the page's pinned bar while the
+              // rows scroll beneath it, so every slot keeps its date and time.
+              // The day names do not change while the page scrolls: built once
+              // and handed to the builder, so only the header's position, shadow
+              // and corner label follow the scroll.
+              final Widget days = Expanded(
+                child: SingleChildScrollView(
+                  controller: _hHeader,
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: dayWidth * 7,
+                    child: Row(
+                      children: <Widget>[
+                        for (int d = 0; d < 7; d++)
+                          SizedBox(width: dayWidth, child: _dayHeader(d)),
+                      ],
+                    ),
                   ),
                 ),
               );
+              final Widget header = ValueListenableBuilder<double>(
+                valueListenable: _stick,
+                child: days,
+                builder: (BuildContext context, double stick, Widget? days) {
+                  return Positioned(
+                    left: 0,
+                    right: 0,
+                    top: stick,
+                    height: _headerHeight,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: BookingsColors.surface,
+                        boxShadow: stick > 0
+                            ? <BoxShadow>[
+                                BoxShadow(
+                                  color: LightColor.shadowColor,
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          SizedBox(
+                            width: timeWidth,
+                            child: _headerCell(
+                              _cornerLabel(
+                                stuck: stick > 0 && widget.weekInCorner,
+                              ),
+                              alignment: Alignment.centerLeft,
+                            ),
+                          ),
+                          days!,
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+              final Widget grid = Stack(children: <Widget>[body, header]);
+              if (!oneLine) return grid;
+              // Every label in the grid grows together, on top of the user's own
+              // text size rather than replacing it.
+              final MediaQueryData media = MediaQuery.of(context);
+              return MediaQuery(
+                data: media.copyWith(
+                  textScaler: TextScaler.linear(
+                    media.textScaler.scale(1) * _largeTextScale,
+                  ),
+                ),
+                child: grid,
+              );
             },
-          );
-          final Widget grid = Stack(children: <Widget>[body, header]);
-          if (!oneLine) return grid;
-          // Every label in the grid grows together, on top of the user's own
-          // text size rather than replacing it.
-          final MediaQueryData media = MediaQuery.of(context);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: TextScaler.linear(
-                media.textScaler.scale(1) * _largeTextScale,
-              ),
-            ),
-            child: grid,
-          );
-        },
+          ),
+        ],
       ),
     );
   }
 
   Widget _cornerLabel({required bool stuck}) {
-    final TextStyle style = TextStyle(
-      fontSize: 10,
-      fontWeight: FontWeight.w800,
-      color: stuck ? LightColor.brandTextColor : LightColor.hintTextColor,
+    final TextStyle style = OpsHomeStyle.text(
+      size: OpsHomeStyle.small,
+      color: stuck ? HomeHeaderColors.ink : HomeHeaderColors.hint,
+      weight: stuck ? FontWeight.w500 : FontWeight.w400,
     );
-    if (!stuck) return Text(StringConstants.timeSlot, style: style);
+    if (!stuck) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: Text(StringConstants.timeSlot, style: style),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          _weekRange(table.days.first),
+          opsWeekRange(table.days.first),
           textAlign: TextAlign.center,
           maxLines: 2,
           style: style,
@@ -1035,28 +892,27 @@ class _TableState extends State<_Table> {
     );
   }
 
-  Widget _headerCell(Widget child, {Color? color}) => Container(
-    height: _headerHeight,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: color ?? LightColor.background,
-      border: Border(bottom: BorderSide(color: LightColor.dividerColor)),
-    ),
-    child: child,
-  );
+  Widget _headerCell(Widget child, {Alignment alignment = Alignment.center}) =>
+      Container(
+        height: _headerHeight,
+        alignment: alignment,
+        decoration: BoxDecoration(
+          color: BookingsColors.surface,
+          border: Border(bottom: BorderSide(color: BookingsColors.cardBorder)),
+        ),
+        child: child,
+      );
 
   Widget _timeCell(int t, bool oneLine) {
     final String start = formatMinuteOfDay(t);
     final String end = formatMinuteOfDay(table.endOf(t));
-    final TextStyle strong = TextStyle(
-      fontSize: 10.5,
-      fontWeight: FontWeight.w800,
-      color: LightColor.primaryTextColor,
+    final TextStyle strong = OpsHomeStyle.text(
+      size: OpsHomeStyle.label,
+      weight: FontWeight.w700,
     );
-    final TextStyle soft = TextStyle(
-      fontSize: 10,
-      fontWeight: FontWeight.w600,
-      color: LightColor.secondaryTextColor,
+    final TextStyle soft = OpsHomeStyle.text(
+      size: OpsHomeStyle.small,
+      color: HomeHeaderColors.hint,
     );
     Widget line(String text, TextStyle style) => FittedBox(
       fit: BoxFit.scaleDown,
@@ -1069,11 +925,11 @@ class _TableState extends State<_Table> {
         child: Container(
           height: _rowHeight,
           alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.only(left: 12, right: 6),
           decoration: BoxDecoration(
             border: Border(
-              bottom: BorderSide(color: LightColor.dividerColor),
-              right: BorderSide(color: LightColor.dividerColor),
+              bottom: BorderSide(color: BookingsColors.divider),
+              right: BorderSide(color: BookingsColors.divider),
             ),
           ),
           child: oneLine
@@ -1092,34 +948,45 @@ class _TableState extends State<_Table> {
     final DateTime day = table.days[d];
     final bool today = table.todayIndex == d;
     final String? closed = table.closedDays[d];
+    final Color ink = today ? Colors.white : HomeHeaderColors.ink;
     return _headerCell(
-      color: today ? LightColor.secondaryColor.withValues(alpha: 0.10) : null,
-      Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          Text(
-            today ? StringConstants.today : AppDateFormat.weekdayShort(day),
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              color: today
-                  ? LightColor.brandTextColor
-                  : LightColor.secondaryTextColor,
-            ),
+      // Today is filled like the chosen day of the Day view.
+      Container(
+        margin: const EdgeInsets.all(5),
+        width: double.infinity,
+        alignment: Alignment.center,
+        decoration: today
+            ? BoxDecoration(
+                color: BookingsColors.greenFill,
+                borderRadius: OpsHomeStyle.cardRadius,
+              )
+            : null,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            children: <Widget>[
+              Text(
+                today ? StringConstants.today : AppDateFormat.weekdayShort(day),
+                style: OpsHomeStyle.text(
+                  size: OpsHomeStyle.small,
+                  color: ink,
+                  height: 1.3,
+                ),
+              ),
+              Text(
+                closed != null
+                    ? StringConstants.closed
+                    : AppDateFormat.day(day),
+                style: OpsHomeStyle.text(
+                  size: OpsHomeStyle.medium,
+                  color: closed != null && !today ? HomeHeaderColors.hint : ink,
+                  weight: closed != null ? FontWeight.w400 : FontWeight.w700,
+                  height: 1.3,
+                ),
+              ),
+            ],
           ),
-          Text(
-            closed != null ? StringConstants.closed : AppDateFormat.day(day),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: closed != null
-                  ? LightColor.hintTextColor
-                  : (today
-                        ? LightColor.brandTextColor
-                        : LightColor.primaryTextColor),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1127,15 +994,15 @@ class _TableState extends State<_Table> {
   Widget _cell(BuildContext context, int r, int d) {
     final OpsWeekCell wc = table.cells[r][d];
     final OpsCell? cell = wc.cell;
-    final bool today = table.todayIndex == d;
 
     final Widget content;
     if (wc.kind == null) {
       content = Center(
         child: Text(
           '—',
-          style: TextStyle(
-            color: LightColor.hintTextColor.withValues(alpha: 0.6),
+          style: OpsHomeStyle.text(
+            size: OpsHomeStyle.small,
+            color: BookingsColors.fieldBorder,
           ),
         ),
       );
@@ -1167,13 +1034,10 @@ class _TableState extends State<_Table> {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: today ? LightColor.secondaryColor.withValues(alpha: 0.04) : null,
         border: Border(
-          bottom: BorderSide(color: LightColor.dividerColor),
+          bottom: BorderSide(color: BookingsColors.divider),
           right: d < 6
-              ? BorderSide(
-                  color: LightColor.dividerColor.withValues(alpha: 0.6),
-                )
+              ? BorderSide(color: BookingsColors.divider)
               : BorderSide.none,
         ),
       ),
@@ -1216,6 +1080,7 @@ class _TableState extends State<_Table> {
   }
 }
 
+/// One slot of the week, worded like a row of the Day view.
 class _CellBody extends StatelessWidget {
   const _CellBody({
     required this.cell,
@@ -1229,120 +1094,157 @@ class _CellBody extends StatelessWidget {
   final VoidCallback? onTap;
   final String semantics;
 
+  /// The slot's fill and the text on it, by status.
+  (Color, Color) get _colors => selected
+      ? OpsHomeStyle.slotSelected
+      : switch (cell.kind) {
+          OpsCellKind.available => OpsHomeStyle.slotAvailable,
+          OpsCellKind.booked => OpsHomeStyle.slotBooked,
+          OpsCellKind.closed || OpsCellKind.past => OpsHomeStyle.slotDisabled,
+          null => (Colors.transparent, HomeHeaderColors.hint),
+        };
+
   @override
   Widget build(BuildContext context) {
-    final OpsCell? c = cell.cell;
-    final OpsCellStyle style = c == null
-        ? opsClosedStyle()
-        : opsCellStyle(c, selected: selected);
-    final bool quiet = cell.continuation;
-    final bool centred = cell.kind == OpsCellKind.available;
-
-    final (String top, String? bottom) = switch (cell.kind) {
-      OpsCellKind.available => (
-        selected ? StringConstants.selected : StringConstants.available,
-        opsCompactPrice(c!.price),
-      ),
-      OpsCellKind.booked => (
-        quiet
-            ? StringConstants.sameBooking
-            : ((c!.booking!.playerName?.trim().isNotEmpty ?? false)
-                  ? c.booking!.playerName!.trim()
-                  : StringConstants.booked),
-        quiet ? null : opsPhaseStyle(c!.phase!).label,
-      ),
-      OpsCellKind.closed => (c?.note ?? StringConstants.closed, null),
-      OpsCellKind.past => (StringConstants.past, null),
-      null => ('', null),
-    };
-
+    final BorderRadius radius = BorderRadius.circular(8);
     return Semantics(
       button: onTap != null,
       selected: selected,
       label: semantics,
-      child: ExcludeSemantics(
-        child: Material(
-          // A booking's later rows, quieter — but a filled box keeps enough
-          // colour for its light text.
-          color: quiet
-              ? style.background.withValues(alpha: style.solid ? 0.72 : 0.5)
-              : style.background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(4),
-            side: BorderSide(color: style.border, width: selected ? 1.5 : 1),
-          ),
-          // The splash is kept to the corners by [customBorder] rather than
-          // clipping every cell of the table, which is costly while it
-          // scrolls.
-          child: InkWell(
-            customBorder: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
+      excludeSemantics: true,
+      child: Material(
+        color: _colors.$1,
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: _lines(),
             ),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                // Available slots are centred — label over price — so the
-                // open cells read as a clean column of prices.
-                crossAxisAlignment: centred
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: centred
-                        ? MainAxisAlignment.center
-                        : MainAxisAlignment.start,
-                    children: <Widget>[
-                      // Booked cells lead with the customer's name; the
-                      // status is spelled out on the line below.
-                      if (cell.kind != OpsCellKind.booked) ...<Widget>[
-                        Icon(style.icon, size: 11, color: style.foreground),
-                        const SizedBox(width: 3),
-                      ],
-                      Flexible(
-                        fit: centred ? FlexFit.loose : FlexFit.tight,
-                        child: Text(
-                          top,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: quiet
-                                ? FontWeight.w500
-                                : FontWeight.w800,
-                            color: style.foreground,
-                          ),
-                        ),
-                      ),
-                      if (cell.kind == OpsCellKind.booked && !quiet)
-                        OpsPaymentBadge(
-                          state: c!.payment!,
-                          compact: true,
-                          onSolid: style.solid,
-                        ),
-                    ],
-                  ),
-                  if (bottom != null) ...<Widget>[
-                    const SizedBox(height: 2),
-                    Text(
-                      bottom,
-                      textAlign: centred ? TextAlign.center : TextAlign.start,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: cell.kind == OpsCellKind.available ? 10.5 : 9,
-                        fontWeight: cell.kind == OpsCellKind.available
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                        color: style.foreground.withValues(alpha: 0.9),
-                      ),
-                    ),
-                  ],
-                ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _lines() {
+    final OpsCell? c = cell.cell;
+    final Color ink = _colors.$2;
+    switch (cell.kind) {
+      case OpsCellKind.available:
+        return <Widget>[
+          _text(
+            selected ? StringConstants.selected : StringConstants.available,
+            size: OpsHomeStyle.label,
+            color: ink,
+            weight: FontWeight.w600,
+          ),
+          if (c?.price != null) _text(opsRupees(c!.price!), color: ink),
+        ];
+      case OpsCellKind.booked:
+        // A booking's later hours only say that they belong to it.
+        if (cell.continuation) {
+          return <Widget>[_text(StringConstants.sameBooking, color: ink)];
+        }
+        final String name = c!.booking!.playerName?.trim() ?? '';
+        return <Widget>[
+          _text(
+            name.isEmpty ? StringConstants.booked : name,
+            size: OpsHomeStyle.label,
+            color: ink,
+            weight: FontWeight.w600,
+          ),
+          OpsBookingState(c, size: OpsHomeStyle.small, dot: 6, textColor: ink),
+        ];
+      case OpsCellKind.closed:
+        return <Widget>[_text(c?.note ?? StringConstants.closed, color: ink)];
+      case OpsCellKind.past:
+        return <Widget>[
+          // A quiet mark: whole columns of a word would drown the open hours.
+          _text('–', color: ink),
+        ];
+      case null:
+        return const <Widget>[];
+    }
+  }
+
+  Widget _text(
+    String text, {
+    double size = OpsHomeStyle.small,
+    required Color color,
+    FontWeight weight = FontWeight.w400,
+  }) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: OpsHomeStyle.text(size: size, color: color, weight: weight),
+  );
+}
+
+/// The table's card, open on the right where it runs to the screen's edge.
+BoxDecoration _tableCard(bool open) {
+  if (!open) return OpsHomeStyle.card;
+  return OpsHomeStyle.card.copyWith(
+    borderRadius: BorderRadius.horizontal(
+      left: OpsHomeStyle.cardRadius.topLeft,
+    ),
+  );
+}
+
+/// The table's first row: how much of the shown week can still be booked.
+/// Without a count (still loading) only its label shows, at the same height.
+class _WeekSummary extends StatelessWidget {
+  const _WeekSummary({this.available, this.bleed = 0});
+
+  final int? available;
+
+  /// Keeps the count in line with the page while the table runs past it.
+  final double bleed;
+
+  static const double height = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    final int? count = available;
+    final bool full = count == 0;
+    return Container(
+      height: height,
+      padding: EdgeInsets.only(left: 12, right: bleed > 0 ? bleed : 12),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: BookingsColors.divider)),
+      ),
+      child: MergeSemantics(
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                full
+                    ? StringConstants.fullThisWeek
+                    : StringConstants.availableThisWeek,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: OpsHomeStyle.text(
+                  size: OpsHomeStyle.small,
+                  color: HomeHeaderColors.inkMuted,
+                ),
               ),
             ),
-          ),
+            if (count != null && !full) ...<Widget>[
+              const SizedBox(width: 12),
+              Text(
+                StringConstants.slotCountLabel(count),
+                maxLines: 1,
+                style: OpsHomeStyle.text(
+                  size: OpsHomeStyle.medium,
+                  color: HomeHeaderColors.green,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -1350,73 +1252,66 @@ class _CellBody extends StatelessWidget {
 }
 
 class _TableSkeleton extends StatelessWidget {
-  const _TableSkeleton({
-    required this.rowCount,
-    required this.todayIndex,
-    this.edgeToEdge = false,
-  });
+  const _TableSkeleton({required this.rowCount, this.bleed = 0});
 
   final int rowCount;
-
-  final int todayIndex;
-  final bool edgeToEdge;
+  final double bleed;
 
   @override
   Widget build(BuildContext context) {
-    final BorderSide line = BorderSide(color: LightColor.dividerColor);
     return Semantics(
       label: StringConstants.loadingCourtWeek,
       child: ExcludeSemantics(
         child: Container(
-          decoration: BoxDecoration(
-            color: LightColor.cardColor,
-            borderRadius: edgeToEdge
-                ? const BorderRadius.horizontal(left: Radius.circular(8))
-                : BorderRadius.circular(8),
-            border: edgeToEdge
-                ? Border(left: line, top: line, bottom: line)
-                : Border.all(color: LightColor.dividerColor),
-          ),
+          decoration: _tableCard(bleed > 0),
           clipBehavior: Clip.antiAlias,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) {
-              final bool oneLine = c.maxWidth >= _TableState._oneLineFrom;
-              final double headerHeight = _TableState._headerHeightFor(oneLine);
-              final double rowHeight = _TableState._rowHeightFor(oneLine);
-              final double timeWidth = oneLine
-                  ? _TableState._timeWidthWide
-                  : _TableState._timeWidthNarrow;
-              final double dayWidth = ((c.maxWidth - timeWidth) / 7).clamp(
-                _TableState._minDayWidth,
-                double.infinity,
-              );
-              // The grid and the placeholders are the same layout drawn
-              // twice: lines below, shimmering placeholders on top.
-              return Stack(
-                children: <Widget>[
-                  _grid(
-                    timeWidth,
-                    dayWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _WeekSummary(bleed: bleed),
+              LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints c) {
+                  final bool oneLine = c.maxWidth >= _TableState._oneLineFrom;
+                  final double headerHeight = _TableState._headerHeightFor(
                     oneLine,
-                    headerHeight: headerHeight,
-                    rowHeight: rowHeight,
-                    bones: false,
-                  ),
-                  Shimmer.fromColors(
-                    baseColor: LightColor.skeletonBaseColor,
-                    highlightColor: LightColor.skeletonHighlightColor,
-                    child: _grid(
-                      timeWidth,
-                      dayWidth,
-                      oneLine,
-                      headerHeight: headerHeight,
-                      rowHeight: rowHeight,
-                      bones: true,
-                    ),
-                  ),
-                ],
-              );
-            },
+                  );
+                  final double rowHeight = _TableState._rowHeightFor(oneLine);
+                  final double timeWidth = oneLine
+                      ? _TableState._timeWidthWide
+                      : _TableState._timeWidthNarrow;
+                  final double dayWidth = ((c.maxWidth - timeWidth) / 7).clamp(
+                    _TableState._minDayWidth,
+                    double.infinity,
+                  );
+                  // The grid and the placeholders are the same layout drawn
+                  // twice: lines below, shimmering placeholders on top.
+                  return Stack(
+                    children: <Widget>[
+                      _grid(
+                        timeWidth,
+                        dayWidth,
+                        oneLine,
+                        headerHeight: headerHeight,
+                        rowHeight: rowHeight,
+                        bones: false,
+                      ),
+                      Shimmer.fromColors(
+                        baseColor: LightColor.skeletonBaseColor,
+                        highlightColor: LightColor.skeletonHighlightColor,
+                        child: _grid(
+                          timeWidth,
+                          dayWidth,
+                          oneLine,
+                          headerHeight: headerHeight,
+                          rowHeight: rowHeight,
+                          bones: true,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -1431,10 +1326,8 @@ class _TableSkeleton extends StatelessWidget {
     required double rowHeight,
     required bool bones,
   }) {
-    final BorderSide line = BorderSide(color: LightColor.dividerColor);
-    final BorderSide softLine = BorderSide(
-      color: LightColor.dividerColor.withValues(alpha: 0.6),
-    );
+    final BorderSide line = BorderSide(color: BookingsColors.divider);
+    final BorderSide softLine = BorderSide(color: BookingsColors.divider);
     Widget bone({double? width, double? height}) => Container(
       width: width,
       height: height,
@@ -1446,12 +1339,12 @@ class _TableSkeleton extends StatelessWidget {
     // In the placeholder layer cells paint nothing but their placeholder.
     BoxDecoration? frame(BoxDecoration decoration) => bones ? null : decoration;
 
-    Widget header({required Widget child, Color? color}) => Container(
+    Widget header({required Widget child}) => Container(
       height: headerHeight,
       alignment: Alignment.center,
       decoration: frame(
         BoxDecoration(
-          color: color ?? LightColor.background,
+          color: BookingsColors.surface,
           border: Border(bottom: line),
         ),
       ),
@@ -1491,10 +1384,6 @@ class _TableSkeleton extends StatelessWidget {
       ),
     );
 
-    Color? todayTint(int d, double alpha) => d == todayIndex
-        ? LightColor.secondaryColor.withValues(alpha: alpha)
-        : null;
-
     final Widget days = SizedBox(
       width: dayWidth * 7,
       child: Column(
@@ -1505,7 +1394,6 @@ class _TableSkeleton extends StatelessWidget {
                 SizedBox(
                   width: dayWidth,
                   child: header(
-                    color: todayTint(d, 0.10),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
@@ -1528,7 +1416,6 @@ class _TableSkeleton extends StatelessWidget {
                     padding: const EdgeInsets.all(3),
                     decoration: frame(
                       BoxDecoration(
-                        color: todayTint(d, 0.04),
                         border: Border(
                           bottom: line,
                           right: d < 6 ? softLine : BorderSide.none,
@@ -1579,9 +1466,12 @@ class _Message extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: LightColor.dividerColor),
+        color: BookingsColors.surface,
+        borderRadius: OpsHomeStyle.cardRadius,
+        border: Border.all(
+          color: BookingsColors.cardBorder,
+          width: OpsHomeStyle.cardLine,
+        ),
       ),
       child: Column(
         children: <Widget>[
@@ -1590,7 +1480,10 @@ class _Message extends StatelessWidget {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: TextStyle(color: LightColor.secondaryTextColor),
+            style: OpsHomeStyle.text(
+              size: OpsHomeStyle.medium,
+              color: HomeHeaderColors.hint,
+            ),
           ),
           if (actionLabel != null && onAction != null)
             TextButton(onPressed: onAction, child: Text(actionLabel!)),

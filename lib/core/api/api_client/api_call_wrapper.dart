@@ -280,10 +280,14 @@ class ApiCallWrapper {
     String errorDescription = "";
     int statusCode = 0;
     dynamic responseData;
+    int? retryAfterSeconds;
     if (error is DioException) {
       DioException dioError = error;
       statusCode = dioError.response?.statusCode ?? 0;
       responseData = _decodeBytesBody(dioError.response?.data);
+      retryAfterSeconds = int.tryParse(
+        dioError.response?.headers.value('retry-after')?.trim() ?? '',
+      );
       // A booking action on a venue whose plan has run out: the app shell
       // sends the vendor to Services to renew.
       if (statusCode == 403) {
@@ -302,7 +306,12 @@ class ApiCallWrapper {
     } else {
       errorDescription = StringConstants.unexpectedError;
     }
-    return DataError(errorDescription, statusCode, responseData);
+    return DataError(
+      errorDescription,
+      statusCode,
+      responseData,
+      retryAfterSeconds: retryAfterSeconds,
+    );
   }
 
   dynamic _decodeBytesBody(dynamic body) {

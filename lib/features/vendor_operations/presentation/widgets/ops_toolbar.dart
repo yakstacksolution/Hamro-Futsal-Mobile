@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/core/theme/futsal_text.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_action_icon.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
+import 'package:hamro_futsal/core/date_time/app_date_format.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
-import 'package:hamro_futsal/core/utils/date_format.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
 import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/core/widgets/custom_bottom_sheet.dart';
-import 'package:hamro_futsal/core/widgets/custom_date_picker.dart';
 import 'package:hamro_futsal/features/vendor_operations/domain/ops_models.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/bloc/vendor_ops_bloc.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
@@ -34,443 +37,78 @@ class OpsToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<VendorOpsBloc, VendorOpsState>(
-      buildWhen: (VendorOpsState a, VendorOpsState b) =>
-          a.date != b.date ||
-          a.venueIds != b.venueIds ||
-          a.courtIds != b.courtIds ||
-          a.focus != b.focus ||
-          a.courts != b.courts,
-      builder: (BuildContext context, VendorOpsState state) {
-        final String name = userName?.trim().isNotEmpty == true
-            ? userName!.trim()
-            : StringConstants.there;
-        // Styled as the futsal home's greeting.
-        final Widget greeting = Text(
-          StringConstants.greetingWithName(AppUtils().greeting(), name),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: FutsalTheme.getTextTheme(context).bodyTextLarge?.copyWith(
-            fontSize: AppDimens.fontBodyTextLarge,
-            fontWeight: FontWeight.w600,
-            color: LightColor.primaryTextColor,
+    final String name = userName?.trim().isNotEmpty == true
+        ? userName!.trim()
+        : StringConstants.there;
+    final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
+    // Same background as the page below, so the top reads as part of the page
+    // rather than a separate bar.
+    return ColoredBox(
+      color: BookingsColors.page,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.responsive<double>(
+            mobile: AppDimens.paddingX20,
+            tablet: AppDimens.paddingX32,
           ),
-        );
-        // The futsal home's header, as is: the round switch, then the
-        // bell, at every width.
-        final Widget modeSwitch = HomeModeSwitch(
-          operational: operationalHomeEnabled,
-          onChanged: onHomeModeChanged,
-          compact: true,
-        );
-        final Widget notifications = _NotificationAction(
-          hasUnread: hasUnreadNotifications,
-          onPressed: onNotifications,
-        );
-        // final Widget bookButton = _ManualBookingButton(
-        // onPressed: onManualBooking,
-        // compact: !wide,
-        // );
-
-        // Same background as the page below, so the top reads as part
-        // of the page rather than a separate bar.
-        return Material(
-          color: LightColor.background,
-          elevation: 0,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.responsive<double>(
-                mobile: AppDimens.paddingX20,
-                tablet: AppDimens.paddingX20,
-                desktop: AppDimens.paddingX24,
-                large: AppDimens.paddingX32,
-              ),
-              vertical: context.responsive<double>(
-                mobile: AppDimens.paddingX10,
-                tablet: AppDimens.paddingX12,
-                desktop: AppDimens.paddingX12,
-                large: AppDimens.paddingX14,
-              ),
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(child: greeting),
-                const SizedBox(width: AppDimens.paddingX8),
-                modeSwitch,
-                const SizedBox(width: AppDimens.paddingX8),
-                notifications,
-                // const SizedBox(width: AppDimens.paddingX8),
-                // bookButton,
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _NotificationAction extends StatelessWidget {
-  const _NotificationAction({required this.hasUnread, this.onPressed});
-
-  final bool hasUnread;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: <Widget>[
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: onPressed,
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: LightColor.whiteColor,
-                boxShadow: const <BoxShadow>[
-                  BoxShadow(
-                    color: Color(0x12000000),
-                    blurRadius: 16,
-                    offset: Offset(0, 6),
+          vertical: AppDimens.paddingX10,
+        ),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // The player home's greeting, word for word and in its style.
+                  Text(
+                    StringConstants.greetingWithName(
+                      AppUtils().greeting(),
+                      name,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyTextLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: LightColor.primaryTextColor,
+                    ),
+                  ),
+                  Text(
+                    _today,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyTextSmall?.copyWith(
+                      color: HomeHeaderColors.hint,
+                    ),
                   ),
                 ],
               ),
-              child: const Icon(
-                Icons.notifications_outlined,
-                color: LightColor.secondaryColor,
-              ),
             ),
-          ),
-        ),
-        if (hasUnread)
-          Positioned(
-            top: -2,
-            right: -2,
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: LightColor.redColor,
-                shape: BoxShape.circle,
-                border: Border.all(color: LightColor.whiteColor, width: 2),
-              ),
+            const SizedBox(width: AppDimens.paddingX8),
+            // Where a tap goes, not where you are.
+            HomeActionIcon(
+              glyph: BookingsGlyph.home,
+              tooltip: StringConstants.showNormalHome,
+              onTap: onHomeModeChanged == null
+                  ? null
+                  : () => onHomeModeChanged!(!operationalHomeEnabled),
             ),
-          ),
-      ],
-    );
-  }
-}
-
-class OpsDateControls extends StatelessWidget {
-  const OpsDateControls({
-    super.key,
-    required this.state,
-    this.showDayLabel = true,
-    this.alignStart = false,
-  });
-
-  final VendorOpsState state;
-
-  final bool showDayLabel;
-
-  final bool alignStart;
-
-  static const double _alignStartShift = -12;
-
-  Future<void> _pick(BuildContext context) async {
-    final VendorOpsBloc bloc = context.read<VendorOpsBloc>();
-    final DateTime today = KathmanduClock.today();
-    final DateTime? picked = await showCustomDatePicker(
-      context,
-      title: StringConstants.selectDate,
-      initialDate: state.date,
-      minDate: DateTime(today.year - 1, today.month, today.day),
-      maxDate: DateTime(today.year + 1, today.month, today.day),
-    );
-    if (picked != null) bloc.add(VendorOpsDateChanged(picked));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final VendorOpsBloc bloc = context.read<VendorOpsBloc>();
-    final DateTime date = state.date;
-    final bool isToday = state.isToday;
-    final Widget row = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        IconButton(
-          tooltip: StringConstants.previousDay,
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.chevron_left_rounded),
-          onPressed: () => bloc.add(
-            VendorOpsDateChanged(date.subtract(const Duration(days: 1))),
-          ),
-        ),
-        Flexible(
-          child: Semantics(
-            button: true,
-            label: StringConstants.selectedDateChange(DateFmt.date(date)),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: () => _pick(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          if (showDayLabel)
-                            Text(
-                              isToday ? StringConstants.today : _weekday(date),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodyMiniSubTitle?.copyWith(
-                                color: isToday
-                                    ? LightColor.brandTextColor
-                                    : LightColor.secondaryTextColor,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 8,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          Text(
-                            DateFmt.date(date),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyTextSmall?.copyWith(
-                              color: LightColor.primaryTextColor,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        IconButton(
-          tooltip: StringConstants.nextDay,
-          visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.chevron_right_rounded),
-          onPressed: () =>
-              bloc.add(VendorOpsDateChanged(date.add(const Duration(days: 1)))),
-        ),
-        const SizedBox(width: 4),
-        // Keeps the venue and court filters — only the date moves.
-        _TodayButton(
-          active: isToday,
-          onPressed: () =>
-              bloc.add(VendorOpsDateChanged(KathmanduClock.today())),
-        ),
-      ],
-    );
-    return alignStart
-        ? Transform.translate(
-            offset: const Offset(_alignStartShift, 0),
-            child: row,
-          )
-        : row;
-  }
-
-  static String _weekday(DateTime d) => <String>[
-    StringConstants.mondayUpper,
-    StringConstants.tuesdayUpper,
-    StringConstants.wednesdayUpper,
-    StringConstants.thursdayUpper,
-    StringConstants.fridayUpper,
-    StringConstants.saturdayUpper,
-    StringConstants.sundayUpper,
-  ][d.weekday - 1];
-}
-
-class _TodayButton extends StatelessWidget {
-  const _TodayButton({required this.active, required this.onPressed});
-
-  final bool active;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: active,
-      label: active ? StringConstants.showingToday : StringConstants.goToToday,
-      child: ExcludeSemantics(
-        // Text only — slim enough for the smallest phones.
-        child: OutlinedButton(
-          onPressed: active ? null : onPressed,
-          style: OutlinedButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            tapTargetSize: MaterialTapTargetSize.padded,
-            foregroundColor: LightColor.brandTextColor,
-            disabledForegroundColor: LightColor.brandTextColor.withValues(
-              alpha: 0.55,
-            ),
-            side: BorderSide(
-              color: LightColor.secondaryColor.withValues(
-                alpha: active ? 0.25 : 0.7,
-              ),
-            ),
-            shape: const StadiumBorder(),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            minimumSize: const Size(0, 28),
-          ),
-          child: Text(
-            StringConstants.today,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class HomeModeSwitch extends StatelessWidget {
-  const HomeModeSwitch({
-    super.key,
-    required this.operational,
-    required this.compact,
-    this.onChanged,
-  });
-
-  final bool operational;
-  final bool compact;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool enabled = onChanged != null;
-    final Color selectedFg = LightColor.onBrandSurface;
-    final Color idleFg = enabled
-        ? LightColor.secondaryTextColor
-        : LightColor.hintTextColor;
-    if (compact) {
-      return Tooltip(
-        message: operational
-            ? StringConstants.showNormalHome
-            : StringConstants.showOperationsHome,
-        child: OutlinedButton(
-          onPressed: enabled ? () => onChanged!(!operational) : null,
-          style: OutlinedButton.styleFrom(
-            visualDensity: VisualDensity.compact,
-            tapTargetSize: MaterialTapTargetSize.padded,
-            foregroundColor: operational
-                ? LightColor.secondaryColor
-                : LightColor.secondaryTextColor,
-            side: BorderSide(color: LightColor.dividerColor),
-            shape: const CircleBorder(),
-            padding: EdgeInsets.zero,
-            minimumSize: const Size(44, 44),
-            fixedSize: const Size(44, 44),
-          ),
-          // Where a tap goes, not where you are: Home from the operations
-          // home, the operations dashboard from the normal home.
-          child: Icon(
-            operational
-                ? Icons.home_rounded
-                : Icons.dashboard_customize_rounded,
-            size: 18,
-          ),
-        ),
-      );
-    }
-    return Semantics(
-      button: true,
-      selected: operational,
-      label: operational
-          ? StringConstants.operationsHomeSelected
-          : StringConstants.normalHomeSelected,
-      child: Container(
-        height: 44,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: LightColor.cardColor,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: LightColor.dividerColor),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _ModeOption(
-              icon: Icons.dashboard_customize_rounded,
-              label: compact ? null : StringConstants.ops,
-              selected: operational,
-              foreground: operational ? selectedFg : idleFg,
-              onTap: enabled && !operational ? () => onChanged!(true) : null,
-            ),
-            _ModeOption(
-              icon: Icons.home_rounded,
-              label: compact ? null : StringConstants.home,
-              selected: !operational,
-              foreground: !operational ? selectedFg : idleFg,
-              onTap: enabled && operational ? () => onChanged!(false) : null,
+            const SizedBox(width: AppDimens.paddingX8),
+            HomeActionIcon(
+              glyph: BookingsGlyph.bell,
+              tooltip: StringConstants.notifications,
+              onTap: onNotifications,
+              showDot: hasUnreadNotifications,
             ),
           ],
         ),
       ),
     );
   }
-}
 
-class _ModeOption extends StatelessWidget {
-  const _ModeOption({
-    required this.icon,
-    required this.selected,
-    required this.foreground,
-    this.label,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String? label;
-  final bool selected;
-  final Color foreground;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: selected ? LightColor.secondaryColor : Colors.transparent,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: onTap,
-        child: Container(
-          height: 36,
-          padding: EdgeInsets.symmetric(horizontal: label == null ? 9 : 11),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 17, color: foreground),
-              if (label != null) ...<Widget>[
-                const SizedBox(width: 5),
-                Text(
-                  label!,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: foreground,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
+  /// "Friday, Poush 10, 2083".
+  static String get _today {
+    final DateTime today = KathmanduClock.today();
+    return '${AppDateFormat.weekdayName(today)}, ${AppDateFormat.date(today)}';
   }
 }
 

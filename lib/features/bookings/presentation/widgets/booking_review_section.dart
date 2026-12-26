@@ -7,6 +7,7 @@ import 'package:hamro_futsal/core/widgets/custom_button.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_review_model.dart';
 import 'package:hamro_futsal/features/bookings/presentation/bloc/booking_details_bloc/booking_details_bloc.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 class BookingReviewSection extends StatefulWidget {
@@ -118,15 +119,15 @@ class _ReviewForm extends StatelessWidget {
             Text(
               StringConstants.howWasYourGame,
               style: textTheme.bodyTextMedium?.copyWith(
-                color: LightColor.primaryTextColor,
-                fontWeight: FontWeight.w800,
+                color: BookingsColors.ink,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: AppDimens.sizeX2),
             Text(
               StringConstants.ratingHelpsOtherPlayers,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
                 height: 1.4,
               ),
             ),
@@ -232,8 +233,8 @@ class _SubmittedReviewCard extends StatelessWidget {
                           review.statusLabel.toLowerCase(),
                         ),
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w800,
+                    color: BookingsColors.ink,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -254,7 +255,7 @@ class _SubmittedReviewCard extends StatelessWidget {
                     review.statusLabel,
                     style: textTheme.bodyMiniSubTitle?.copyWith(
                       color: _statusColor,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -275,7 +276,7 @@ class _SubmittedReviewCard extends StatelessWidget {
               Text(
                 review.rating.toStringAsFixed(1),
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.secondaryTextColor,
+                  color: BookingsColors.muted,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -286,7 +287,7 @@ class _SubmittedReviewCard extends StatelessWidget {
             Text(
               review.review,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
                 height: 1.55,
               ),
             ),
@@ -296,7 +297,7 @@ class _SubmittedReviewCard extends StatelessWidget {
             Text(
               review.displayDate,
               style: textTheme.bodyMiniSubTitle?.copyWith(
-                color: LightColor.hintTextColor,
+                color: BookingsColors.muted,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -345,7 +346,7 @@ class _ReviewCheckingCard extends StatelessWidget {
           Text(
             StringConstants.checkingYourReview,
             style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -366,9 +367,9 @@ class _ReviewCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimens.paddingX14),
       decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-        border: Border.all(color: LightColor.dividerColor),
+        color: BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: child,
     );

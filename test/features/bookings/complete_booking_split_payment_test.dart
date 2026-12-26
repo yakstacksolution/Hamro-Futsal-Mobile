@@ -51,8 +51,18 @@ Future<BookingCompleteResult?> _open(
   return result;
 }
 
-String _status(WidgetTester tester) =>
-    tester.widget<Text>(find.byKey(const Key('complete-payment-status'))).data!;
+/// The status in the payment section, the same line as on a new booking.
+String _status(WidgetTester tester) => tester
+    .widgetList<Text>(
+      find.descendant(
+        of: find.byKey(const Key('ops-payment-status')),
+        matching: find.byType(Text),
+      ),
+    )
+    .last
+    .data!;
+
+final Finder _addOnline = find.widgetWithText(TextButton, 'Add online');
 
 void main() {
   testWidgets('opens on the whole amount in cash', (tester) async {
@@ -61,7 +71,7 @@ void main() {
         find.widgetWithText(TextFormField, 'Amount received now (NPR)'),
         findsOneWidget,
       );
-      expect(_status(tester), 'Paid in full · Cash');
+      expect(_status(tester), 'Paid · Cash');
     });
     expect(result, isNotNull);
     expect(result!.isPartial, isFalse);
@@ -86,8 +96,8 @@ void main() {
       expect(_status(tester), 'Partly paid · Cash');
 
       // The other type only, for what is still owed; no third line.
-      await tester.ensureVisible(find.byKey(const Key('complete-add-split')));
-      await tester.tap(find.byKey(const Key('complete-add-split')));
+      await tester.ensureVisible(_addOnline);
+      await tester.tap(_addOnline);
       await tester.pumpAndSettle();
       expect(
         find.widgetWithText(TextFormField, 'Cash received (NPR)'),
@@ -97,8 +107,8 @@ void main() {
         find.widgetWithText(TextFormField, 'Online received (NPR)'),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('complete-add-split')), findsNothing);
-      expect(_status(tester), 'Paid in full · Cash + Online');
+      expect(_addOnline, findsNothing);
+      expect(_status(tester), 'Paid · Cash + Online');
     });
     expect(result, isNotNull);
     expect(result!.isPartial, isFalse);
@@ -110,5 +120,43 @@ void main() {
         <String, dynamic>{'payment_type': 'online', 'value': 400},
       ],
     );
+  });
+
+  testWidgets('the amount follows the discount until it is changed', (
+    tester,
+  ) async {
+    final BookingCompleteResult? result = await _open(tester, () async {
+      final Finder discount = find.byType(TextFormField).first;
+      await tester.enterText(discount, '200');
+      await tester.pumpAndSettle();
+      expect(_status(tester), 'Paid · Cash');
+      // Cash or online alone is not a change of the amount.
+      await tester.tap(find.text('Online'));
+      await tester.enterText(discount, '400');
+      await tester.pumpAndSettle();
+      expect(_status(tester), 'Paid · Online');
+      await tester.tap(find.text('50%'));
+      await tester.pumpAndSettle();
+      expect(_status(tester), 'Partly paid · Online');
+      // Now it is the vendor's own amount.
+      await tester.enterText(discount, '200');
+      await tester.pumpAndSettle();
+    });
+    expect(result!.amountPaid, 400);
+    expect(result.discount, 200);
+    expect(result.isPartial, isTrue);
+    expect(result.paymentType, BookingPaymentType.online);
+  });
+
+  testWidgets('an amount over the total cannot be completed', (tester) async {
+    final BookingCompleteResult? result = await _open(tester, () async {
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Amount received now (NPR)'),
+        '1300',
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('More than the total'), findsOneWidget);
+    });
+    expect(result, isNull);
   });
 }

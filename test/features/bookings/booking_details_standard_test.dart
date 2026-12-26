@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hamro_futsal/core/helper/exception_helper.dart';
-import 'package:hamro_futsal/core/widgets/data_card.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_review_model.dart';
 import 'package:hamro_futsal/features/bookings/domain/repository/booking_repository.dart';
 import 'package:hamro_futsal/features/bookings/presentation/pages/booking_details_page.dart';
-import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_shared_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_details_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_list_card.dart';
 
 /// A booking whose payment summary exercises every row: a discount, products
 /// on top, a part payment and an outstanding balance.
@@ -110,7 +110,11 @@ Future<void> _pumpCard(WidgetTester tester) async {
             alignment: Alignment.topCenter,
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: BookingCard(booking: _booking()),
+              child: BookingListCard(
+                booking: _booking(),
+                forVendor: false,
+                nameTheDay: true,
+              ),
             ),
           ),
         ),
@@ -135,34 +139,26 @@ void main() {
     for (final String fact in <String>[
       'Harisiddhi futsal',
       'Court 1',
+      '7:00 – 8:00 AM',
+      'Sep 15, 2026 · 1 h · Futsal',
+      'Paid',
       'NPR 1,150',
-      'DATE',
-      'Sep 15, 2026',
-      'TIME',
-      '7:00 AM – 8:00 AM',
-      'REFERENCE',
-      'BK-RQOFZJPT',
-      'TYPE',
-      'Regular',
-      'BOOKED ON',
-      'Sep 12, 2026 · 7:20 PM',
-      'PAID',
     ]) {
       expect(card, contains(fact), reason: '$fact missing from the list card');
-      expect(details, contains(fact), reason: '$fact missing from details');
     }
-  });
+    expect(details, containsAll(card));
+    expect(find.byType(BookingListCard), findsOneWidget);
 
-  testWidgets('the page is built from the shared card language', (
-    tester,
-  ) async {
-    await _pumpDetails(tester);
-
-    // The summary uses the same header, divider and grid as the cards.
-    expect(find.byType(DataCardHeader), findsOneWidget);
-    expect(find.byType(DataCardGrid), findsOneWidget);
-    expect(find.byType(DataCardCell), findsNWidgets(6));
-    expect(find.byType(DataCardChip), findsOneWidget);
+    // What the card leaves out follows below it.
+    expect(
+      details,
+      containsAll(<String>[
+        'BK-RQOFZJPT',
+        'Regular',
+        'Booked on',
+        'Sep 12, 2026 · 7:20 PM',
+      ]),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -174,57 +170,6 @@ void main() {
     expect(find.text('Venue'), findsOneWidget);
     expect(find.text('Court'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a booking reads at the same size, bar its heading', (
-    tester,
-  ) async {
-    await _pumpCard(tester);
-    final Map<String, double> card = <String, double>{
-      'DATE': tester.widget<Text>(find.text('DATE')).style!.fontSize!,
-      'value': tester.widget<Text>(find.text('Sep 15, 2026')).style!.fontSize!,
-      'title': tester
-          .widget<Text>(find.text('Harisiddhi futsal'))
-          .style!
-          .fontSize!,
-      // The total is in the header and again in the PAID cell; the header's
-      // is the first.
-      'amount': tester
-          .widget<Text>(find.text('NPR 1,150').first)
-          .style!
-          .fontSize!,
-    };
-
-    await _pumpDetails(tester);
-    // The venue is also named in the Booking information section, so the
-    // summary's own title is the first of them.
-    final Map<String, double> details = <String, double>{
-      'DATE': tester.widget<Text>(find.text('DATE')).style!.fontSize!,
-      'value': tester.widget<Text>(find.text('Sep 15, 2026')).style!.fontSize!,
-      'title': tester
-          .widget<Text>(find.text('Harisiddhi futsal').first)
-          .style!
-          .fontSize!,
-      'amount': tester
-          .widget<Text>(find.text('NPR 1,150').first)
-          .style!
-          .fontSize!,
-    };
-
-    // The facts read at the same size in both places — a reader moving
-    // between them should not have to adjust.
-    expect(card['DATE'], details['DATE']);
-    expect(card['value'], details['value']);
-    expect(card['value'], DataCardDensity.detail.valueSize);
-
-    // The venue name and the figure are the exception: they head the details
-    // page, but on a list card they sit level with the facts below them so
-    // the top of every card does not shout.
-    expect(details['title'], DataCardDensity.detail.titleSize);
-    expect(card['title'], kDataCardListTitleSize);
-    expect(card['title'], lessThan(details['title']!));
-    expect(card['amount'], card['title']);
-    expect(details['amount'], details['title']);
   });
 
   testWidgets('the payment summary is one consistent type scale', (
@@ -248,7 +193,18 @@ void main() {
     await tester.pumpAndSettle();
 
     double sizeOf(String text) =>
-        tester.widget<Text>(find.text(text).first).style!.fontSize!;
+        // Of the payment summary; the card on top has a scale of its own.
+        tester
+            .widget<Text>(
+              find
+                  .descendant(
+                    of: find.byType(BookingDetailCard),
+                    matching: find.text(text),
+                  )
+                  .first,
+            )
+            .style!
+            .fontSize!;
 
     await tester.scrollUntilVisible(
       find.text('Payable now'),

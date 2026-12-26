@@ -25,19 +25,19 @@
   "couldNotVerifyPayment": "Could not verify the payment.",
   "couldNotRejectPayment": "Could not reject the payment.",
   "noPaymentToVerify": "This booking has no payment to verify.",
-  "acceptWithin": "Accept within",
+  "acceptWithin": "Closes in",
   "approvePayment": "Approve payment",
   "createYourTeamFirst": "Create your team first",
   "matchConfirmed": "Match confirmed",
   "rejectPayment": "Reject payment",
-  "preferredVenue": "Preferred venue",
+  "preferredVenue": "Choose a venue",
   "rejectionReasonHint": "Why is this proof invalid? (e.g. wrong amount)",
   "search": "Search",
   "searchVenueToCheckSlots": "Search venue to check slots",
   "totalCourtFeeRs": "Total court fee (Rs)",
   "youNeedATeamToChallengeOpponents": "You need a team before you can challenge opponents. Create your team with its players first.",
   "finalPricingConfirmedByServer": "Final pricing is confirmed by the server.",
-  "requestExpiredMessage": "This request has expired and can no longer be accepted.",
+  "requestExpiredMessage": "This match is closed. The time to join is over.",
   "invitationNoLongerAvailable": "This invitation is no longer available.",
   "requestJustAcceptedByAnotherTeam": "This request was just accepted by another team.",
   "submitAndAccept": "Submit & Accept",
@@ -62,7 +62,7 @@
   "settlementNoteHint": "Bank / wallet details, remarks…",
   "settlementRequestSubmitted": "Settlement request sent to Hamro Futsal for approval.",
   "settlementAwaitingApproval": "A settlement is already awaiting approval.",
-  "totalSettled": "Settled",
+  "totalSettled": "Confirmed",
   "active": "Active",
   "courtStatus": "Court status",
   "inactiveCourtsAreHiddenFromPlayers": "Inactive courts are hidden from players.",
@@ -156,6 +156,7 @@
   "booking": "Booking",
   "manualBooking": "Manual Booking",
   "bookingTypeManual": "Walk-in",
+  "bookingTypeRegular": "Regular",
   "bookingTypeOnline": "Online",
   "bookingAlerts": "Booking Alerts",
   "bookingAndCancellationTerms": "Booking and cancellation terms",
@@ -218,7 +219,7 @@
   "clearSearch": "Clear search",
   "close": "Close",
   "closeAFullDayOrOnlyASpecificHourRange": "Close a full day or only a specific hour range.",
-  "closedAcceptWindowExpired": "Closed — accept window expired",
+  "closedAcceptWindowExpired": "Closed. Time is over.",
   "closedDate": "Closed date",
   "closedDates": "Closed dates",
   "code": "Code",
@@ -325,6 +326,7 @@
   "createGroup": "Create Group",
   "createReusableBookingSlotsWithDaysAndTimes": "Create reusable booking slots with days and times",
   "createShopPayload": "Create Shop Payload",
+  "createNewTeam": "Create new team",
   "createTeam": "Create Team",
   "customDatePrice": "Custom date price",
   "customDatePrices": "Custom date prices",
@@ -425,6 +427,30 @@
   "futsalBookingSimplified": "Futsal booking, simplified.",
   "futsalBookings": "Futsal Bookings",
   "futsalClubName": "Venue Name",
+  "addBooking": "Add booking",
+  "venueBookings": "Venue bookings",
+  "playerCourtOrBookingId": "Player, court or booking ID",
+  "venueCourtOrBookingId": "Venue, court or booking ID",
+  "allSports": "All sports",
+  "needsYourConfirmation": "Needs your confirmation",
+  "verifyPaymentBeforeConfirming": "Check and approve the payment first, then accept the booking.",
+  "bookingsShown": "{count, plural, =1{{count} booking} other{{count} bookings}}",
+  "@bookingsShown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allVenueTypes": "All types",
+  "noBookingsForVenueType": "No bookings for this venue type.",
+  "venueType": "Venue Type",
+  "selectVenueType": "Select venue type",
+  "loadingVenueTypes": "Loading venue types...",
+  "couldNotLoadVenueTypes": "Could not load venue types.",
+  "venueTypeLockedAfterApproval": "Venue type can't be changed after the venue is approved.",
+  "chooseVenueTypeYouPrefer": "Choose the kind of venue you want",
+  "noVenueTypesAvailable": "No venue types available.",
   "futsalGmailCom": "futsal@gmail.com",
   "futsalInformation": "Venue Information",
   "futsalName": "Futsal Name",
@@ -554,8 +580,8 @@
   "newExpense": "New Expense",
   "newFutsal": "New Venue",
   "newRental": "New rental",
-  "newRequest": "New Request",
-  "completeRequest": "Complete Request",
+  "newRequest": "Post a match",
+  "completeRequest": "Finish your post",
   "completeSetup": "Complete",
   "newTeam": "New Team",
   "showPlayers": "Show players",
@@ -711,7 +737,7 @@
   "removeDocument": "Remove document",
   "removeFromMediaLibrary": "Remove from media library?",
   "removePlayer": "Remove player?",
-  "removeRequest": "Remove request?",
+  "removeRequest": "Delete this match?",
   "removeRequestAction": "Remove Request",
   "requestDeleted": "Opponent request deleted.",
   "courtFeeNotSetYet": "Not set yet",
@@ -723,7 +749,7 @@
   "replaceDocument": "Replace document",
   "replaceThisRejectedDocument": "Replace this rejected document",
   "reply": "Reply",
-  "requests": "Requests",
+  "requests": "Matches",
   "requireAdvancePayment": "Require advance payment",
   "requirementAndCollectionAmount": "Requirement and collection amount",
   "requirementAndCollectionPercentage": "Requirement and collection percentage.",
@@ -1226,12 +1252,12 @@
   "draft": "Draft",
   "pendingApproval": "Pending approval",
   "newLabel": "New",
-  "invitationSent": "Invitation sent",
+  "invitationSent": "Teams replied",
   "accepted": "Accepted",
   "sent": "Sent",
   "expired": "Expired",
   "awaitingYourPick": "Awaiting your pick",
-  "autoRejected": "Auto-rejected",
+  "autoRejected": "Not picked",
   "evenSplit": "Even",
   "customPercent": "Custom %",
   "byTeam": "By team",
@@ -1319,7 +1345,7 @@
     }
   },
   "teamsStillLoading": "Your teams are still loading — try again in a moment.",
-  "findAnOpponent": "Find an Opponent",
+  "findAnOpponent": "Post a match",
   "couldNotLoadOpponentRequests": "Could not load opponent requests.",
   "couldNotLoadYourTeams": "Could not load your teams.",
   "closed": "Closed",
@@ -1389,7 +1415,7 @@
   "venueLinkedToThisMatch": "Venue linked to this match",
   "arrangedOutsideTheApp": "Arranged outside the app",
   "bookingReference": "Booking reference",
-  "costSplit": "Cost split",
+  "costSplit": "Cost",
   "totalCourtFee": "Total court fee",
   "matchChat": "Match chat",
   "openMatchChat": "Open Match Chat",
@@ -1420,7 +1446,7 @@
       }
     }
   },
-  "selectOpponentConfirmSolo": "The match will be created and the venue linked to this request. A chat room with {teamName} opens automatically.",
+  "selectOpponentConfirmSolo": "The match is confirmed and a chat with {teamName} opens.",
   "@selectOpponentConfirmSolo": {
     "placeholders": {
       "teamName": {
@@ -1428,7 +1454,7 @@
       }
     }
   },
-  "selectOpponentConfirmWithOthers": "The match will be created with {teamName} and the venue linked to this request. The other {others, plural, =1{{others} invitation} other{{others} invitations}} will be rejected automatically.",
+  "selectOpponentConfirmWithOthers": "The match with {teamName} is confirmed. {others, plural, =1{{others} other team} other{{others} other teams}} will be told no.",
   "@selectOpponentConfirmWithOthers": {
     "placeholders": {
       "teamName": {
@@ -1439,7 +1465,7 @@
       }
     }
   },
-  "confirmOpponent": "Confirm opponent",
+  "confirmOpponent": "Yes, play them",
   "matchConfirmedWithTeam": "Match confirmed with {teamName}.",
   "@matchConfirmedWithTeam": {
     "placeholders": {
@@ -1557,15 +1583,15 @@
       }
     }
   },
-  "invitations": "Invitations",
+  "invitations": "Asked",
   "requestNoLongerAvailable": "This request is no longer available.",
   "waitingForInvitations": "Waiting for invitations",
   "selectOneOpponent": "Select one opponent",
-  "noInvitationsYet": "No invitations yet",
-  "loadingInvitations": "Loading invitations…",
-  "checkingForNewInvitations": "Checking for new invitations…",
-  "waitingForTeamsToAccept": "Waiting for teams to accept",
-  "pullDownToRefreshInvitations": "Pull down to refresh. You will be notified as invitations arrive.",
+  "noInvitationsYet": "Nothing here yet",
+  "loadingInvitations": "Loading teams…",
+  "checkingForNewInvitations": "Checking for new teams…",
+  "waitingForTeamsToAccept": "Waiting for teams",
+  "pullDownToRefreshInvitations": "We will notify you when a team wants to play. Pull down to refresh.",
   "viewMatchDetails": "View match details",
   "selectThisOpponent": "Select This Opponent",
   "teamCreatedSendAcceptance": "{teamName} created — you can send your acceptance now.",
@@ -1640,7 +1666,7 @@
     }
   },
   "winAndPayNothingSettledAtVenue": "Win and you pay nothing. Settled with the venue on match day.",
-  "rosterTooSmallForFormat": "This roster has fewer than {formatSize} players for the requested format.",
+  "rosterTooSmallForFormat": "This team has fewer than {formatSize} players.",
   "@rosterTooSmallForFormat": {
     "placeholders": {
       "formatSize": {
@@ -1660,12 +1686,12 @@
   },
   "somethingWentWrongTryAgain": "Something went wrong. Please try again.",
   "requesterCannotBeMessagedYet": "This requester cannot be messaged yet.",
-  "acceptRequest": "Accept request",
-  "acceptanceSentRequesterWillConfirm": "Acceptance sent — the requester will confirm the opponent.",
+  "acceptRequest": "Play this match",
+  "acceptanceSentRequesterWillConfirm": "Sent! We will tell you if they pick your team.",
   "acceptChallengeNoPaymentNeeded": "Accept this challenge — no payment needed",
-  "messageToTheRequester": "Message to the requester",
+  "messageToTheRequester": "Message (optional)",
   "anythingOtherCaptainShouldKnow": "Anything the other captain should know…",
-  "sendAcceptance": "Send Acceptance",
+  "sendAcceptance": "Ask to play",
   "requestHasNoContactToMessage": "This request did not carry a contact to message.",
   "teamNameExampleHint": "e.g. Thamel Tigers",
   "ifYouLose": "If you lose",
@@ -1683,7 +1709,7 @@
   },
   "matchDetailsLower": "match details",
   "theCostSplit": "the cost split",
-  "draftNotPublishedFinishStep": "Draft — not published yet. Finish {step} to send it out.",
+  "draftNotPublishedFinishStep": "Not posted yet. Next: {step}.",
   "@draftNotPublishedFinishStep": {
     "placeholders": {
       "step": {
@@ -1691,7 +1717,7 @@
       }
     }
   },
-  "removeRequestConfirmation": "This will remove the request from {teamName}. You can't undo this.",
+  "removeRequestConfirmation": "The match posted by {teamName} will be deleted. You cannot undo this.",
   "@removeRequestConfirmation": {
     "placeholders": {
       "teamName": {
@@ -1765,7 +1791,7 @@
       }
     }
   },
-  "teamsWantToPlayPickOne": "{count, plural, =1{{count} team wants to play — pick one} other{{count} teams want to play — pick one}}",
+  "teamsWantToPlayPickOne": "{count, plural, =1{{count} team wants to play. See team} other{{count} teams want to play. Pick one}}",
   "@teamsWantToPlayPickOne": {
     "placeholders": {
       "count": {
@@ -1773,23 +1799,23 @@
       }
     }
   },
-  "submittedWaitingForApproval": "Submitted — waiting for approval before teams can see it.",
-  "acceptanceSentWaitingForPick": "Acceptance sent — waiting for the requester to pick an opponent",
-  "noInvitationsYetMessage": "Requests your team has accepted will appear here until the requester picks an opponent.",
-  "needOpponent": "Need Opponent",
-  "myRequests": "My Requests",
+  "submittedWaitingForApproval": "Being checked. Teams will see it once it is approved.",
+  "acceptanceSentWaitingForPick": "You asked to play. Waiting for them to pick a team.",
+  "noInvitationsYetMessage": "Matches you ask to play wait here until the other team picks.",
+  "needOpponent": "Open",
+  "myRequests": "My posts",
   "couldNotLoadTheseRequests": "Could not load these requests.",
-  "awaitingInvitations": "Awaiting Invitations",
+  "awaitingInvitations": "Waiting for teams",
   "kickOffTimeNotSetYet": "Kick-off time not set yet",
   "venueNotChosenYet": "Venue not chosen yet",
   "viewMatchDetailsTitle": "View Match Details",
-  "acceptRequestTitle": "Accept Request",
-  "nothingToActOn": "Nothing to act on",
-  "openRequestsWillAppearHere": "Open requests will appear here.",
-  "noRequestsSent": "No requests sent",
-  "noRequestsSentMessage": "Requests you send to opponents will appear here while they wait for a reply.",
-  "noSettledRequests": "No settled requests",
-  "noSettledRequestsMessage": "Accepted, rejected and closed requests will show here.",
+  "acceptRequestTitle": "Play this match",
+  "nothingToActOn": "No open matches right now",
+  "openRequestsWillAppearHere": "Post your own match and let other teams come to you.",
+  "noRequestsSent": "You have not posted a match",
+  "noRequestsSentMessage": "Post a match and teams can ask to play you.",
+  "noSettledRequests": "No confirmed matches yet",
+  "noSettledRequestsMessage": "When both teams agree, the match shows here.",
   "fillInExternalVenueDetails": "Fill in the venue, its location, the fee and the booked date and time.",
   "rsAmount": "Rs {amount}",
   "@rsAmount": {
@@ -1812,7 +1838,7 @@
   "venueAlreadyBookedMessage": "A published request always carries a venue, so opponents know exactly where and when they are playing.",
   "venueBookingConfirmed": "Venue booking confirmed",
   "configureCostSplitMessage": "Decide how the court fee is divided with the opponent. The accepting team sees this exact rule before it pays.",
-  "reviewAndPublishMessage": "Once published, every eligible team can see this request and send you an invitation. You pick the opponent you want.",
+  "reviewAndPublishMessage": "Teams will ask to play. You choose the one you want.",
   "loserPaysPercent": "Loser pays {percent}%",
   "@loserPaysPercent": {
     "placeholders": {
@@ -1838,12 +1864,12 @@
       }
     }
   },
-  "teamAndMatch": "Team & match",
-  "publish": "Publish",
-  "teamAndMatchSubtitle": "Your team, format and level",
-  "attachTheCourtBooking": "Attach the court booking",
+  "teamAndMatch": "Team",
+  "publish": "Post",
+  "teamAndMatchSubtitle": "Who plays",
+  "attachTheCourtBooking": "Where and when",
   "whoPaysWhat": "Who pays what",
-  "reviewAndGoLive": "Review and go live",
+  "reviewAndGoLive": "Check and post",
   "someMatchDetailsStillLoading": "Some match details are still loading. Please try again.",
   "selectTheTeamThatWillPlay": "Select the team that will play.",
   "pickAMatchTypeToContinue": "Pick a match type to continue.",
@@ -1854,13 +1880,13 @@
   "selectBookableVenueFirst": "Select a bookable venue first.",
   "kickoffAndVenue": "Kickoff & venue",
   "futsalVenue": "Futsal venue",
-  "publishRequest": "Publish Request",
+  "publishRequest": "Post match",
   "continueLabel": "Continue",
   "whoPlaysAndWhatMatch": "Who plays, and what match?",
   "selectOrCreateTeam": "Select / create team",
   "couldNotLoadYourTeamsTitle": "Could not load your teams",
   "couldNotLoadMatchTypes": "Could not load match types.",
-  "opponentLevel": "Opponent Level",
+  "opponentLevel": "Opponent level",
   "matchPreview": "Match preview",
   "noTeamSelectedYet": "No team selected yet",
   "dateTimeVenueSetOnNextStep": "Date, time and venue are set on the next step",
@@ -1872,9 +1898,9 @@
   "noFindAndBookCourtNowSubtitle": "Browse venues, pick a court, date and time, then confirm.",
   "selectExistingBooking": "Select existing booking",
   "myBookingsLower": "My bookings",
-  "bookedElsewhere": "Booked elsewhere",
+  "bookedElsewhere": "I booked somewhere else",
   "chooseFromYourBookings": "Choose from your bookings",
-  "bookingDetailsFilledInForYou": "Court, date, time and fee are filled in for you",
+  "bookingDetailsFilledInForYou": "Date, time and fee fill in for you",
   "bookingAttached": "Booking attached",
   "venueName": "Venue name",
   "enterTheBookedVenue": "Enter the booked venue",
@@ -1885,12 +1911,12 @@
   "whatYouPaidForTheCourt": "What you paid for the court",
   "enterTheTotalCourtFee": "Enter the total court fee",
   "bookedDateAndTime": "Booked date & time",
-  "findAndBookACourtNow": "Find and book a court now",
-  "chooseCourtDateAndSlot": "Choose a court, date and available time slot",
+  "findAndBookACourtNow": "Choose court and time",
+  "chooseCourtDateAndSlot": "See free times and book",
   "open": "Open",
   "configureTheCostSplitRule": "Configure the cost split rule",
-  "reviewAndPublish": "Review and publish",
-  "addAMessageOptional": "Add a message (optional)",
+  "reviewAndPublish": "Check and post",
+  "addAMessageOptional": "Message (optional)",
   "requestSummary": "Request summary",
   "match": "Match",
   "teamCount": "{count, plural, =1{{count} team} other{{count} teams}}",
@@ -1969,8 +1995,6 @@
   "liveSlotsDidNotLoad": "Live slots did not load — showing the court's schedule.",
   "bookingLower": "booking",
   "bookingsLower": "bookings",
-  "bookedLower": "booked",
-  "freeLower": "free",
   "valueLower": "value",
   "dueLower": "due",
   "paidLower": "paid",
@@ -2046,14 +2070,7 @@
       }
     }
   },
-  "freeCount": "{count} free",
-  "@freeCount": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
+  "availableThisWeek": "Available this week",
   "slotsDuration": "{duration} slots",
   "@slotsDuration": {
     "placeholders": {
@@ -2125,14 +2142,6 @@
     "placeholders": {
       "time": {
         "type": "String"
-      }
-    }
-  },
-  "percentBooked": "{percent}% booked",
-  "@percentBooked": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
       }
     }
   },
@@ -2222,7 +2231,7 @@
     }
   },
   "noCourtsMatchVenueFilter": "No courts match the venue filter.",
-  "fullThisWeek": "full this week",
+  "fullThisWeek": "Full this week",
   "previousWeek": "Previous week",
   "nextWeek": "Next week",
   "weekStartsFrom": "Week starts from",
@@ -3269,6 +3278,18 @@
   "failedToLoadBookings": "Failed to load bookings.",
   "failedToLoadFutsalBookings": "Failed to load futsal bookings.",
   "failedToLoadRecentBookings": "Failed to load recent bookings.",
+  "searchedLatestBookings": "Searched the latest {count} of {total} bookings.",
+  "@searchedLatestBookings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "searchOlderBookings": "Search older bookings",
   "noMatchingBookings": "No matching bookings",
   "noBookingsYet": "No bookings yet",
   "noFutsalBookingsYet": "No futsal bookings yet",
@@ -3294,7 +3315,7 @@
   "monthShortNov": "Nov",
   "monthShortDec": "Dec",
   "editDateFilter": "Edit date filter",
-  "newestFirst": "Newest first",
+  "nearestFirst": "Nearest first",
   "oldestFirst": "Oldest first",
   "everyBookingShownWhateverDate": "Every booking is shown, whatever its date.",
   "last7Days": "Last 7 days",
@@ -3431,19 +3452,16 @@
   "couldNotReadCandidatesFromServer": "Could not read candidates from the server.",
   "enterAmountLikeExample": "Enter an amount like 1200 or 1200.50.",
   "enterAmountGreaterThanZero": "Enter an amount greater than zero.",
-  "manualBookingAndAdjustments": "Manual booking & adjustments",
+  "bookForCustomer": "Book for a customer",
+  "bookForCustomerIntro": "Add the venue and customer, then choose a date and time. Payment comes last.",
   "noVenuesToBookYet": "No venues to book yet",
   "noVenuesToBookYetMessage": "Once a venue with courts is approved, you can take walk-in bookings for it here.",
-  "chooseWhereBookingWillBeCreated": "Choose where this booking will be created.",
   "selectAVenueDot": "Select a venue.",
   "customerDetails": "Customer details",
-  "walkInCustomerContactInfo": "Contact information for the walk-in customer.",
   "enterCustomerPhoneNumber": "Enter the customer's phone number",
   "bookingDetailsSentenceCase": "Booking details",
-  "setInitialPaymentAndBookingStatus": "Set the initial payment and booking status.",
   "totalAmountNpr": "Total amount (NPR)",
   "leaveBlankToUseSlotPrices": "Leave blank to use slot prices",
-  "enterBookingDetails": "Enter booking details",
   "nextSelectDateAndTimeSlot": "Next, select an available date and time slot.",
   "noExistingCandidateFound": "No existing candidate found. This booking will use the new customer details.",
   "continueToSlotSelection": "Continue to slot selection",
@@ -3505,6 +3523,9 @@
   "productsAddedToBooking": "Products added to the booking.",
   "couldNotAddProductsTryAgain": "Could not add products. Please try again.",
   "couldNotLoadProducts": "Could not load products",
+  "noProductsForBooking": "You don't have any products",
+  "addProductFirst": "Please add a product first. Then you can add it to this booking.",
+  "goToProducts": "Go to products",
   "noProductsAvailable": "No products available",
   "venueHasNoActiveProducts": "This venue has no active products to sell yet.",
   "sellAddOnsForBooking": "Sell water, drinks & add-ons for this booking.",
@@ -4691,6 +4712,32 @@
   "venueCourt": "Venue · Court",
   "method": "Method",
   "couldNotDownloadChatMedia": "Could not download chat media.",
+  "tooManyRequestsTryAgainInMinutes": "Too many requests. Please try again in {minutes} minutes.",
+  "@tooManyRequestsTryAgainInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "tooManyRequestsTryLater": "Too many requests. Please try again later.",
+  "tooManyCodesForThisEmail": "You have asked for too many codes for this email. Please wait before asking again.",
+  "tryAgainInTime": "Try again in {time}",
+  "@tryAgainInTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "resendCodeInTime": "Resend code in {time}",
+  "@resendCodeInTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "tooManyRequestsTryAgainIn": "Too many requests. Please try again in {seconds} seconds.",
   "@tooManyRequestsTryAgainIn": {
     "placeholders": {
@@ -5871,6 +5918,238 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "howItWorks": "How it works",
+  "opponentHintOpen": "Teams looking for someone to play.",
+  "opponentHintMine": "Matches you posted. Pick who to play.",
+  "opponentHintAsked": "Waiting for the other team to pick.",
+  "opponentHintConfirmed": "Ready to play. Open one to chat.",
+  "opponentHintTeams": "Your teams and players.",
+  "joinAMatch": "Join a match",
+  "joinMatchStep1": "Choose a match under Open.",
+  "joinMatchStep2": "Choose your team and ask to play.",
+  "joinMatchStep3": "If they pick you, the match is confirmed and chat opens.",
+  "postYourOwnMatch": "Post your own match",
+  "postMatchStep1": "Choose your team, the court and who pays.",
+  "postMatchStep2": "Teams ask to play you.",
+  "postMatchStep3": "Pick one team. The match is confirmed.",
+  "youPayOfTotal": "You pay {share} of {total}",
+  "@youPayOfTotal": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "loserPaysOfTotal": "Loser pays {amount} of {total}",
+  "@loserPaysOfTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "finishAndPost": "Finish and post",
+  "whereWillYouPlay": "Where will you play?",
+  "useMyBooking": "Use my booking",
+  "useMyBookingHint": "A court you booked in this app",
+  "bookedElsewhereHint": "Type the venue, time and fee",
+  "bookACourtNow": "Book a court now",
+  "bookACourtNowHint": "Find a venue and a free time",
+  "whoPaysForTheCourt": "Who pays for the court?",
+  "splitEqually": "Split equally",
+  "splitEquallyHint": "Each team pays half",
+  "chooseMyShare": "Choose my share",
+  "chooseMyShareHint": "Set how much your team pays",
+  "loserPaysMore": "Loser pays more",
+  "loserPaysMoreHint": "The match result decides",
+  "winAndYouPay": "If you win: {amount}. Pay at the venue.",
+  "@winAndYouPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payAtTheVenueNote": "No payment now. The court fee is paid at the venue.",
+  "teamsThatWantToPlay": "Teams that want to play",
+  "chooseThisTeam": "Play this team",
+  "seeOpenMatches": "See open matches",
+  "matchModeTeam": "Team",
+  "matchModeIndividual": "Individual",
+  "soloYou": "You",
+  "soloOpenGames": "Open games",
+  "soloMyGames": "My games",
+  "soloHostGame": "Host a game",
+  "individualComingSoon": "Coming soon",
+  "individualComingSoonMessage": "We’re working on it. Soon you’ll be able to join a game on your own, without a team.",
+  "playWithTeam": "Play with a team",
+  "soloPreviewNote": "Preview with sample games. Nothing here is sent to other players yet.",
+  "soloJoinedOf": "{joined} of {total} joined",
+  "@soloJoinedOf": {
+    "placeholders": {
+      "joined": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "soloSpotsLeft": "{count, plural, =1{1 spot left} other{{count} spots left}}",
+  "@soloSpotsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soloFull": "Game is full",
+  "soloFreeToJoin": "Free to join",
+  "soloAnyPosition": "Any position",
+  "soloLookingFor": "Looking for: {positions}",
+  "@soloLookingFor": {
+    "placeholders": {
+      "positions": {
+        "type": "String"
+      }
+    }
+  },
+  "soloHosting": "Hosting",
+  "soloJoined": "Joined",
+  "soloJoinGame": "Join game",
+  "soloGroupChat": "Group chat",
+  "soloOpenGroupChat": "Open group chat",
+  "soloChatNotReady": "The group chat for this game is not open yet.",
+  "soloChatLocked": "Join the game to chat with the host and the other players.",
+  "soloChatJoined": "Agree on shirts, meeting time and teams with everyone in the game.",
+  "soloWhereDoYouPlay": "Where do you want to play?",
+  "soloYouPayAtVenue": "You pay at the venue",
+  "soloYouAreIn": "You are in. See you on the court!",
+  "soloGameDetails": "Game details",
+  "soloTheGame": "The game",
+  "soloHostedBy": "Hosted by",
+  "soloHost": "Host",
+  "soloPositionsNeeded": "Positions needed",
+  "soloHostPays": "Nothing, the host pays",
+  "soloFromTheHost": "From the host",
+  "soloPlayers": "Players",
+  "soloFriendsOfHost": "{count, plural, =1{1 friend of the host} other{{count} friends of the host}}",
+  "@soloFriendsOfHost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soloLeaveGame": "Leave game",
+  "soloLeaveGameMessage": "Your place opens up for someone else and you leave the group chat.",
+  "soloCancelGame": "Cancel game",
+  "soloCancelGameMessage": "Everyone who joined loses their place. Your court booking is not cancelled.",
+  "soloGameNotAvailable": "This game is no longer available.",
+  "soloCouldNotLoad": "Could not load games",
+  "soloNoOpenGames": "No open games right now",
+  "soloNoOpenGamesMessage": "Host one and let players come to you.",
+  "soloNoGamesOfMine": "You are not in a game yet",
+  "soloNoGamesOfMineMessage": "Games you join or host appear here.",
+  "soloSeeOpenGames": "See open games",
+  "soloGameAndPlayers": "Game and players",
+  "soloPlayersNeeded": "How many players do you need?",
+  "soloPlayersNeededHint": "{total} play in total. You already have {have}, counting you.",
+  "@soloPlayersNeededHint": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "have": {
+        "type": "int"
+      }
+    }
+  },
+  "soloWhichPositions": "Which positions?",
+  "soloSkillLevel": "Skill level",
+  "soloWhoPays": "Who pays for the court?",
+  "soloEveryonePays": "Everyone pays the same",
+  "soloIPay": "I pay for the court",
+  "soloIPayHint": "Players join for free.",
+  "soloSpotsToFill": "{count, plural, =1{1 player needed} other{{count} players needed}}",
+  "@soloSpotsToFill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "soloNoteToPlayers": "Note to players (optional)",
+  "soloNoteHint": "Shirt colour, parking, how you like to play",
+  "soloPublishHint": "Players can join until every spot is taken. Everyone who joins gets the group chat.",
+  "soloPostGame": "Post game",
+  "soloPosted": "Your game is posted.",
+  "soloHowJoin1": "Pick an open game and the position you play.",
+  "soloHowJoin2": "Chat with the other players in the group.",
+  "soloHowJoin3": "Show up and pay your share at the venue.",
+  "soloHowHost1": "Say how many players you need.",
+  "soloHowHost2": "Add the court you booked, or book one now.",
+  "soloHowHost3": "Post it. Players join until it is full.",
+  "paymentDue": "Payment due",
+  "freeOfTotal": "{free} of {total} available",
+  "@freeOfTotal": {
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hourSlots": "{count} hour slots",
+  "@hourSlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursLong": "{count, plural, =1{{count} hour} other{{count} hours}}",
+  "@hoursLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "slotEnded": "Ended",
+  "slotNow": "Now",
+  "slotNext": "Next",
+  "bookSlot": "Book",
+  "showFewer": "Show fewer",
+  "nothingHere": "Nothing here on this day.",
+  "amountStillDue": "{amount} due",
+  "@amountStillDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "partial": "Partial",
+  "receivedOfTotal": "{received} of {total} received",
+  "@receivedOfTotal": {
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
       }
     }
   }

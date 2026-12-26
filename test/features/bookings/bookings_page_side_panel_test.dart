@@ -15,6 +15,8 @@ import 'package:hamro_futsal/features/profile/data/model/profile_model.dart';
 import 'package:hamro_futsal/features/profile/domain/repository/profile_repository.dart';
 import 'package:hamro_futsal/features/profile/domain/usecase/profile_usecase.dart';
 import 'package:hamro_futsal/features/profile/presentation/profile_bloc/profile_bloc.dart';
+import 'package:hamro_futsal/features/public/data/model/public_option_model.dart';
+import 'package:hamro_futsal/features/public/domain/repository/public_repository.dart';
 
 /// Tablet and desktop move "Futsal Bookings / My Bookings" and the statuses
 /// into a panel on the left; the phone keeps them across the top.
@@ -37,7 +39,10 @@ void main() {
           home: Scaffold(
             body: BlocProvider<ProfileBloc>.value(
               value: profile,
-              child: BookingsPage(repository: bookings),
+              child: BookingsPage(
+                repository: bookings,
+                optionsRepository: _NoVenueTypes(),
+              ),
             ),
           ),
         ),
@@ -94,13 +99,23 @@ void main() {
     });
   }
 
-  testWidgets('phone keeps the tabs across the top', (tester) async {
+  testWidgets('phone switches lists at the top', (tester) async {
     await pump(tester, const Size(390, 844));
     expect(find.byKey(const Key('bookings-side-panel')), findsNothing);
-    expect(find.byType(TabBar), findsOneWidget);
-    expect(find.text(StringConstants.futsalBookings), findsOneWidget);
+    expect(find.text(StringConstants.venueBookings), findsOneWidget);
+    expect(find.byKey(const Key('booking-status-tabs')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+}
+
+final class _NoVenueTypes implements PublicRepository {
+  @override
+  Future<Either<AppException, List<PublicOptionModel>>>
+  getMyVenueTypes() async => right(const <PublicOptionModel>[]);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
 }
 
 final class _VendorProfileRepository implements ProfileRepository {

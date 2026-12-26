@@ -91,6 +91,14 @@ class ResponseHelper {
           icon: icon,
           data: errorData,
         );
+      case 429:
+        final int? seconds = _extractRetryAfter(error);
+        return TooManyRequestsException(
+          errorMessage: _tooManyRequestsMessage(error, seconds),
+          icon: icon,
+          data: errorData,
+          retryAfter: seconds == null ? null : Duration(seconds: seconds),
+        );
       default:
         errorMessage = _extractMessage(error);
         return DefaultException(
@@ -108,6 +116,36 @@ class ResponseHelper {
     throw ArgumentError(
       'ResponseHelper.error expects a Result or DataError source.',
     );
+  }
+
+  /// `retry_after` in the body, else the `Retry-After` header.
+  static int? _extractRetryAfter(DataError error) {
+    final dynamic body = error.data;
+    final dynamic inner = body is Map ? body['data'] : null;
+    for (final dynamic value in <dynamic>[
+      if (inner is Map) inner['retry_after'],
+      if (body is Map) body['retry_after'],
+      error.retryAfterSeconds,
+    ]) {
+      final int? seconds = value is num
+          ? value.ceil()
+          : int.tryParse(value?.toString() ?? '');
+      if (seconds != null && seconds > 0) return seconds;
+    }
+    return null;
+  }
+
+  static String _tooManyRequestsMessage(DataError error, int? seconds) {
+    if (seconds == null) {
+      return _bodyMessage(error) ?? StringConstants.tooManyRequestsTryLater;
+    }
+    // From two minutes up, minutes read better than "3570 seconds". Rounded
+    // up, so that nobody is told to come back too early.
+    return seconds < 120
+        ? StringConstants.tooManyRequestsTryAgainIn(seconds)
+        : StringConstants.tooManyRequestsTryAgainInMinutes(
+            (seconds / 60).ceil(),
+          );
   }
 
   static Map<String, List<String>> _extractFieldErrors(DataError error) {
@@ -196,9 +234,24 @@ class ResponseHelper {
   }
 
   static String _extractMessage(DataError error) {
-    final dynamic payload = _extractPreferredPayload(error);
+    final String? message = _bodyMessage(error);
+    if (message != null) return message;
 
-    if (payload is Map) {
+    if (error.message.trim().isNotEmpty) {
+      return error.message;
+    }
+
+    return StringConstants.somethingWentWrongTryAgain;
+  }
+
+  /// The server's own wording. It usually sits beside `data`, which may hold
+  /// only details, so the outer body is read when `data` has no message.
+  static String? _bodyMessage(DataError error) {
+    for (final dynamic payload in <dynamic>[
+      _extractPreferredPayload(error),
+      error.data,
+    ]) {
+      if (payload is! Map) continue;
       final String? nestedError = _extractNestedErrorMessage(payload['errors']);
       if (nestedError != null) return nestedError;
 
@@ -210,12 +263,7 @@ class ResponseHelper {
       );
       if (errorText != null) return errorText;
     }
-
-    if (error.message.trim().isNotEmpty) {
-      return error.message;
-    }
-
-    return StringConstants.somethingWentWrongTryAgain;
+    return null;
   }
 
   static dynamic _extractData(DataError error) {

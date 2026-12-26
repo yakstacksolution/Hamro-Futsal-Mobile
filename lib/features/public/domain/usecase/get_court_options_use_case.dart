@@ -11,6 +11,12 @@ final class GetCourtOptionsUseCase {
   Future<Either<AppException, List<PublicOptionModel>>> getCourtTypes() async =>
       await repository.getCourtTypes();
 
+  Future<Either<AppException, List<PublicOptionModel>>> getVenueTypes() async =>
+      await repository.getVenueTypes();
+
+  Future<Either<AppException, List<PublicOptionModel>>>
+  getMyVenueTypes() async => await repository.getMyVenueTypes();
+
   Future<Either<AppException, List<PublicOptionModel>>>
   getMatchFormats() async => await repository.getMatchFormats();
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
@@ -29,7 +30,7 @@ class OpponentSheetShell extends StatelessWidget {
         constraints: BoxConstraints(maxHeight: maxSheetHeight),
         child: Container(
           decoration: BoxDecoration(
-            color: LightColor.cardColor,
+            color: BookingsColors.surface,
             borderRadius: BorderRadius.vertical(
               top: Radius.circular(AppDimens.radiusX24),
             ),
@@ -52,7 +53,7 @@ class OpponentSheetShell extends StatelessWidget {
                     height: AppDimens.sizeX3,
                     margin: AppUtils().getMargin(bottom: AppDimens.paddingX20),
                     decoration: BoxDecoration(
-                      color: LightColor.dividerColor,
+                      color: BookingsColors.cardBorder,
                       borderRadius: BorderRadius.circular(AppDimens.radiusX2),
                     ),
                   ),
@@ -63,7 +64,7 @@ class OpponentSheetShell extends StatelessWidget {
                       ?.copyWith(
                         fontSize: AppDimens.fontBodyTextLarge,
                         fontWeight: FontWeight.w700,
-                        color: LightColor.primaryTextColor,
+                        color: BookingsColors.ink,
                       ),
                 ),
                 const SizedBox(height: AppDimens.sizeX16),
@@ -104,7 +105,7 @@ class VenuePickerSheet extends StatelessWidget {
             child: Material(
               color: active
                   ? LightColor.secondaryColor.withValues(alpha: 0.08)
-                  : LightColor.background,
+                  : BookingsColors.page,
               borderRadius: BorderRadius.circular(AppDimens.radiusX12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(AppDimens.radiusX12),
@@ -119,7 +120,7 @@ class VenuePickerSheet extends StatelessWidget {
                     border: Border.all(
                       color: active
                           ? LightColor.secondaryColor.withValues(alpha: 0.35)
-                          : LightColor.dividerColor,
+                          : BookingsColors.cardBorder,
                     ),
                   ),
                   child: Row(
@@ -129,7 +130,7 @@ class VenuePickerSheet extends StatelessWidget {
                         size: 18,
                         color: active
                             ? LightColor.secondaryColor
-                            : LightColor.secondaryTextColor,
+                            : BookingsColors.muted,
                       ),
                       const SizedBox(width: AppDimens.paddingX12),
                       Expanded(
@@ -137,7 +138,7 @@ class VenuePickerSheet extends StatelessWidget {
                           v,
                           style: textTheme.bodyTextMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: LightColor.primaryTextColor,
+                            color: BookingsColors.ink,
                           ),
                         ),
                       ),
@@ -321,7 +322,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
           Text(
             StringConstants.positionInTeam(widget.teamName),
             style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -344,12 +345,12 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
                   decoration: BoxDecoration(
                     color: active
                         ? LightColor.secondaryColor
-                        : LightColor.background,
+                        : BookingsColors.page,
                     borderRadius: BorderRadius.circular(AppDimens.radiusX10),
                     border: Border.all(
                       color: active
                           ? LightColor.secondaryColor
-                          : LightColor.dividerColor,
+                          : BookingsColors.cardBorder,
                     ),
                   ),
                   child: Text(
@@ -358,7 +359,7 @@ class _AddPlayerSheetState extends State<AddPlayerSheet> {
                       fontWeight: FontWeight.w500,
                       color: active
                           ? LightColor.inverseTextColor
-                          : LightColor.secondaryTextColor,
+                          : BookingsColors.muted,
                     ),
                   ),
                 ),
@@ -458,6 +459,106 @@ class _SheetInput extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// The whole feature in two short lists: joining a match, and posting one.
+class OpponentHowItWorksSheet extends StatelessWidget {
+  const OpponentHowItWorksSheet({super.key, this.individual = false});
+
+  /// About joining alone rather than with a team.
+  final bool individual;
+
+  static Future<void> show(BuildContext context, {bool individual = false}) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: LightColor.transparentColor,
+        builder: (_) => OpponentHowItWorksSheet(individual: individual),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = FutsalTheme.getTextTheme(context);
+    Widget section(String title, List<String> steps) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          title,
+          style: textTheme.bodyTextMedium?.copyWith(
+            color: BookingsColors.ink,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        for (final (int i, String step) in steps.indexed)
+          Padding(
+            padding: const EdgeInsets.only(top: AppDimens.paddingX10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                SizedBox(
+                  width: AppDimens.sizeX24,
+                  child: Text(
+                    '${i + 1}.',
+                    style: textTheme.bodyTextMedium?.copyWith(
+                      color: LightColor.secondaryColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    step,
+                    style: textTheme.bodyTextMedium?.copyWith(
+                      color: BookingsColors.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+    return OpponentSheetShell(
+      title: StringConstants.howItWorks,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (individual)
+            section(StringConstants.soloJoinGame, <String>[
+              StringConstants.soloHowJoin1,
+              StringConstants.soloHowJoin2,
+              StringConstants.soloHowJoin3,
+            ])
+          else
+            section(StringConstants.joinAMatch, <String>[
+              StringConstants.joinMatchStep1,
+              StringConstants.joinMatchStep2,
+              StringConstants.joinMatchStep3,
+            ]),
+          const SizedBox(height: AppDimens.paddingX24),
+          if (individual)
+            section(StringConstants.soloHostGame, <String>[
+              StringConstants.soloHowHost1,
+              StringConstants.soloHowHost2,
+              StringConstants.soloHowHost3,
+            ])
+          else
+            section(StringConstants.postYourOwnMatch, <String>[
+              StringConstants.postMatchStep1,
+              StringConstants.postMatchStep2,
+              StringConstants.postMatchStep3,
+            ]),
+          const SizedBox(height: AppDimens.paddingX24),
+          Text(
+            StringConstants.payAtTheVenueNote,
+            style: textTheme.bodyTextSmall?.copyWith(
+              color: BookingsColors.muted,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -5,9 +5,9 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hamro_futsal/core/api/api_client/result.dart';
 import 'package:hamro_futsal/core/helper/exception_helper.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
-import 'package:hamro_futsal/core/widgets/data_card.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_review_model.dart';
 import 'package:hamro_futsal/features/bookings/domain/model/booking_list_query.dart';
@@ -16,6 +16,7 @@ import 'package:hamro_futsal/features/bookings/domain/repository/booking_reposit
 import 'package:hamro_futsal/features/bookings/domain/usecase/get_bookings_use_case.dart';
 import 'package:hamro_futsal/features/bookings/presentation/bloc/booking_bloc/booking_bloc.dart';
 import 'package:hamro_futsal/features/bookings/presentation/pages/booking_details_page.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_list_card.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_products_sheet.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_status_page.dart';
 
@@ -52,10 +53,11 @@ void main() {
   });
   tearDown(() => debugSendCompleteBooking = null);
 
-  String? chipLabel(WidgetTester tester) => tester
-      .widgetList<DataCardChip>(find.byType(DataCardChip))
-      .firstOrNull
-      ?.label;
+  /// The status on the card the details page opens with.
+  BookingStatus shownStatus(WidgetTester tester) => tester
+      .widget<BookingListCard>(find.byType(BookingListCard))
+      .booking
+      .status;
 
   Future<void> completeThroughSheet(WidgetTester tester) async {
     await tester.pumpAndSettle();
@@ -81,14 +83,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(chipLabel(tester), 'confirmed');
+    expect(shownStatus(tester), BookingStatus.confirmed);
 
     await tester.tap(find.byKey(const Key('complete-booking-button')));
     repository.booking = completed;
     await completeThroughSheet(tester);
 
     expect(sent, 1);
-    expect(chipLabel(tester), 'completed');
+    expect(shownStatus(tester), BookingStatus.completed);
     expect(find.byKey(const Key('complete-booking-button')), findsNothing);
     expect(find.text(StringConstants.bookingConfirmedToCompleted), findsOne);
     expect(reported?.id, 561);
@@ -143,7 +145,7 @@ void main() {
     await rejectThroughSheet(tester);
 
     expect(repository.rejectNotes, <String?>['Court flooded']);
-    expect(chipLabel(tester), 'rejected');
+    expect(shownStatus(tester), BookingStatus.rejected);
     expect(find.byKey(const Key('reject-booking-button')), findsNothing);
     expect(find.byKey(const Key('complete-booking-button')), findsNothing);
     expect(reported?.id, confirmed.id);
@@ -166,7 +168,7 @@ void main() {
     await rejectThroughSheet(tester);
 
     expect(find.text('Booking is already confirmed'), findsOneWidget);
-    expect(chipLabel(tester), 'confirmed');
+    expect(shownStatus(tester), BookingStatus.confirmed);
     expect(reported, isNull);
     expect(find.byKey(const Key('reject-booking-button')), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
@@ -187,51 +189,135 @@ void main() {
     expect(sent, 2);
   });
 
-  testWidgets('list card: completes and leaves the Confirmed list', (
-    WidgetTester tester,
-  ) async {
-    final _FakeRepository repository = _FakeRepository(confirmed);
-    final BookingBloc bloc = BookingBloc(GetBookingsUseCase(repository));
-    addTearDown(bloc.close);
+  for (final Size size in const <Size>[Size(590, 1000), Size(820, 1180)]) {
+    testWidgets('list card at ${size.width.toInt()} px: completes and leaves', (
+      WidgetTester tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.reset);
+      final _FakeRepository repository = _FakeRepository(confirmed);
+      final BookingBloc bloc = BookingBloc(GetBookingsUseCase(repository));
+      addTearDown(bloc.close);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: BlocProvider<BookingBloc>.value(
-            value: bloc,
-            child: const BookingStatusPage(
-              kind: BookingListKind.futsal,
-              filter: BookingStatusFilter.confirmed,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BlocProvider<BookingBloc>.value(
+              value: bloc,
+              child: const BookingStatusPage(
+                kind: BookingListKind.futsal,
+                filter: BookingStatusFilter.confirmed,
+              ),
             ),
           ),
         ),
-      ),
-    );
-    bloc.add(
-      const FetchFutsalBookingsEvent(
-        filter: BookingStatusFilter.confirmed,
-        force: true,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      bloc.state.futsalSlice(BookingStatusFilter.confirmed).bookings,
-      hasLength(1),
-    );
+      );
+      bloc.add(
+        const FetchFutsalBookingsEvent(
+          filter: BookingStatusFilter.confirmed,
+          force: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        bloc.state.futsalSlice(BookingStatusFilter.confirmed).bookings,
+        hasLength(1),
+      );
 
-    await tester.tap(find.text('Complete'));
-    // The server has it completed now, so the list's refetch drops it too.
-    repository.listItems = const <BookingModel>[];
-    await completeThroughSheet(tester);
+      await tester.tap(find.text('Complete'));
+      // The server has it completed now, so the list's refetch drops it too.
+      repository.listItems = const <BookingModel>[];
+      await completeThroughSheet(tester);
 
-    expect(sent, 1);
-    expect(find.text(StringConstants.bookingConfirmedToCompleted), findsOne);
-    expect(
-      bloc.state.futsalSlice(BookingStatusFilter.confirmed).bookings,
-      isEmpty,
-    );
-    await tester.pump(const Duration(seconds: 5));
+      expect(sent, 1);
+      expect(find.text(StringConstants.bookingConfirmedToCompleted), findsOne);
+      expect(
+        bloc.state.futsalSlice(BookingStatusFilter.confirmed).bookings,
+        isEmpty,
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+  }
+
+  testWidgets('phone card: adds products, and only on a confirmed booking', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(590, 1000);
+    addTearDown(tester.view.reset);
+    int? askedVenue;
+    debugFetchVenueProducts = (int venue, _) async {
+      askedVenue = venue;
+      return Result.success(<String, dynamic>{
+        'data': <String, dynamic>{
+          'items': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'id': 9,
+              'name': 'Cold water',
+              'price': 50,
+              'is_active': true,
+            },
+          ],
+        },
+      });
+    };
+    addTearDown(() => debugFetchVenueProducts = null);
+
+    Future<void> show(BookingListKind kind, BookingModel booking) async {
+      final BookingBloc bloc = BookingBloc(
+        GetBookingsUseCase(_FakeRepository(booking)),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BlocProvider<BookingBloc>.value(
+              value: bloc,
+              child: BookingStatusPage(
+                kind: kind,
+                filter: BookingStatusFilter.all,
+              ),
+            ),
+          ),
+        ),
+      );
+      bloc.add(
+        kind == BookingListKind.futsal
+            ? const FetchFutsalBookingsEvent(
+                filter: BookingStatusFilter.all,
+                force: true,
+              )
+            : const FetchMyBookingsEvent(
+                filter: BookingStatusFilter.all,
+                force: true,
+              ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(BookingListCard), findsOneWidget);
+    }
+
+    final Finder products = find.byKey(Key('products-booking-${confirmed.id}'));
+    final Finder complete = find.byKey(Key('complete-booking-${confirmed.id}'));
+
+    await show(BookingListKind.futsal, completed);
+    expect(products, findsNothing);
+    expect(complete, findsNothing);
+
+    // A player cannot do either on their own booking.
+    await show(BookingListKind.mine, confirmed);
+    expect(products, findsNothing);
+    expect(complete, findsNothing);
+
+    await show(BookingListKind.futsal, confirmed);
+    expect(complete, findsOneWidget);
+    await tester.tap(products);
     await tester.pumpAndSettle();
+    expect(askedVenue, confirmed.venueId);
+    expect(find.text('Cold water'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
 
@@ -242,6 +328,11 @@ final class _FakeRepository implements BookingRepository {
   List<BookingModel> listItems;
   final List<String?> rejectNotes = <String?>[];
   bool refuseReject = false;
+
+  @override
+  Future<Either<AppException, PaginatedBookings>> getMyBookings(
+    BookingListQuery query,
+  ) => getFutsalBookings(query);
 
   @override
   Future<Either<AppException, BookingModel?>> rejectBooking({

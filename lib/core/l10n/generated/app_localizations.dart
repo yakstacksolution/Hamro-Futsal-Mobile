@@ -253,7 +253,7 @@ abstract class AppLocalizations {
   /// No description provided for @acceptWithin.
   ///
   /// In en, this message translates to:
-  /// **'Accept within'**
+  /// **'Closes in'**
   String get acceptWithin;
 
   /// No description provided for @approvePayment.
@@ -283,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @preferredVenue.
   ///
   /// In en, this message translates to:
-  /// **'Preferred venue'**
+  /// **'Choose a venue'**
   String get preferredVenue;
 
   /// No description provided for @rejectionReasonHint.
@@ -325,7 +325,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestExpiredMessage.
   ///
   /// In en, this message translates to:
-  /// **'This request has expired and can no longer be accepted.'**
+  /// **'This match is closed. The time to join is over.'**
   String get requestExpiredMessage;
 
   /// No description provided for @invitationNoLongerAvailable.
@@ -475,7 +475,7 @@ abstract class AppLocalizations {
   /// No description provided for @totalSettled.
   ///
   /// In en, this message translates to:
-  /// **'Settled'**
+  /// **'Confirmed'**
   String get totalSettled;
 
   /// No description provided for @active.
@@ -1036,6 +1036,12 @@ abstract class AppLocalizations {
   /// **'Walk-in'**
   String get bookingTypeManual;
 
+  /// No description provided for @bookingTypeRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get bookingTypeRegular;
+
   /// No description provided for @bookingTypeOnline.
   ///
   /// In en, this message translates to:
@@ -1411,7 +1417,7 @@ abstract class AppLocalizations {
   /// No description provided for @closedAcceptWindowExpired.
   ///
   /// In en, this message translates to:
-  /// **'Closed — accept window expired'**
+  /// **'Closed. Time is over.'**
   String get closedAcceptWindowExpired;
 
   /// No description provided for @closedDate.
@@ -2050,6 +2056,12 @@ abstract class AppLocalizations {
   /// **'Create Shop Payload'**
   String get createShopPayload;
 
+  /// No description provided for @createNewTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new team'**
+  String get createNewTeam;
+
   /// No description provided for @createTeam.
   ///
   /// In en, this message translates to:
@@ -2649,6 +2661,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Venue Name'**
   String get futsalClubName;
+
+  /// No description provided for @addBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Add booking'**
+  String get addBooking;
+
+  /// No description provided for @venueBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue bookings'**
+  String get venueBookings;
+
+  /// No description provided for @playerCourtOrBookingId.
+  ///
+  /// In en, this message translates to:
+  /// **'Player, court or booking ID'**
+  String get playerCourtOrBookingId;
+
+  /// No description provided for @venueCourtOrBookingId.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue, court or booking ID'**
+  String get venueCourtOrBookingId;
+
+  /// No description provided for @allSports.
+  ///
+  /// In en, this message translates to:
+  /// **'All sports'**
+  String get allSports;
+
+  /// No description provided for @needsYourConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your confirmation'**
+  String get needsYourConfirmation;
+
+  /// No description provided for @verifyPaymentBeforeConfirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and approve the payment first, then accept the booking.'**
+  String get verifyPaymentBeforeConfirming;
+
+  /// No description provided for @bookingsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} booking} other{{count} bookings}}'**
+  String bookingsShown(int count);
+
+  /// No description provided for @allVenueTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get allVenueTypes;
+
+  /// No description provided for @noBookingsForVenueType.
+  ///
+  /// In en, this message translates to:
+  /// **'No bookings for this venue type.'**
+  String get noBookingsForVenueType;
+
+  /// No description provided for @venueType.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue Type'**
+  String get venueType;
+
+  /// No description provided for @selectVenueType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select venue type'**
+  String get selectVenueType;
+
+  /// No description provided for @loadingVenueTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading venue types...'**
+  String get loadingVenueTypes;
+
+  /// No description provided for @couldNotLoadVenueTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load venue types.'**
+  String get couldNotLoadVenueTypes;
+
+  /// No description provided for @venueTypeLockedAfterApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Venue type can\'t be changed after the venue is approved.'**
+  String get venueTypeLockedAfterApproval;
+
+  /// No description provided for @chooseVenueTypeYouPrefer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the kind of venue you want'**
+  String get chooseVenueTypeYouPrefer;
+
+  /// No description provided for @noVenueTypesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No venue types available.'**
+  String get noVenueTypesAvailable;
 
   /// No description provided for @futsalGmailCom.
   ///
@@ -3427,13 +3541,13 @@ abstract class AppLocalizations {
   /// No description provided for @newRequest.
   ///
   /// In en, this message translates to:
-  /// **'New Request'**
+  /// **'Post a match'**
   String get newRequest;
 
   /// No description provided for @completeRequest.
   ///
   /// In en, this message translates to:
-  /// **'Complete Request'**
+  /// **'Finish your post'**
   String get completeRequest;
 
   /// No description provided for @completeSetup.
@@ -4369,7 +4483,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeRequest.
   ///
   /// In en, this message translates to:
-  /// **'Remove request?'**
+  /// **'Delete this match?'**
   String get removeRequest;
 
   /// No description provided for @removeRequestAction.
@@ -4441,7 +4555,7 @@ abstract class AppLocalizations {
   /// No description provided for @requests.
   ///
   /// In en, this message translates to:
-  /// **'Requests'**
+  /// **'Matches'**
   String get requests;
 
   /// No description provided for @requireAdvancePayment.
@@ -7459,7 +7573,7 @@ abstract class AppLocalizations {
   /// No description provided for @invitationSent.
   ///
   /// In en, this message translates to:
-  /// **'Invitation sent'**
+  /// **'Teams replied'**
   String get invitationSent;
 
   /// No description provided for @accepted.
@@ -7489,7 +7603,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoRejected.
   ///
   /// In en, this message translates to:
-  /// **'Auto-rejected'**
+  /// **'Not picked'**
   String get autoRejected;
 
   /// No description provided for @evenSplit.
@@ -7739,7 +7853,7 @@ abstract class AppLocalizations {
   /// No description provided for @findAnOpponent.
   ///
   /// In en, this message translates to:
-  /// **'Find an Opponent'**
+  /// **'Post a match'**
   String get findAnOpponent;
 
   /// No description provided for @couldNotLoadOpponentRequests.
@@ -7973,7 +8087,7 @@ abstract class AppLocalizations {
   /// No description provided for @costSplit.
   ///
   /// In en, this message translates to:
-  /// **'Cost split'**
+  /// **'Cost'**
   String get costSplit;
 
   /// No description provided for @totalCourtFee.
@@ -8075,19 +8189,19 @@ abstract class AppLocalizations {
   /// No description provided for @selectOpponentConfirmSolo.
   ///
   /// In en, this message translates to:
-  /// **'The match will be created and the venue linked to this request. A chat room with {teamName} opens automatically.'**
+  /// **'The match is confirmed and a chat with {teamName} opens.'**
   String selectOpponentConfirmSolo(String teamName);
 
   /// No description provided for @selectOpponentConfirmWithOthers.
   ///
   /// In en, this message translates to:
-  /// **'The match will be created with {teamName} and the venue linked to this request. The other {others, plural, =1{{others} invitation} other{{others} invitations}} will be rejected automatically.'**
+  /// **'The match with {teamName} is confirmed. {others, plural, =1{{others} other team} other{{others} other teams}} will be told no.'**
   String selectOpponentConfirmWithOthers(String teamName, int others);
 
   /// No description provided for @confirmOpponent.
   ///
   /// In en, this message translates to:
-  /// **'Confirm opponent'**
+  /// **'Yes, play them'**
   String get confirmOpponent;
 
   /// No description provided for @matchConfirmedWithTeam.
@@ -8195,7 +8309,7 @@ abstract class AppLocalizations {
   /// No description provided for @invitations.
   ///
   /// In en, this message translates to:
-  /// **'Invitations'**
+  /// **'Asked'**
   String get invitations;
 
   /// No description provided for @requestNoLongerAvailable.
@@ -8219,31 +8333,31 @@ abstract class AppLocalizations {
   /// No description provided for @noInvitationsYet.
   ///
   /// In en, this message translates to:
-  /// **'No invitations yet'**
+  /// **'Nothing here yet'**
   String get noInvitationsYet;
 
   /// No description provided for @loadingInvitations.
   ///
   /// In en, this message translates to:
-  /// **'Loading invitations…'**
+  /// **'Loading teams…'**
   String get loadingInvitations;
 
   /// No description provided for @checkingForNewInvitations.
   ///
   /// In en, this message translates to:
-  /// **'Checking for new invitations…'**
+  /// **'Checking for new teams…'**
   String get checkingForNewInvitations;
 
   /// No description provided for @waitingForTeamsToAccept.
   ///
   /// In en, this message translates to:
-  /// **'Waiting for teams to accept'**
+  /// **'Waiting for teams'**
   String get waitingForTeamsToAccept;
 
   /// No description provided for @pullDownToRefreshInvitations.
   ///
   /// In en, this message translates to:
-  /// **'Pull down to refresh. You will be notified as invitations arrive.'**
+  /// **'We will notify you when a team wants to play. Pull down to refresh.'**
   String get pullDownToRefreshInvitations;
 
   /// No description provided for @viewMatchDetails.
@@ -8327,7 +8441,7 @@ abstract class AppLocalizations {
   /// No description provided for @rosterTooSmallForFormat.
   ///
   /// In en, this message translates to:
-  /// **'This roster has fewer than {formatSize} players for the requested format.'**
+  /// **'This team has fewer than {formatSize} players.'**
   String rosterTooSmallForFormat(int formatSize);
 
   /// No description provided for @acceptanceReachesRequester.
@@ -8363,13 +8477,13 @@ abstract class AppLocalizations {
   /// No description provided for @acceptRequest.
   ///
   /// In en, this message translates to:
-  /// **'Accept request'**
+  /// **'Play this match'**
   String get acceptRequest;
 
   /// No description provided for @acceptanceSentRequesterWillConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Acceptance sent — the requester will confirm the opponent.'**
+  /// **'Sent! We will tell you if they pick your team.'**
   String get acceptanceSentRequesterWillConfirm;
 
   /// No description provided for @acceptChallengeNoPaymentNeeded.
@@ -8381,7 +8495,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageToTheRequester.
   ///
   /// In en, this message translates to:
-  /// **'Message to the requester'**
+  /// **'Message (optional)'**
   String get messageToTheRequester;
 
   /// No description provided for @anythingOtherCaptainShouldKnow.
@@ -8393,7 +8507,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendAcceptance.
   ///
   /// In en, this message translates to:
-  /// **'Send Acceptance'**
+  /// **'Ask to play'**
   String get sendAcceptance;
 
   /// No description provided for @requestHasNoContactToMessage.
@@ -8459,13 +8573,13 @@ abstract class AppLocalizations {
   /// No description provided for @draftNotPublishedFinishStep.
   ///
   /// In en, this message translates to:
-  /// **'Draft — not published yet. Finish {step} to send it out.'**
+  /// **'Not posted yet. Next: {step}.'**
   String draftNotPublishedFinishStep(String step);
 
   /// No description provided for @removeRequestConfirmation.
   ///
   /// In en, this message translates to:
-  /// **'This will remove the request from {teamName}. You can\'t undo this.'**
+  /// **'The match posted by {teamName} will be deleted. You cannot undo this.'**
   String removeRequestConfirmation(String teamName);
 
   /// No description provided for @courtFeeSplitNotSetYet.
@@ -8519,37 +8633,37 @@ abstract class AppLocalizations {
   /// No description provided for @teamsWantToPlayPickOne.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} team wants to play — pick one} other{{count} teams want to play — pick one}}'**
+  /// **'{count, plural, =1{{count} team wants to play. See team} other{{count} teams want to play. Pick one}}'**
   String teamsWantToPlayPickOne(int count);
 
   /// No description provided for @submittedWaitingForApproval.
   ///
   /// In en, this message translates to:
-  /// **'Submitted — waiting for approval before teams can see it.'**
+  /// **'Being checked. Teams will see it once it is approved.'**
   String get submittedWaitingForApproval;
 
   /// No description provided for @acceptanceSentWaitingForPick.
   ///
   /// In en, this message translates to:
-  /// **'Acceptance sent — waiting for the requester to pick an opponent'**
+  /// **'You asked to play. Waiting for them to pick a team.'**
   String get acceptanceSentWaitingForPick;
 
   /// No description provided for @noInvitationsYetMessage.
   ///
   /// In en, this message translates to:
-  /// **'Requests your team has accepted will appear here until the requester picks an opponent.'**
+  /// **'Matches you ask to play wait here until the other team picks.'**
   String get noInvitationsYetMessage;
 
   /// No description provided for @needOpponent.
   ///
   /// In en, this message translates to:
-  /// **'Need Opponent'**
+  /// **'Open'**
   String get needOpponent;
 
   /// No description provided for @myRequests.
   ///
   /// In en, this message translates to:
-  /// **'My Requests'**
+  /// **'My posts'**
   String get myRequests;
 
   /// No description provided for @couldNotLoadTheseRequests.
@@ -8561,7 +8675,7 @@ abstract class AppLocalizations {
   /// No description provided for @awaitingInvitations.
   ///
   /// In en, this message translates to:
-  /// **'Awaiting Invitations'**
+  /// **'Waiting for teams'**
   String get awaitingInvitations;
 
   /// No description provided for @kickOffTimeNotSetYet.
@@ -8585,43 +8699,43 @@ abstract class AppLocalizations {
   /// No description provided for @acceptRequestTitle.
   ///
   /// In en, this message translates to:
-  /// **'Accept Request'**
+  /// **'Play this match'**
   String get acceptRequestTitle;
 
   /// No description provided for @nothingToActOn.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to act on'**
+  /// **'No open matches right now'**
   String get nothingToActOn;
 
   /// No description provided for @openRequestsWillAppearHere.
   ///
   /// In en, this message translates to:
-  /// **'Open requests will appear here.'**
+  /// **'Post your own match and let other teams come to you.'**
   String get openRequestsWillAppearHere;
 
   /// No description provided for @noRequestsSent.
   ///
   /// In en, this message translates to:
-  /// **'No requests sent'**
+  /// **'You have not posted a match'**
   String get noRequestsSent;
 
   /// No description provided for @noRequestsSentMessage.
   ///
   /// In en, this message translates to:
-  /// **'Requests you send to opponents will appear here while they wait for a reply.'**
+  /// **'Post a match and teams can ask to play you.'**
   String get noRequestsSentMessage;
 
   /// No description provided for @noSettledRequests.
   ///
   /// In en, this message translates to:
-  /// **'No settled requests'**
+  /// **'No confirmed matches yet'**
   String get noSettledRequests;
 
   /// No description provided for @noSettledRequestsMessage.
   ///
   /// In en, this message translates to:
-  /// **'Accepted, rejected and closed requests will show here.'**
+  /// **'When both teams agree, the match shows here.'**
   String get noSettledRequestsMessage;
 
   /// No description provided for @fillInExternalVenueDetails.
@@ -8675,7 +8789,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewAndPublishMessage.
   ///
   /// In en, this message translates to:
-  /// **'Once published, every eligible team can see this request and send you an invitation. You pick the opponent you want.'**
+  /// **'Teams will ask to play. You choose the one you want.'**
   String get reviewAndPublishMessage;
 
   /// No description provided for @loserPaysPercent.
@@ -8705,25 +8819,25 @@ abstract class AppLocalizations {
   /// No description provided for @teamAndMatch.
   ///
   /// In en, this message translates to:
-  /// **'Team & match'**
+  /// **'Team'**
   String get teamAndMatch;
 
   /// No description provided for @publish.
   ///
   /// In en, this message translates to:
-  /// **'Publish'**
+  /// **'Post'**
   String get publish;
 
   /// No description provided for @teamAndMatchSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your team, format and level'**
+  /// **'Who plays'**
   String get teamAndMatchSubtitle;
 
   /// No description provided for @attachTheCourtBooking.
   ///
   /// In en, this message translates to:
-  /// **'Attach the court booking'**
+  /// **'Where and when'**
   String get attachTheCourtBooking;
 
   /// No description provided for @whoPaysWhat.
@@ -8735,7 +8849,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewAndGoLive.
   ///
   /// In en, this message translates to:
-  /// **'Review and go live'**
+  /// **'Check and post'**
   String get reviewAndGoLive;
 
   /// No description provided for @someMatchDetailsStillLoading.
@@ -8801,7 +8915,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishRequest.
   ///
   /// In en, this message translates to:
-  /// **'Publish Request'**
+  /// **'Post match'**
   String get publishRequest;
 
   /// No description provided for @continueLabel.
@@ -8837,7 +8951,7 @@ abstract class AppLocalizations {
   /// No description provided for @opponentLevel.
   ///
   /// In en, this message translates to:
-  /// **'Opponent Level'**
+  /// **'Opponent level'**
   String get opponentLevel;
 
   /// No description provided for @matchPreview.
@@ -8909,7 +9023,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookedElsewhere.
   ///
   /// In en, this message translates to:
-  /// **'Booked elsewhere'**
+  /// **'I booked somewhere else'**
   String get bookedElsewhere;
 
   /// No description provided for @chooseFromYourBookings.
@@ -8921,7 +9035,7 @@ abstract class AppLocalizations {
   /// No description provided for @bookingDetailsFilledInForYou.
   ///
   /// In en, this message translates to:
-  /// **'Court, date, time and fee are filled in for you'**
+  /// **'Date, time and fee fill in for you'**
   String get bookingDetailsFilledInForYou;
 
   /// No description provided for @bookingAttached.
@@ -8987,13 +9101,13 @@ abstract class AppLocalizations {
   /// No description provided for @findAndBookACourtNow.
   ///
   /// In en, this message translates to:
-  /// **'Find and book a court now'**
+  /// **'Choose court and time'**
   String get findAndBookACourtNow;
 
   /// No description provided for @chooseCourtDateAndSlot.
   ///
   /// In en, this message translates to:
-  /// **'Choose a court, date and available time slot'**
+  /// **'See free times and book'**
   String get chooseCourtDateAndSlot;
 
   /// No description provided for @open.
@@ -9011,13 +9125,13 @@ abstract class AppLocalizations {
   /// No description provided for @reviewAndPublish.
   ///
   /// In en, this message translates to:
-  /// **'Review and publish'**
+  /// **'Check and post'**
   String get reviewAndPublish;
 
   /// No description provided for @addAMessageOptional.
   ///
   /// In en, this message translates to:
-  /// **'Add a message (optional)'**
+  /// **'Message (optional)'**
   String get addAMessageOptional;
 
   /// No description provided for @requestSummary.
@@ -9194,18 +9308,6 @@ abstract class AppLocalizations {
   /// **'bookings'**
   String get bookingsLower;
 
-  /// No description provided for @bookedLower.
-  ///
-  /// In en, this message translates to:
-  /// **'booked'**
-  String get bookedLower;
-
-  /// No description provided for @freeLower.
-  ///
-  /// In en, this message translates to:
-  /// **'free'**
-  String get freeLower;
-
   /// No description provided for @valueLower.
   ///
   /// In en, this message translates to:
@@ -9374,11 +9476,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{count} court · {free} free} other{{count} courts · {free} free}}'**
   String courtsFreeSummary(int count, Object free);
 
-  /// No description provided for @freeCount.
+  /// No description provided for @availableThisWeek.
   ///
   /// In en, this message translates to:
-  /// **'{count} free'**
-  String freeCount(Object count);
+  /// **'Available this week'**
+  String get availableThisWeek;
 
   /// No description provided for @slotsDuration.
   ///
@@ -9426,12 +9528,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{time}, past'**
   String pastSlotSemantics(String time);
-
-  /// No description provided for @percentBooked.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% booked'**
-  String percentBooked(int percent);
 
   /// No description provided for @there.
   ///
@@ -9640,7 +9736,7 @@ abstract class AppLocalizations {
   /// No description provided for @fullThisWeek.
   ///
   /// In en, this message translates to:
-  /// **'full this week'**
+  /// **'Full this week'**
   String get fullThisWeek;
 
   /// No description provided for @previousWeek.
@@ -11813,6 +11909,18 @@ abstract class AppLocalizations {
   /// **'Failed to load recent bookings.'**
   String get failedToLoadRecentBookings;
 
+  /// No description provided for @searchedLatestBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Searched the latest {count} of {total} bookings.'**
+  String searchedLatestBookings(int count, int total);
+
+  /// No description provided for @searchOlderBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Search older bookings'**
+  String get searchOlderBookings;
+
   /// No description provided for @noMatchingBookings.
   ///
   /// In en, this message translates to:
@@ -11963,11 +12071,11 @@ abstract class AppLocalizations {
   /// **'Edit date filter'**
   String get editDateFilter;
 
-  /// No description provided for @newestFirst.
+  /// No description provided for @nearestFirst.
   ///
   /// In en, this message translates to:
-  /// **'Newest first'**
-  String get newestFirst;
+  /// **'Nearest first'**
+  String get nearestFirst;
 
   /// No description provided for @oldestFirst.
   ///
@@ -12197,11 +12305,17 @@ abstract class AppLocalizations {
   /// **'Enter an amount greater than zero.'**
   String get enterAmountGreaterThanZero;
 
-  /// No description provided for @manualBookingAndAdjustments.
+  /// No description provided for @bookForCustomer.
   ///
   /// In en, this message translates to:
-  /// **'Manual booking & adjustments'**
-  String get manualBookingAndAdjustments;
+  /// **'Book for a customer'**
+  String get bookForCustomer;
+
+  /// No description provided for @bookForCustomerIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the venue and customer, then choose a date and time. Payment comes last.'**
+  String get bookForCustomerIntro;
 
   /// No description provided for @noVenuesToBookYet.
   ///
@@ -12215,12 +12329,6 @@ abstract class AppLocalizations {
   /// **'Once a venue with courts is approved, you can take walk-in bookings for it here.'**
   String get noVenuesToBookYetMessage;
 
-  /// No description provided for @chooseWhereBookingWillBeCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose where this booking will be created.'**
-  String get chooseWhereBookingWillBeCreated;
-
   /// No description provided for @selectAVenueDot.
   ///
   /// In en, this message translates to:
@@ -12232,12 +12340,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer details'**
   String get customerDetails;
-
-  /// No description provided for @walkInCustomerContactInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact information for the walk-in customer.'**
-  String get walkInCustomerContactInfo;
 
   /// No description provided for @enterCustomerPhoneNumber.
   ///
@@ -12251,12 +12353,6 @@ abstract class AppLocalizations {
   /// **'Booking details'**
   String get bookingDetailsSentenceCase;
 
-  /// No description provided for @setInitialPaymentAndBookingStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Set the initial payment and booking status.'**
-  String get setInitialPaymentAndBookingStatus;
-
   /// No description provided for @totalAmountNpr.
   ///
   /// In en, this message translates to:
@@ -12268,12 +12364,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave blank to use slot prices'**
   String get leaveBlankToUseSlotPrices;
-
-  /// No description provided for @enterBookingDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter booking details'**
-  String get enterBookingDetails;
 
   /// No description provided for @nextSelectDateAndTimeSlot.
   ///
@@ -12472,6 +12562,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load products'**
   String get couldNotLoadProducts;
+
+  /// No description provided for @noProductsForBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have any products'**
+  String get noProductsForBooking;
+
+  /// No description provided for @addProductFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add a product first. Then you can add it to this booking.'**
+  String get addProductFirst;
+
+  /// No description provided for @goToProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to products'**
+  String get goToProducts;
 
   /// No description provided for @noProductsAvailable.
   ///
@@ -15068,6 +15176,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not download chat media.'**
   String get couldNotDownloadChatMedia;
+
+  /// No description provided for @tooManyRequestsTryAgainInMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again in {minutes} minutes.'**
+  String tooManyRequestsTryAgainInMinutes(int minutes);
+
+  /// No description provided for @tooManyRequestsTryLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again later.'**
+  String get tooManyRequestsTryLater;
+
+  /// No description provided for @tooManyCodesForThisEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'You have asked for too many codes for this email. Please wait before asking again.'**
+  String get tooManyCodesForThisEmail;
+
+  /// No description provided for @tryAgainInTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in {time}'**
+  String tryAgainInTime(String time);
+
+  /// No description provided for @resendCodeInTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend code in {time}'**
+  String resendCodeInTime(String time);
 
   /// No description provided for @tooManyRequestsTryAgainIn.
   ///
@@ -17916,6 +18054,702 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all ({count})'**
   String showAllCount(int count);
+
+  /// No description provided for @howItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get howItWorks;
+
+  /// No description provided for @opponentHintOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams looking for someone to play.'**
+  String get opponentHintOpen;
+
+  /// No description provided for @opponentHintMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches you posted. Pick who to play.'**
+  String get opponentHintMine;
+
+  /// No description provided for @opponentHintAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other team to pick.'**
+  String get opponentHintAsked;
+
+  /// No description provided for @opponentHintConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to play. Open one to chat.'**
+  String get opponentHintConfirmed;
+
+  /// No description provided for @opponentHintTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Your teams and players.'**
+  String get opponentHintTeams;
+
+  /// No description provided for @joinAMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a match'**
+  String get joinAMatch;
+
+  /// No description provided for @joinMatchStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a match under Open.'**
+  String get joinMatchStep1;
+
+  /// No description provided for @joinMatchStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your team and ask to play.'**
+  String get joinMatchStep2;
+
+  /// No description provided for @joinMatchStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'If they pick you, the match is confirmed and chat opens.'**
+  String get joinMatchStep3;
+
+  /// No description provided for @postYourOwnMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Post your own match'**
+  String get postYourOwnMatch;
+
+  /// No description provided for @postMatchStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your team, the court and who pays.'**
+  String get postMatchStep1;
+
+  /// No description provided for @postMatchStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams ask to play you.'**
+  String get postMatchStep2;
+
+  /// No description provided for @postMatchStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one team. The match is confirmed.'**
+  String get postMatchStep3;
+
+  /// No description provided for @youPayOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay {share} of {total}'**
+  String youPayOfTotal(String share, String total);
+
+  /// No description provided for @loserPaysOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loser pays {amount} of {total}'**
+  String loserPaysOfTotal(String amount, String total);
+
+  /// No description provided for @finishAndPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish and post'**
+  String get finishAndPost;
+
+  /// No description provided for @whereWillYouPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Where will you play?'**
+  String get whereWillYouPlay;
+
+  /// No description provided for @useMyBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my booking'**
+  String get useMyBooking;
+
+  /// No description provided for @useMyBookingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A court you booked in this app'**
+  String get useMyBookingHint;
+
+  /// No description provided for @bookedElsewhereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the venue, time and fee'**
+  String get bookedElsewhereHint;
+
+  /// No description provided for @bookACourtNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Book a court now'**
+  String get bookACourtNow;
+
+  /// No description provided for @bookACourtNowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a venue and a free time'**
+  String get bookACourtNowHint;
+
+  /// No description provided for @whoPaysForTheCourt.
+  ///
+  /// In en, this message translates to:
+  /// **'Who pays for the court?'**
+  String get whoPaysForTheCourt;
+
+  /// No description provided for @splitEqually.
+  ///
+  /// In en, this message translates to:
+  /// **'Split equally'**
+  String get splitEqually;
+
+  /// No description provided for @splitEquallyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each team pays half'**
+  String get splitEquallyHint;
+
+  /// No description provided for @chooseMyShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose my share'**
+  String get chooseMyShare;
+
+  /// No description provided for @chooseMyShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set how much your team pays'**
+  String get chooseMyShareHint;
+
+  /// No description provided for @loserPaysMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Loser pays more'**
+  String get loserPaysMore;
+
+  /// No description provided for @loserPaysMoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The match result decides'**
+  String get loserPaysMoreHint;
+
+  /// No description provided for @winAndYouPay.
+  ///
+  /// In en, this message translates to:
+  /// **'If you win: {amount}. Pay at the venue.'**
+  String winAndYouPay(String amount);
+
+  /// No description provided for @payAtTheVenueNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment now. The court fee is paid at the venue.'**
+  String get payAtTheVenueNote;
+
+  /// No description provided for @teamsThatWantToPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams that want to play'**
+  String get teamsThatWantToPlay;
+
+  /// No description provided for @chooseThisTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Play this team'**
+  String get chooseThisTeam;
+
+  /// No description provided for @seeOpenMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'See open matches'**
+  String get seeOpenMatches;
+
+  /// No description provided for @matchModeTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get matchModeTeam;
+
+  /// No description provided for @matchModeIndividual.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual'**
+  String get matchModeIndividual;
+
+  /// No description provided for @soloYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get soloYou;
+
+  /// No description provided for @soloOpenGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Open games'**
+  String get soloOpenGames;
+
+  /// No description provided for @soloMyGames.
+  ///
+  /// In en, this message translates to:
+  /// **'My games'**
+  String get soloMyGames;
+
+  /// No description provided for @soloHostGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Host a game'**
+  String get soloHostGame;
+
+  /// No description provided for @individualComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get individualComingSoon;
+
+  /// No description provided for @individualComingSoonMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We’re working on it. Soon you’ll be able to join a game on your own, without a team.'**
+  String get individualComingSoonMessage;
+
+  /// No description provided for @playWithTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Play with a team'**
+  String get playWithTeam;
+
+  /// No description provided for @soloPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview with sample games. Nothing here is sent to other players yet.'**
+  String get soloPreviewNote;
+
+  /// No description provided for @soloJoinedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{joined} of {total} joined'**
+  String soloJoinedOf(int joined, int total);
+
+  /// No description provided for @soloSpotsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 spot left} other{{count} spots left}}'**
+  String soloSpotsLeft(int count);
+
+  /// No description provided for @soloFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Game is full'**
+  String get soloFull;
+
+  /// No description provided for @soloFreeToJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Free to join'**
+  String get soloFreeToJoin;
+
+  /// No description provided for @soloAnyPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Any position'**
+  String get soloAnyPosition;
+
+  /// No description provided for @soloLookingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for: {positions}'**
+  String soloLookingFor(String positions);
+
+  /// No description provided for @soloHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get soloHosting;
+
+  /// No description provided for @soloJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get soloJoined;
+
+  /// No description provided for @soloJoinGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Join game'**
+  String get soloJoinGame;
+
+  /// No description provided for @soloGroupChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat'**
+  String get soloGroupChat;
+
+  /// No description provided for @soloOpenGroupChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open group chat'**
+  String get soloOpenGroupChat;
+
+  /// No description provided for @soloChatNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The group chat for this game is not open yet.'**
+  String get soloChatNotReady;
+
+  /// No description provided for @soloChatLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the game to chat with the host and the other players.'**
+  String get soloChatLocked;
+
+  /// No description provided for @soloChatJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree on shirts, meeting time and teams with everyone in the game.'**
+  String get soloChatJoined;
+
+  /// No description provided for @soloWhereDoYouPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to play?'**
+  String get soloWhereDoYouPlay;
+
+  /// No description provided for @soloYouPayAtVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay at the venue'**
+  String get soloYouPayAtVenue;
+
+  /// No description provided for @soloYouAreIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in. See you on the court!'**
+  String get soloYouAreIn;
+
+  /// No description provided for @soloGameDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Game details'**
+  String get soloGameDetails;
+
+  /// No description provided for @soloTheGame.
+  ///
+  /// In en, this message translates to:
+  /// **'The game'**
+  String get soloTheGame;
+
+  /// No description provided for @soloHostedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosted by'**
+  String get soloHostedBy;
+
+  /// No description provided for @soloHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get soloHost;
+
+  /// No description provided for @soloPositionsNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Positions needed'**
+  String get soloPositionsNeeded;
+
+  /// No description provided for @soloHostPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing, the host pays'**
+  String get soloHostPays;
+
+  /// No description provided for @soloFromTheHost.
+  ///
+  /// In en, this message translates to:
+  /// **'From the host'**
+  String get soloFromTheHost;
+
+  /// No description provided for @soloPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get soloPlayers;
+
+  /// No description provided for @soloFriendsOfHost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend of the host} other{{count} friends of the host}}'**
+  String soloFriendsOfHost(int count);
+
+  /// No description provided for @soloLeaveGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave game'**
+  String get soloLeaveGame;
+
+  /// No description provided for @soloLeaveGameMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place opens up for someone else and you leave the group chat.'**
+  String get soloLeaveGameMessage;
+
+  /// No description provided for @soloCancelGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel game'**
+  String get soloCancelGame;
+
+  /// No description provided for @soloCancelGameMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who joined loses their place. Your court booking is not cancelled.'**
+  String get soloCancelGameMessage;
+
+  /// No description provided for @soloGameNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This game is no longer available.'**
+  String get soloGameNotAvailable;
+
+  /// No description provided for @soloCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load games'**
+  String get soloCouldNotLoad;
+
+  /// No description provided for @soloNoOpenGames.
+  ///
+  /// In en, this message translates to:
+  /// **'No open games right now'**
+  String get soloNoOpenGames;
+
+  /// No description provided for @soloNoOpenGamesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Host one and let players come to you.'**
+  String get soloNoOpenGamesMessage;
+
+  /// No description provided for @soloNoGamesOfMine.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in a game yet'**
+  String get soloNoGamesOfMine;
+
+  /// No description provided for @soloNoGamesOfMineMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Games you join or host appear here.'**
+  String get soloNoGamesOfMineMessage;
+
+  /// No description provided for @soloSeeOpenGames.
+  ///
+  /// In en, this message translates to:
+  /// **'See open games'**
+  String get soloSeeOpenGames;
+
+  /// No description provided for @soloGameAndPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Game and players'**
+  String get soloGameAndPlayers;
+
+  /// No description provided for @soloPlayersNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'How many players do you need?'**
+  String get soloPlayersNeeded;
+
+  /// No description provided for @soloPlayersNeededHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} play in total. You already have {have}, counting you.'**
+  String soloPlayersNeededHint(int total, int have);
+
+  /// No description provided for @soloWhichPositions.
+  ///
+  /// In en, this message translates to:
+  /// **'Which positions?'**
+  String get soloWhichPositions;
+
+  /// No description provided for @soloSkillLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill level'**
+  String get soloSkillLevel;
+
+  /// No description provided for @soloWhoPays.
+  ///
+  /// In en, this message translates to:
+  /// **'Who pays for the court?'**
+  String get soloWhoPays;
+
+  /// No description provided for @soloEveryonePays.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone pays the same'**
+  String get soloEveryonePays;
+
+  /// No description provided for @soloIPay.
+  ///
+  /// In en, this message translates to:
+  /// **'I pay for the court'**
+  String get soloIPay;
+
+  /// No description provided for @soloIPayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Players join for free.'**
+  String get soloIPayHint;
+
+  /// No description provided for @soloSpotsToFill.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 player needed} other{{count} players needed}}'**
+  String soloSpotsToFill(int count);
+
+  /// No description provided for @soloNoteToPlayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to players (optional)'**
+  String get soloNoteToPlayers;
+
+  /// No description provided for @soloNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shirt colour, parking, how you like to play'**
+  String get soloNoteHint;
+
+  /// No description provided for @soloPublishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Players can join until every spot is taken. Everyone who joins gets the group chat.'**
+  String get soloPublishHint;
+
+  /// No description provided for @soloPostGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Post game'**
+  String get soloPostGame;
+
+  /// No description provided for @soloPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game is posted.'**
+  String get soloPosted;
+
+  /// No description provided for @soloHowJoin1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an open game and the position you play.'**
+  String get soloHowJoin1;
+
+  /// No description provided for @soloHowJoin2.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with the other players in the group.'**
+  String get soloHowJoin2;
+
+  /// No description provided for @soloHowJoin3.
+  ///
+  /// In en, this message translates to:
+  /// **'Show up and pay your share at the venue.'**
+  String get soloHowJoin3;
+
+  /// No description provided for @soloHowHost1.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how many players you need.'**
+  String get soloHowHost1;
+
+  /// No description provided for @soloHowHost2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the court you booked, or book one now.'**
+  String get soloHowHost2;
+
+  /// No description provided for @soloHowHost3.
+  ///
+  /// In en, this message translates to:
+  /// **'Post it. Players join until it is full.'**
+  String get soloHowHost3;
+
+  /// No description provided for @paymentDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due'**
+  String get paymentDue;
+
+  /// No description provided for @freeOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{free} of {total} available'**
+  String freeOfTotal(int free, int total);
+
+  /// No description provided for @hourSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hour slots'**
+  String hourSlots(int count);
+
+  /// No description provided for @hoursLong.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} hour} other{{count} hours}}'**
+  String hoursLong(int count);
+
+  /// No description provided for @slotEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get slotEnded;
+
+  /// No description provided for @slotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get slotNow;
+
+  /// No description provided for @slotNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get slotNext;
+
+  /// No description provided for @bookSlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get bookSlot;
+
+  /// No description provided for @showFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get showFewer;
+
+  /// No description provided for @nothingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here on this day.'**
+  String get nothingHere;
+
+  /// No description provided for @amountStillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} due'**
+  String amountStillDue(String amount);
+
+  /// No description provided for @partial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get partial;
+
+  /// No description provided for @receivedOfTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total} received'**
+  String receivedOfTotal(String received, String total);
 }
 
 class _AppLocalizationsDelegate

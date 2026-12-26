@@ -37,6 +37,7 @@ const Map<String, dynamic> _sixJson = <String, dynamic>{
   'venue_id': 1,
   'court_id': 6,
   'booking_date': '2026-10-02',
+  'booking_dates': <String>['2026-10-02'],
   'start_time': '18:00',
   'end_time': '19:00',
 };
@@ -86,7 +87,7 @@ void main() {
         BookingHoldRequest(
           venueId: 1,
           courtId: 7,
-          bookingDate: '2026-10-02',
+          bookingDate: '2026-10-03',
           startTime: '19:00',
           endTime: '20:00',
         ),
@@ -98,7 +99,8 @@ void main() {
         <String, dynamic>{
           'venue_id': 1,
           'court_id': 7,
-          'booking_date': '2026-10-02',
+          'booking_date': '2026-10-03',
+          'booking_dates': <String>['2026-10-03'],
           'start_time': '19:00',
           'end_time': '20:00',
         },

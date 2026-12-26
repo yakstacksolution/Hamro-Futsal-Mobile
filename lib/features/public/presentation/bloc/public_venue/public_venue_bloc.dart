@@ -79,13 +79,25 @@ class PublicVenueBloc extends Bloc<PublicVenueEvent, PublicVenueState> {
           fromJson: PublicListingVenueModel.fromJson,
         );
 
+    // Another fetch started while the cache was being read.
+    if (token != _fetchToken) return;
+
+    // A refresh keeps the cards up until the new ones arrive. Venues found with
+    // a different filter must not: they would pass for this one's results, and
+    // stay for good if the request fails.
+    final List<PublicListingVenueModel> kept =
+        event.filter.isSameSearchAs(state.activeFilter)
+        ? state.venues
+        : const <PublicListingVenueModel>[];
+
     emit(
       state.copyWith(
         status: cached.isEmpty
             ? PublicVenueStatus.loading
             : PublicVenueStatus.success,
-        venues: cached.isEmpty ? state.venues : cached,
+        venues: cached.isEmpty ? kept : cached,
         page: cached.isEmpty ? state.page : 1,
+        isLoadingMore: false,
         activeFilter: event.filter,
         origin: origin,
         clearOrigin: origin == null,

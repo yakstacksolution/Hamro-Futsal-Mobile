@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hamro_futsal/core/helper/share_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
@@ -26,6 +28,12 @@ Future<void> fillCustomer(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await AppSettings().init(
+      SharedPreferencesWrapper(await SharedPreferences.getInstance()),
+    );
+  });
   setUp(() {
     // 10:00 in Kathmandu.
     KathmanduClock.debugSetUtcNow(() => DateTime.utc(2026, 9, 26, 4, 15));
@@ -52,8 +60,8 @@ void main() {
     // Day view: court cards and their states.
     expect(find.text('Closed'), findsWidgets); // Court C badge
     expect(find.text('Closed all day'), findsOneWidget);
-    expect(find.text('ON COURT NOW'), findsOneWidget); // Court A, 10:00
-    expect(find.textContaining('free'), findsWidgets);
+    expect(find.text('Now'), findsOneWidget); // Court A, 10:00
+    expect(find.textContaining('available'), findsWidgets);
 
     // Week view: book a slot the server re-prices, and one whose first
     // booking fails.

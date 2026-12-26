@@ -1,3 +1,4 @@
+import 'package:hamro_futsal/core/date_time/app_date_format.dart';
 import 'package:hamro_futsal/core/utils/bloc_safe_add.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
@@ -10,12 +11,10 @@ import 'package:hamro_futsal/core/theme/futsal_text.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
 import 'package:hamro_futsal/core/utils/custom_image_view.dart';
-import 'package:hamro_futsal/core/utils/currency.dart';
 import 'package:hamro_futsal/core/utils/date_format.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/core/widgets/custom_app_bar.dart';
-import 'package:hamro_futsal/core/widgets/data_card.dart';
 import 'package:hamro_futsal/core/widgets/custom_bottom_sheet.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
 import 'package:hamro_futsal/core/widgets/custom_cancel_button.dart';
@@ -27,9 +26,12 @@ import 'package:hamro_futsal/features/bookings/domain/usecase/get_bookings_use_c
 import 'package:hamro_futsal/features/bookings/presentation/bloc/booking_bloc/booking_bloc.dart';
 import 'package:hamro_futsal/features/bookings/presentation/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_details_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_list_card.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_products_sheet.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_review_section.dart';
-import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_shared_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/reject_booking_sheet.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/futsal_details/data/repositories/futsal_details_repository_impl.dart';
 import 'package:hamro_futsal/features/futsal_details/domain/usecase/get_hosted_by_use_case.dart';
 import 'package:hamro_futsal/features/message/presentation/pages/chat_launcher.dart';
@@ -160,10 +162,11 @@ class _BookingDetailsView extends StatelessWidget {
       );
       return;
     }
-    final _RejectResult? result = await showAppBottomSheet<_RejectResult>(
-      context: context,
-      builder: (_) => const _PaymentProofRejectSheet(),
-    );
+    final RejectBookingResult? result =
+        await showAppBottomSheet<RejectBookingResult>(
+          context: context,
+          builder: (_) => const _PaymentProofRejectSheet(),
+        );
     if (result != null) {
       bloc.addIfOpen(
         RejectPaymentEvent(
@@ -257,10 +260,11 @@ class _BookingDetailsView extends StatelessWidget {
   Future<void> _rejectBooking(BuildContext context) async {
     final BookingDetailsBloc bloc = context.read<BookingDetailsBloc>();
     final int bookingId = bloc.state.booking.id;
-    final _RejectResult? result = await showAppBottomSheet<_RejectResult>(
-      context: context,
-      builder: (_) => const _RejectBookingSheet(),
-    );
+    final RejectBookingResult? result =
+        await showAppBottomSheet<RejectBookingResult>(
+          context: context,
+          builder: (_) => const RejectBookingSheet(),
+        );
     if (result != null) {
       bloc.addIfOpen(
         RejectBookingEvent(bookingId: bookingId, note: result.note),
@@ -434,241 +438,243 @@ class _BookingDetailsView extends StatelessWidget {
   }
 
   Widget _buildScaffold(BuildContext context) {
-    return SafeArea(
-      bottom: true,
-      top: false,
-      child: Scaffold(
-        backgroundColor: LightColor.background,
-        appBar: CustomAppBar(title: StringConstants.bookingDetails),
-        bottomNavigationBar:
-            BlocBuilder<BookingDetailsBloc, BookingDetailsState>(
-              buildWhen:
-                  (BookingDetailsState previous, BookingDetailsState current) {
-                    return previous.booking.status != current.booking.status ||
-                        previous.booking.payment?.verificationStatus !=
-                            current.booking.payment?.verificationStatus ||
-                        previous.status != current.status ||
-                        previous.cancelStatus != current.cancelStatus ||
-                        previous.canCancel != current.canCancel ||
-                        previous.paymentStatus != current.paymentStatus ||
-                        previous.decisionStatus != current.decisionStatus;
-                  },
-              builder: (BuildContext context, BookingDetailsState state) {
-                final bool isLoading =
-                    state.status == BookingDetailsStatus.loading ||
-                    state.cancelStatus == CancelBookingStatus.cancelling ||
-                    state.decisionStatus == DecisionStatus.submitting;
-                if (isFutsalView &&
-                    state.booking.status == BookingStatus.pending) {
-                  final String verification =
-                      state.booking.payment?.verificationStatus
-                          ?.trim()
-                          .toLowerCase() ??
-                      'pending';
-                  // Booking Accept unlocks once the payment proof is verified —
-                  // either reflected by the server's verification status or the
-                  // just-completed verify action in this session. Booking Reject
-                  // stays available regardless.
-                  final bool paymentVerified =
-                      verification == 'accepted' ||
-                      verification == 'verified' ||
-                      state.paymentStatus == PaymentActionStatus.verified;
-                  return SizedBox(
-                    height: 70 + MediaQuery.viewPaddingOf(context).bottom,
-                    child: _BookingDecisionBar(
-                      onAccept:
-                          onAcceptBooking ?? () => _acceptBooking(context),
-                      onReject:
-                          onRejectBooking ?? () => _rejectBooking(context),
-                      isLoading: isLoading,
-                      canAccept: paymentVerified,
-                    ),
-                  );
-                }
-                if (isFutsalView &&
-                    state.booking.status == BookingStatus.confirmed &&
-                    state.decisionStatus != DecisionStatus.rejected) {
-                  return SizedBox(
-                    height: 70 + MediaQuery.viewPaddingOf(context).bottom,
-                    child: _ConfirmedActionsBar(
-                      onComplete: () =>
-                          _completeBooking(context, state.booking),
-                      onReject:
-                          onRejectBooking ?? () => _rejectBooking(context),
-                      isLoading: isLoading,
-                      amountToCollect: state.booking.amountDueForCompletion,
-                    ),
-                  );
-                }
-                if (isFutsalView &&
-                    state.booking.status == BookingStatus.completed &&
-                    state.booking.amountDueForCollection > 0) {
-                  return SizedBox(
-                    height: 70 + MediaQuery.viewPaddingOf(context).bottom,
-                    child: _CollectDueActionBar(
-                      amount: state.booking.amountDueForCollection,
-                      onCollect: () => _collectDue(context, state.booking),
-                    ),
-                  );
-                }
-                if (!isFutsalView &&
-                    state.canCancel &&
-                    state.cancelStatus != CancelBookingStatus.cancelled &&
-                    (state.booking.status == BookingStatus.pending ||
-                        state.booking.status == BookingStatus.confirmed)) {
-                  return SizedBox(
-                    height: 70 + MediaQuery.viewPaddingOf(context).bottom,
-                    child: _CancelBookingBar(
-                      onCancel:
-                          onCancelBooking ?? () => _confirmAndCancel(context),
-                      isLoading: isLoading,
-                    ),
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-        body: BlocBuilder<BookingDetailsBloc, BookingDetailsState>(
-          builder: (BuildContext context, BookingDetailsState state) {
-            final BookingModel booking = state.booking;
-            return Column(
-              children: [
-                if (state.status == BookingDetailsStatus.loading)
-                  LinearProgressIndicator(
-                    minHeight: 2,
-                    color: LightColor.secondaryColor,
-                    backgroundColor: LightColor.dividerColor,
+    // The bookings list's typeface and colours, so the two read as one.
+    return HomeHeaderTheme(
+      child: SafeArea(
+        bottom: true,
+        top: false,
+        child: Scaffold(
+          backgroundColor: BookingsColors.page,
+          appBar: CustomAppBar(
+            title: StringConstants.bookingDetails,
+            backgroundColor: BookingsColors.surface,
+          ),
+          bottomNavigationBar: BlocBuilder<BookingDetailsBloc, BookingDetailsState>(
+            buildWhen:
+                (BookingDetailsState previous, BookingDetailsState current) {
+                  return previous.booking.status != current.booking.status ||
+                      previous.booking.payment?.verificationStatus !=
+                          current.booking.payment?.verificationStatus ||
+                      previous.status != current.status ||
+                      previous.cancelStatus != current.cancelStatus ||
+                      previous.canCancel != current.canCancel ||
+                      previous.paymentStatus != current.paymentStatus ||
+                      previous.decisionStatus != current.decisionStatus;
+                },
+            builder: (BuildContext context, BookingDetailsState state) {
+              final bool isLoading =
+                  state.status == BookingDetailsStatus.loading ||
+                  state.cancelStatus == CancelBookingStatus.cancelling ||
+                  state.decisionStatus == DecisionStatus.submitting;
+              if (isFutsalView &&
+                  state.booking.status == BookingStatus.pending) {
+                // Booking Accept unlocks once the payment proof is verified —
+                // either reflected by the server's verification status or the
+                // just-completed verify action in this session. Booking Reject
+                // stays available regardless.
+                final bool paymentVerified =
+                    state.booking.isPaymentVerified ||
+                    state.paymentStatus == PaymentActionStatus.verified;
+                return SizedBox(
+                  height: 70 + MediaQuery.viewPaddingOf(context).bottom,
+                  child: _BookingDecisionBar(
+                    onAccept: onAcceptBooking ?? () => _acceptBooking(context),
+                    onReject: onRejectBooking ?? () => _rejectBooking(context),
+                    isLoading: isLoading,
+                    canAccept: paymentVerified,
                   ),
-                if (state.status == BookingDetailsStatus.failure)
-                  BookingErrorBanner(
-                    message:
-                        state.errorMessage ??
-                        StringConstants.couldNotLoadLatestBookingDetails,
-                    onRetry: () => context.read<BookingDetailsBloc>().add(
-                      FetchBookingDetailsEvent(booking.id),
-                    ),
+                );
+              }
+              if (isFutsalView &&
+                  state.booking.status == BookingStatus.confirmed &&
+                  state.decisionStatus != DecisionStatus.rejected) {
+                return SizedBox(
+                  height: 70 + MediaQuery.viewPaddingOf(context).bottom,
+                  child: _ConfirmedActionsBar(
+                    onComplete: () => _completeBooking(context, state.booking),
+                    onReject: onRejectBooking ?? () => _rejectBooking(context),
+                    isLoading: isLoading,
+                    amountToCollect: state.booking.amountDueForCompletion,
                   ),
-                Expanded(
-                  child: _DetailsBody(
-                    // Booking, people, review and products.
-                    main: <Widget>[
-                      _BookingSummary(
-                        booking: booking,
-                        isFutsalView: isFutsalView,
+                );
+              }
+              if (isFutsalView &&
+                  state.booking.status == BookingStatus.completed &&
+                  state.booking.amountDueForCollection > 0) {
+                return SizedBox(
+                  height: 70 + MediaQuery.viewPaddingOf(context).bottom,
+                  child: _CollectDueActionBar(
+                    amount: state.booking.amountDueForCollection,
+                    onCollect: () => _collectDue(context, state.booking),
+                  ),
+                );
+              }
+              if (!isFutsalView &&
+                  state.canCancel &&
+                  state.cancelStatus != CancelBookingStatus.cancelled &&
+                  (state.booking.status == BookingStatus.pending ||
+                      state.booking.status == BookingStatus.confirmed)) {
+                return SizedBox(
+                  height: 70 + MediaQuery.viewPaddingOf(context).bottom,
+                  child: _CancelBookingBar(
+                    onCancel:
+                        onCancelBooking ?? () => _confirmAndCancel(context),
+                    isLoading: isLoading,
+                  ),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+          body: BlocBuilder<BookingDetailsBloc, BookingDetailsState>(
+            builder: (BuildContext context, BookingDetailsState state) {
+              final BookingModel booking = state.booking;
+              return Column(
+                children: [
+                  if (state.status == BookingDetailsStatus.loading)
+                    LinearProgressIndicator(
+                      minHeight: 2,
+                      color: LightColor.secondaryColor,
+                      backgroundColor: LightColor.dividerColor,
+                    ),
+                  if (state.status == BookingDetailsStatus.failure)
+                    BookingErrorBanner(
+                      message:
+                          state.errorMessage ??
+                          StringConstants.couldNotLoadLatestBookingDetails,
+                      onRetry: () => context.read<BookingDetailsBloc>().add(
+                        FetchBookingDetailsEvent(booking.id),
                       ),
-                      const _SectionGap(),
-                      BookingSectionHeader(
-                        title: StringConstants.bookingInformation,
-                      ),
-                      const _HeaderGap(),
-                      _BookingInformation(booking: booking),
-                      if (isFutsalView) ...[
-                        const _SectionGap(),
-                        BookingSectionHeader(title: StringConstants.customer),
-                        const _HeaderGap(),
-                        _CustomerCard(
+                    ),
+                  Expanded(
+                    child: _DetailsBody(
+                      // Booking, people, review and products.
+                      main: <Widget>[
+                        // The card just tapped in the list, now up to date.
+                        BookingListCard(
                           booking: booking,
-                          onChat:
-                              onChatCustomer ??
-                              ((booking.playerId ?? 0) > 0
-                                  ? () => _chatWithCustomer(context, booking)
-                                  : null),
+                          forVendor: isFutsalView,
+                          nameTheDay: true,
+                          showId: false,
                         ),
-                      ] else ...[
-                        const _SectionGap(),
-                        BookingSectionHeader(title: StringConstants.vendor),
-                        const _HeaderGap(),
-                        _VenueHostCard(
-                          booking: booking,
-                          onChat:
-                              onChatVenue ??
-                              ((booking.venueId ?? 0) > 0
-                                  ? () => _chatWithVenue(context, booking)
-                                  : null),
-                        ),
-                      ],
-                      // Reviews belong to the customer who played, so this is
-                      // the customer view only, and only once the booking has
-                      // actually been completed.
-                      if (!isFutsalView &&
-                          booking.status == BookingStatus.completed) ...[
-                        const _SectionGap(),
-                        BookingSectionHeader(title: StringConstants.yourReview),
-                        const _HeaderGap(),
-                        BookingReviewSection(bookingId: booking.id),
-                      ],
-                      // Vendors can sell add-ons; customers still see what was
-                      // charged to their booking.
-                      if ((isFutsalView && bookingSupportsProducts(booking)) ||
-                          booking.extraItems.isNotEmpty) ...[
-                        const _SectionGap(),
-                        BookingSectionHeader(title: StringConstants.products),
-                        const _HeaderGap(),
-                        BookingProductsSection(
-                          booking: booking,
-                          canAdd:
-                              isFutsalView && bookingSupportsProducts(booking),
-                          onChanged: () => context
-                              .read<BookingDetailsBloc>()
-                              .add(FetchBookingDetailsEvent(booking.id)),
-                        ),
-                      ],
-                    ],
-                    // Money: the summary and the payment proof.
-                    side: <Widget>[
-                      BookingSectionHeader(
-                        title: StringConstants.paymentSummary,
-                      ),
-                      const _HeaderGap(),
-                      _PaymentCard(booking: booking),
-                      if (booking.payment != null) ...[
                         const _SectionGap(),
                         BookingSectionHeader(
-                          title: StringConstants.paymentProof,
+                          title: StringConstants.bookingInformation,
                         ),
                         const _HeaderGap(),
-                        Builder(
-                          builder: (context) {
-                            final String verification =
-                                booking.payment!.verificationStatus
-                                    ?.trim()
-                                    .toLowerCase() ??
-                                'pending';
-                            final bool verificationPending =
-                                verification != 'accepted' &&
-                                verification != 'verified' &&
-                                verification != 'rejected';
-                            final bool paymentSettled =
-                                state.paymentStatus ==
-                                    PaymentActionStatus.verified ||
-                                state.paymentStatus ==
-                                    PaymentActionStatus.rejected;
-                            final bool canDecide =
+                        _BookingInformation(booking: booking),
+                        if (isFutsalView) ...[
+                          const _SectionGap(),
+                          BookingSectionHeader(title: StringConstants.customer),
+                          const _HeaderGap(),
+                          _CustomerCard(
+                            booking: booking,
+                            onChat:
+                                onChatCustomer ??
+                                ((booking.playerId ?? 0) > 0
+                                    ? () => _chatWithCustomer(context, booking)
+                                    : null),
+                          ),
+                        ] else ...[
+                          const _SectionGap(),
+                          BookingSectionHeader(title: StringConstants.vendor),
+                          const _HeaderGap(),
+                          _VenueHostCard(
+                            booking: booking,
+                            onChat:
+                                onChatVenue ??
+                                ((booking.venueId ?? 0) > 0
+                                    ? () => _chatWithVenue(context, booking)
+                                    : null),
+                          ),
+                        ],
+                        // Reviews belong to the customer who played, so this is
+                        // the customer view only, and only once the booking has
+                        // actually been completed.
+                        if (!isFutsalView &&
+                            booking.status == BookingStatus.completed) ...[
+                          const _SectionGap(),
+                          BookingSectionHeader(
+                            title: StringConstants.yourReview,
+                          ),
+                          const _HeaderGap(),
+                          BookingReviewSection(bookingId: booking.id),
+                        ],
+                        // Vendors can sell add-ons; customers still see what was
+                        // charged to their booking.
+                        if ((isFutsalView &&
+                                bookingSupportsProducts(booking)) ||
+                            booking.extraItems.isNotEmpty) ...[
+                          const _SectionGap(),
+                          BookingSectionHeader(title: StringConstants.products),
+                          const _HeaderGap(),
+                          BookingProductsSection(
+                            booking: booking,
+                            canAdd:
                                 isFutsalView &&
-                                booking.status == BookingStatus.pending &&
-                                verificationPending &&
-                                !paymentSettled;
-                            return _PaymentProofCard(
-                              payment: booking.payment!,
-                              isLoading:
-                                  state.paymentStatus ==
-                                  PaymentActionStatus.submitting,
-                              onAccept: canDecide
-                                  ? () => _verifyPayment(context)
-                                  : null,
-                              onReject: canDecide
-                                  ? () => _rejectPayment(context)
-                                  : null,
-                            );
-                          },
-                        ),
+                                bookingSupportsProducts(booking),
+                            onChanged: () => context
+                                .read<BookingDetailsBloc>()
+                                .add(FetchBookingDetailsEvent(booking.id)),
+                          ),
+                        ],
                       ],
-                    ],
+                      // Money: the summary and the payment proof.
+                      side: <Widget>[
+                        BookingSectionHeader(
+                          title: StringConstants.paymentSummary,
+                        ),
+                        const _HeaderGap(),
+                        _PaymentCard(booking: booking),
+                        if (booking.payment != null) ...[
+                          const _SectionGap(),
+                          BookingSectionHeader(
+                            title: StringConstants.paymentProof,
+                          ),
+                          const _HeaderGap(),
+                          Builder(
+                            builder: (context) {
+                              final String verification =
+                                  booking.payment!.verificationStatus
+                                      ?.trim()
+                                      .toLowerCase() ??
+                                  'pending';
+                              final bool verificationPending =
+                                  verification != 'accepted' &&
+                                  verification != 'verified' &&
+                                  verification != 'rejected';
+                              final bool paymentSettled =
+                                  state.paymentStatus ==
+                                      PaymentActionStatus.verified ||
+                                  state.paymentStatus ==
+                                      PaymentActionStatus.rejected;
+                              final bool canDecide =
+                                  isFutsalView &&
+                                  booking.status == BookingStatus.pending &&
+                                  verificationPending &&
+                                  !paymentSettled;
+                              return _PaymentProofCard(
+                                payment: booking.payment!,
+                                isLoading:
+                                    state.paymentStatus ==
+                                    PaymentActionStatus.submitting,
+                                onAccept: canDecide
+                                    ? () => _verifyPayment(context)
+                                    : null,
+                                onReject: canDecide
+                                    ? () => _rejectPayment(context)
+                                    : null,
+                              );
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -725,11 +731,6 @@ class _CancelBookingSheet extends StatelessWidget {
       ],
     );
   }
-}
-
-class _RejectResult {
-  const _RejectResult({this.note});
-  final String? note;
 }
 
 class _PaymentProofAcceptResult {
@@ -878,7 +879,9 @@ class _PaymentProofRejectSheetState extends State<_PaymentProofRejectSheet> {
 
   void _submit() {
     final String note = _noteController.text.trim();
-    Navigator.of(context).pop(_RejectResult(note: note.isEmpty ? null : note));
+    Navigator.of(
+      context,
+    ).pop(RejectBookingResult(note: note.isEmpty ? null : note));
   }
 
   @override
@@ -926,84 +929,6 @@ class _PaymentProofRejectSheetState extends State<_PaymentProofRejectSheet> {
             Expanded(
               child: CustomButton(
                 key: const Key('confirm-payment-proof-reject-button'),
-                text: StringConstants.reject,
-                onPressed: _submit,
-                backgroundColor: LightColor.redColor,
-                minHeight: AppDimens.sizeX42,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _RejectBookingSheet extends StatefulWidget {
-  const _RejectBookingSheet();
-
-  @override
-  State<_RejectBookingSheet> createState() => _RejectBookingSheetState();
-}
-
-class _RejectBookingSheetState extends State<_RejectBookingSheet> {
-  final TextEditingController _noteController = TextEditingController();
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final String note = _noteController.text.trim();
-    Navigator.of(context).pop(_RejectResult(note: note.isEmpty ? null : note));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          StringConstants.rejectBooking,
-          style: textTheme.bodyTextLarge?.copyWith(
-            color: LightColor.primaryTextColor,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          StringConstants.rejectBookingConfirmation,
-          style: textTheme.bodyTextSmall?.copyWith(
-            color: LightColor.secondaryTextColor,
-          ),
-        ),
-        const SizedBox(height: 20),
-        CustomTextField(
-          key: const Key('reject-note-field'),
-          labelText: StringConstants.rejectionReason,
-          controller: _noteController,
-          isRequired: false,
-          maxLines: 3,
-          minLines: 2,
-          textCapitalization: TextCapitalization.sentences,
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: CustomCancelButton(
-                onPressed: () => Navigator.of(context).pop(),
-                minHeight: AppDimens.sizeX42,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: CustomButton(
-                key: const Key('confirm-reject-booking-button'),
                 text: StringConstants.reject,
                 onPressed: _submit,
                 backgroundColor: LightColor.redColor,
@@ -1143,26 +1068,28 @@ class _BookingDecisionBar extends StatelessWidget {
           Expanded(
             child: CustomButton(
               key: const Key('reject-booking-button'),
-              text: StringConstants.reject,
-              icon: Icons.close_rounded,
+              text: StringConstants.decline,
               onPressed: isLoading ? null : onReject ?? () {},
               isOutlined: true,
-              foregroundColor: LightColor.redColor,
-              borderColor: LightColor.redColor,
-              minHeight: AppDimens.sizeX42,
+              foregroundColor: BookingsColors.ink,
+              borderColor: BookingsColors.fieldBorder,
+              minHeight: 44,
+              borderRadius: 10,
+              fontSize: 14,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: CustomButton(
               key: const Key('accept-booking-button'),
-              text: StringConstants.accept,
-              icon: Icons.check_rounded,
+              text: StringConstants.confirm,
               onPressed: (isLoading || !canAccept) ? null : onAccept ?? () {},
               backgroundColor: canAccept
-                  ? LightColor.secondaryColor
+                  ? BookingsColors.greenFill
                   : LightColor.buttonDisabledColor,
-              minHeight: AppDimens.sizeX42,
+              minHeight: 44,
+              borderRadius: 10,
+              fontSize: 14,
             ),
           ),
         ],
@@ -1187,8 +1114,10 @@ class _CancelBookingBar extends StatelessWidget {
         onPressed: isLoading ? null : onCancel ?? () {},
         isOutlined: true,
         foregroundColor: LightColor.redColor,
-        borderColor: LightColor.redColor,
-        minHeight: AppDimens.sizeX42,
+        borderColor: LightColor.redColor.withValues(alpha: 0.5),
+        minHeight: 44,
+        borderRadius: 10,
+        fontSize: 14,
       ),
     );
   }
@@ -1230,7 +1159,8 @@ class _ConfirmedActionsBar extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.secondaryTextColor,
+                      color: BookingsColors.muted,
+                      fontSize: 13,
                     ),
                   ),
                   FittedBox(
@@ -1239,8 +1169,8 @@ class _ConfirmedActionsBar extends StatelessWidget {
                       bookingCurrency(amountToCollect),
                       maxLines: 1,
                       style: textTheme.bodyTextMedium?.copyWith(
-                        color: LightColor.primaryTextColor,
-                        fontWeight: FontWeight.w800,
+                        color: BookingsColors.ink,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -1252,14 +1182,15 @@ class _ConfirmedActionsBar extends StatelessWidget {
           Expanded(
             child: CustomButton(
               key: const Key('reject-booking-button'),
-              text: StringConstants.reject,
-              icon: hasAmount ? null : Icons.close_rounded,
+              text: StringConstants.decline,
               onPressed: isLoading ? null : onReject,
               isOutlined: true,
-              foregroundColor: LightColor.redColor,
-              borderColor: LightColor.redColor,
+              foregroundColor: BookingsColors.ink,
+              borderColor: BookingsColors.fieldBorder,
               minWidth: 0,
-              minHeight: AppDimens.sizeX42,
+              minHeight: 44,
+              borderRadius: 10,
+              fontSize: 14,
             ),
           ),
           const SizedBox(width: 12),
@@ -1268,10 +1199,11 @@ class _ConfirmedActionsBar extends StatelessWidget {
               key: const Key('complete-booking-button'),
               text: StringConstants.completeSetup,
               minWidth: 0,
-              icon: hasAmount ? null : Icons.check_circle_outline_rounded,
               onPressed: isLoading ? null : onComplete,
-              backgroundColor: LightColor.secondaryColor,
-              minHeight: AppDimens.sizeX42,
+              backgroundColor: BookingsColors.greenFill,
+              minHeight: 44,
+              borderRadius: 10,
+              fontSize: 14,
             ),
           ),
         ],
@@ -1301,14 +1233,16 @@ class _CollectDueActionBar extends StatelessWidget {
                 Text(
                   StringConstants.dueAmount,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
+                    color: BookingsColors.muted,
+                    fontSize: 13,
                   ),
                 ),
                 Text(
                   bookingCurrency(amount),
                   style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w800,
+                    color: BookingsColors.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -1320,109 +1254,12 @@ class _CollectDueActionBar extends StatelessWidget {
             child: CustomButton(
               key: const Key('collect-due-button'),
               text: StringConstants.collectDue,
-              icon: Icons.payments_outlined,
               onPressed: onCollect,
-              minHeight: AppDimens.sizeX42,
+              minHeight: 44,
+              borderRadius: 10,
+              fontSize: 14,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BookingSummary extends StatelessWidget {
-  const _BookingSummary({required this.booking, required this.isFutsalView});
-
-  static const DataCardDensity _density = DataCardDensity.detail;
-
-  final BookingModel booking;
-  final bool isFutsalView;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color statusColor = bookingStatusColor(booking.status);
-    final String? bookingType = bookingTypeLabel(booking.bookingType);
-    final String title = isFutsalView
-        ? (booking.playerName?.trim().isNotEmpty == true
-              ? booking.playerName!
-              : StringConstants.customerBooking)
-        : (booking.futsalName.isNotEmpty
-              ? booking.futsalName
-              : StringConstants.futsalBooking);
-    // The other party, under the title: on a vendor's page the venue and the
-    // court, on a customer's page the court alone — the venue is the title.
-    final String subtitle = isFutsalView
-        ? <String>[
-            if (booking.futsalName.isNotEmpty) booking.futsalName,
-            if (booking.courtName.isNotEmpty) booking.courtName,
-          ].join('  ·  ')
-        : booking.courtName;
-
-    final String timeRange = booking.displayTimeRange;
-    final double balanceDue = booking.balanceDue;
-    final List<Widget> cells = <Widget>[
-      DataCardCell(
-        label: StringConstants.date,
-        value: DateFmt.date(booking.date),
-        density: _density,
-      ),
-      if (timeRange.isNotEmpty)
-        DataCardCell(
-          label: StringConstants.time,
-          value: timeRange,
-          density: _density,
-        ),
-      if (booking.bookingRef.isNotEmpty)
-        DataCardCell(
-          label: StringConstants.reference,
-          value: booking.bookingRef,
-          density: _density,
-        ),
-      if (bookingType != null && bookingType.isNotEmpty)
-        DataCardCell(
-          label: StringConstants.type,
-          value: bookingType,
-          density: _density,
-        ),
-      if (booking.createdAt != null)
-        DataCardCell(
-          label: StringConstants.bookedOn,
-          value: DateFmt.dateTime(booking.createdAt!),
-          density: _density,
-        ),
-      if (balanceDue > 0)
-        DataCardCell(
-          label: StringConstants.balanceDue,
-          value: Money.npr(balanceDue),
-          valueColor: LightColor.warningColor,
-          density: _density,
-        )
-      else if (booking.paidAmount > 0)
-        DataCardCell(
-          label: StringConstants.paid,
-          value: Money.npr(booking.paidAmount),
-          valueColor: LightColor.brandTextColor,
-          density: _density,
-        ),
-    ];
-
-    return BookingDetailCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          DataCardHeader(
-            icon: isFutsalView ? Icons.person_rounded : Icons.stadium_rounded,
-            iconColor: statusColor,
-            title: title,
-            subtitle: subtitle,
-            amount: booking.amount > 0 ? Money.npr(booking.amount) : null,
-            chipLabel: booking.status.value,
-            chipColor: statusColor,
-            density: _density,
-          ),
-          const DataCardDivider(),
-          DataCardGrid(cells: cells),
         ],
       ),
     );
@@ -1436,9 +1273,34 @@ class _BookingInformation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String? type = bookingTypeLabel(booking.bookingType);
+    final DateTime? firstDay = booking.recurrenceStartDate;
+    final DateTime? lastDay = booking.recurrenceEndDate;
+    final String? period = firstDay == null || lastDay == null
+        ? null
+        : '${AppDateFormat.date(firstDay)} – ${AppDateFormat.date(lastDay)}';
     final List<Widget> rows = <Widget>[
-      // Date, time, reference, type and the money are in the summary card's
-      // grid above; this section carries what did not fit there.
+      // Date, time, sport and the total are on the card above;
+      // this section carries what is not there, and says in full how and when
+      // it was booked.
+      if (booking.bookingRef.isNotEmpty)
+        BookingDetailRow(
+          label: StringConstants.bookingId,
+          value: booking.bookingRef,
+        ),
+      if (type != null)
+        BookingDetailRow(label: StringConstants.type, value: type),
+      if (booking.createdAt != null)
+        BookingDetailRow(
+          label: StringConstants.bookedOn,
+          value: DateFmt.dateTime(booking.createdAt!),
+        ),
+      if (booking.isRecurring)
+        BookingDetailRow(
+          label: StringConstants.recurringBooking,
+          value: bookingRecurrenceLabel(booking),
+          subtitle: period,
+        ),
       BookingDetailRow(
         label: StringConstants.venue,
         value: booking.futsalName.isEmpty ? '—' : booking.futsalName,
@@ -1448,17 +1310,6 @@ class _BookingInformation extends StatelessWidget {
         label: StringConstants.court,
         value: booking.courtName.isEmpty ? '—' : booking.courtName,
       ),
-      if (booking.isRecurring)
-        BookingDetailRow(
-          label: StringConstants.recurrence,
-          value: _recurrenceLabel(booking),
-          subtitle:
-              booking.recurrenceStartDate != null &&
-                  booking.recurrenceEndDate != null
-              ? '${bookingFormatShortDate(booking.recurrenceStartDate!)} – '
-                    '${bookingFormatShortDate(booking.recurrenceEndDate!)}'
-              : null,
-        ),
       if (booking.notes?.trim().isNotEmpty == true)
         BookingDetailRow(label: StringConstants.notes, value: booking.notes!),
     ];
@@ -1494,8 +1345,9 @@ class _CustomerCard extends StatelessWidget {
                 Text(
                   name,
                   style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w700,
+                    color: BookingsColors.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (booking.playerPhone?.trim().isNotEmpty == true) ...[
@@ -1503,7 +1355,8 @@ class _CustomerCard extends StatelessWidget {
                   Text(
                     booking.playerPhone!,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.secondaryTextColor,
+                      color: BookingsColors.muted,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -1512,7 +1365,8 @@ class _CustomerCard extends StatelessWidget {
                   Text(
                     booking.playerEmail!,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.secondaryTextColor,
+                      color: BookingsColors.muted,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -1560,8 +1414,9 @@ class _VenueHostCard extends StatelessWidget {
                 Text(
                   name,
                   style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w700,
+                    color: BookingsColors.ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (detail.isNotEmpty) ...[
@@ -1569,7 +1424,8 @@ class _VenueHostCard extends StatelessWidget {
                   Text(
                     detail,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.secondaryTextColor,
+                      color: BookingsColors.muted,
+                      fontSize: 13,
                     ),
                   ),
                 ],
@@ -1604,21 +1460,21 @@ class _BookingChatButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: LightColor.cardColor,
+        color: BookingsColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-          side: BorderSide(color: LightColor.dividerColor),
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: BookingsColors.fieldBorder),
         ),
         child: InkWell(
           key: buttonKey,
           borderRadius: BorderRadius.circular(AppDimens.radiusX12),
           onTap: onTap,
-          child: const SizedBox(
+          child: SizedBox(
             width: AppDimens.sizeX44,
             height: AppDimens.sizeX44,
             child: Icon(
               CupertinoIcons.chat_bubble_text,
-              color: LightColor.secondaryColor,
+              color: BookingsColors.green,
               size: AppDimens.sizeX20,
             ),
           ),
@@ -1663,16 +1519,18 @@ class _PaymentCard extends StatelessWidget {
           if (paymentStatus?.isNotEmpty == true) ...[
             Row(
               children: [
-                Text(
-                  StringConstants.paymentStatus,
-                  style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.hintTextColor,
-                    fontSize: DataCardDensity.detail.labelSize,
-                    fontWeight: FontWeight.w500,
-                    height: 1.3,
+                Expanded(
+                  child: Text(
+                    StringConstants.paymentStatus,
+                    style: textTheme.bodyTextSmall?.copyWith(
+                      color: BookingsColors.muted,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      height: 1.3,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 12),
                 BookingStatusPill(
                   label: bookingTitleCase(paymentStatus!),
                   color: bookingPaymentStatusColor(paymentStatus),
@@ -1697,7 +1555,7 @@ class _PaymentCard extends StatelessWidget {
                   ? StringConstants.discountWithCode(couponCode!)
                   : StringConstants.discount,
               value: '- ${bookingCurrency(booking.discountAmount)}',
-              valueColor: LightColor.secondaryColor,
+              valueColor: BookingsColors.green,
             ),
           ],
           if (booking.taxAmount > 0) ...[
@@ -1754,7 +1612,7 @@ class _PaymentCard extends StatelessWidget {
             BookingAmountRow(
               label: StringConstants.paidAmount,
               value: bookingCurrency(paid),
-              valueColor: LightColor.secondaryColor,
+              valueColor: BookingsColors.green,
             ),
           ],
           if (outstanding > 0) ...[
@@ -1763,7 +1621,7 @@ class _PaymentCard extends StatelessWidget {
               label: StringConstants.balanceDue,
               caption: extras > 0 ? StringConstants.includesProductsSold : null,
               value: bookingCurrency(outstanding),
-              color: LightColor.warningColor,
+              color: BookingsColors.status(BookingStatus.pending).$2,
             ),
           ],
           if (booking.payments.isNotEmpty ||
@@ -1835,8 +1693,8 @@ class _PaymentsSection extends StatelessWidget {
             Text(
               StringConstants.payments,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.primaryTextColor,
-                fontSize: DataCardDensity.detail.labelSize + 1,
+                color: BookingsColors.ink,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -1845,8 +1703,8 @@ class _PaymentsSection extends StatelessWidget {
               Text(
                 StringConstants.paymentCount(payments.length),
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.hintTextColor,
-                  fontSize: DataCardDensity.detail.labelSize,
+                  color: BookingsColors.muted,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -1878,7 +1736,7 @@ class _PaymentsSection extends StatelessWidget {
                 height: 17,
                 thickness: 1,
                 indent: 42,
-                color: LightColor.dividerColor.withValues(alpha: 0.6),
+                color: BookingsColors.divider,
               ),
             _PaymentLine(payment: payments[i]),
           ],
@@ -1902,20 +1760,18 @@ class _PaymentTypeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
-    final Color accent = LightColor.secondaryColor;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.06),
+        color: BookingsColors.page,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: accent.withValues(alpha: 0.18)),
       ),
       child: Row(
         children: <Widget>[
           Icon(
             _PaymentsSection.iconOf(type),
             size: AppDimens.sizeX16,
-            color: LightColor.brandTextColor,
+            color: BookingsColors.green,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -1929,8 +1785,8 @@ class _PaymentTypeTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
-                    fontSize: DataCardDensity.detail.labelSize,
+                    color: BookingsColors.muted,
+                    fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1940,9 +1796,9 @@ class _PaymentTypeTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontSize: DataCardDensity.detail.valueSize,
-                    fontWeight: FontWeight.w800,
+                    color: BookingsColors.ink,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
@@ -1967,8 +1823,8 @@ class _PaymentLine extends StatelessWidget {
     final String? note = payment.note?.trim();
     final DateTime? at = payment.createdAt;
     final TextStyle? meta = textTheme.bodyTextSmall?.copyWith(
-      color: LightColor.hintTextColor,
-      fontSize: DataCardDensity.detail.labelSize - 0.5,
+      color: BookingsColors.muted,
+      fontSize: 12,
       fontWeight: FontWeight.w500,
       height: 1.3,
     );
@@ -1979,13 +1835,13 @@ class _PaymentLine extends StatelessWidget {
           width: 32,
           height: 32,
           decoration: BoxDecoration(
-            color: LightColor.sunkenColor,
+            color: BookingsColors.page,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             _PaymentsSection.iconOf(type),
             size: AppDimens.sizeX16,
-            color: LightColor.secondaryTextColor,
+            color: BookingsColors.muted,
           ),
         ),
         const SizedBox(width: 10),
@@ -1996,8 +1852,8 @@ class _PaymentLine extends StatelessWidget {
               Text(
                 bookingTitleCase(type),
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.primaryTextColor,
-                  fontSize: DataCardDensity.detail.valueSize,
+                  color: BookingsColors.ink,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -2022,9 +1878,9 @@ class _PaymentLine extends StatelessWidget {
             Text(
               bookingCurrency(payment.amount),
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.primaryTextColor,
-                fontSize: DataCardDensity.detail.valueSize,
-                fontWeight: FontWeight.w800,
+                color: BookingsColors.ink,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (verification != null && verification.isNotEmpty) ...<Widget>[
@@ -2047,8 +1903,8 @@ class _CardDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 14),
-      child: Divider(height: 1, color: LightColor.dividerColor),
+      padding: EdgeInsets.symmetric(vertical: 13),
+      child: Divider(height: 1, color: BookingsColors.divider),
     );
   }
 }
@@ -2090,7 +1946,8 @@ class _PaymentProofCard extends StatelessWidget {
                       ? StringConstants.submittedPaymentScreenshot
                       : StringConstants.noPaymentScreenshot,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
+                    color: BookingsColors.muted,
+                    fontSize: 13,
                   ),
                 ),
               ),
@@ -2118,7 +1975,7 @@ class _PaymentProofCard extends StatelessWidget {
             )
           else if (hasProof && proofUrl != null)
             Material(
-              color: LightColor.background,
+              color: BookingsColors.page,
               borderRadius: BorderRadius.circular(AppDimens.radiusX10),
               child: InkWell(
                 key: const Key('payment-proof-preview'),
@@ -2176,7 +2033,7 @@ class _PaymentProofCard extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(vertical: 18),
               decoration: BoxDecoration(
-                color: LightColor.background,
+                color: BookingsColors.page,
                 borderRadius: BorderRadius.circular(AppDimens.radiusX10),
               ),
               child: Text(
@@ -2184,7 +2041,8 @@ class _PaymentProofCard extends StatelessWidget {
                     ? StringConstants.screenshotUnavailable
                     : StringConstants.noScreenshotWasSubmitted,
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.secondaryTextColor,
+                  color: BookingsColors.muted,
+                  fontSize: 13,
                 ),
               ),
             ),
@@ -2193,13 +2051,14 @@ class _PaymentProofCard extends StatelessWidget {
             Text(
               payment.note!,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
+                fontSize: 13,
               ),
             ),
           ],
           if (showDecisionActions) ...[
             const SizedBox(height: 14),
-            Divider(height: 1, color: LightColor.dividerColor),
+            Divider(height: 1, color: BookingsColors.divider),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -2207,12 +2066,13 @@ class _PaymentProofCard extends StatelessWidget {
                   child: CustomButton(
                     key: const Key('proof-reject-button'),
                     text: StringConstants.reject,
-                    icon: Icons.close_rounded,
                     onPressed: isLoading ? null : onReject,
                     isOutlined: true,
-                    foregroundColor: LightColor.redColor,
-                    borderColor: LightColor.redColor,
-                    minHeight: AppDimens.sizeX38,
+                    foregroundColor: BookingsColors.ink,
+                    borderColor: BookingsColors.fieldBorder,
+                    minHeight: 44,
+                    borderRadius: 10,
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -2220,9 +2080,11 @@ class _PaymentProofCard extends StatelessWidget {
                   child: CustomButton(
                     key: const Key('proof-accept-button'),
                     text: StringConstants.accept,
-                    icon: Icons.check_rounded,
                     onPressed: isLoading ? null : onAccept,
-                    minHeight: AppDimens.sizeX38,
+                    backgroundColor: BookingsColors.greenFill,
+                    minHeight: 44,
+                    borderRadius: 10,
+                    fontSize: 14,
                   ),
                 ),
               ],
@@ -2244,7 +2106,7 @@ class _ProofFileTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
     return Material(
-      color: LightColor.background,
+      color: BookingsColors.page,
       borderRadius: BorderRadius.circular(AppDimens.radiusX10),
       child: InkWell(
         key: const Key('payment-proof-file-tile'),
@@ -2264,7 +2126,7 @@ class _ProofFileTile extends StatelessWidget {
             children: <Widget>[
               Icon(
                 Icons.description_outlined,
-                color: LightColor.secondaryColor,
+                color: BookingsColors.green,
                 size: AppDimens.sizeX24,
               ),
               const SizedBox(width: AppDimens.paddingX10),
@@ -2274,7 +2136,7 @@ class _ProofFileTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.primaryTextColor,
+                    color: BookingsColors.ink,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -2283,7 +2145,7 @@ class _ProofFileTile extends StatelessWidget {
               Text(
                 StringConstants.openAttachment,
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.secondaryColor,
+                  color: BookingsColors.green,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -2301,16 +2163,6 @@ String _paymentProofFileName(BookingPaymentModel payment, String url) {
   final String last = Uri.tryParse(candidate)?.pathSegments.lastOrNull ?? '';
   if (last.contains('.')) return last;
   return 'payment-proof-${payment.id}.jpg';
-}
-
-String _recurrenceLabel(BookingModel booking) {
-  final String type = booking.recurrenceType?.trim() ?? '';
-  final String recurrence = type.isEmpty
-      ? StringConstants.recurring
-      : bookingTitleCase(type);
-  return booking.isSeriesAnchor
-      ? StringConstants.recurrenceSeriesBooking(recurrence)
-      : recurrence;
 }
 
 String _amountInputValue(double value) {

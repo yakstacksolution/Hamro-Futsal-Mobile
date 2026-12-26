@@ -26,6 +26,9 @@ extension VendorOnboardingApiPayload on VendorOnboardingState {
       body.addAll(_fullFutsalBody(futsal));
     }
 
+    // Final once the venue is approved.
+    if (venueApproved) body.remove('venue_type_id');
+
     if (futsalId != null) {
       body['venue_id'] = futsalId;
     }
@@ -83,6 +86,7 @@ Map<String, dynamic> _futsalSubstepBody(
         case 0:
           return <String, dynamic>{
             'futsal_name': futsal.title.trim(),
+            if (futsal.venueTypeId != null) 'venue_type_id': futsal.venueTypeId,
             'registration_number': futsal.registrationNumber.trim(),
             'phone_number': futsal.phone.trim(),
             'email_address': futsal.email.trim(),
@@ -128,6 +132,7 @@ Map<String, dynamic> _futsalSubstepBody(
 Map<String, dynamic> _fullFutsalBody(FutsalDraft futsal) {
   return <String, dynamic>{
     'futsal_name': futsal.title.trim(),
+    if (futsal.venueTypeId != null) 'venue_type_id': futsal.venueTypeId,
     'registration_number': futsal.registrationNumber.trim(),
     'phone_number': futsal.phone.trim(),
     'email_address': futsal.email.trim(),

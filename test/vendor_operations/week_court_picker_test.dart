@@ -67,7 +67,7 @@ void main() {
     expect(find.text('Court 1 · Peak pricing'), findsNothing);
     expect(find.text('Dhananjay Sports Arena'), findsNothing);
     // The week's own controls lead instead.
-    expect(find.text('Sep 20 – 26, 2026'), findsOneWidget);
+    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
     expect(find.byKey(const Key('ops-week-start')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -76,7 +76,7 @@ void main() {
     await openWeek(tester, 2);
     expect(find.text('Court 1 · Peak pricing'), findsOneWidget);
     expect(find.text('Court 2 · 90-min slots'), findsOneWidget);
-    expect(find.text('Sep 20 – 26, 2026'), findsOneWidget);
+    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

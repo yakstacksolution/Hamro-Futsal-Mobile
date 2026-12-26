@@ -6,6 +6,8 @@ import 'package:hamro_futsal/core/api/api_client/api_constants.dart';
 abstract class PublicRemoteDataSource {
   Future<Result> getServices();
   Future<Result> getCourtTypes();
+  Future<Result> getVenueTypes();
+  Future<Result> getMyVenueTypes();
   Future<Result> getMatchFormats();
   Future<Result> getAmenities();
   Future<Result> getFacilities();
@@ -40,6 +42,14 @@ final class PublicRemoteDataSourceImpl extends PublicRemoteDataSource {
   @override
   Future<Result> getCourtTypes() async =>
       await Client.instance().getAuthManager().getCourtTypes();
+
+  @override
+  Future<Result> getVenueTypes() async =>
+      await Client.instance().getAuthManager().getVenueTypes();
+
+  @override
+  Future<Result> getMyVenueTypes() async =>
+      await Client.instance().getAuthManager().getMyVenueTypes();
 
   @override
   Future<Result> getMatchFormats() async =>

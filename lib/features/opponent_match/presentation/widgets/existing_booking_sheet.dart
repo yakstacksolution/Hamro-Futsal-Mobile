@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
@@ -85,7 +86,7 @@ class _ExistingBookingSheetState extends State<_ExistingBookingSheet> {
                   bottom: AppDimens.marginX20,
                 ),
                 decoration: BoxDecoration(
-                  color: LightColor.greyBorderColor,
+                  color: BookingsColors.fieldBorder,
                   borderRadius: BorderRadius.circular(AppDimens.radiusX10),
                 ),
               ),
@@ -100,15 +101,15 @@ class _ExistingBookingSheetState extends State<_ExistingBookingSheet> {
                   Text(
                     StringConstants.selectAnExistingBooking,
                     style: textTheme.bodyTextMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: LightColor.primaryTextColor,
+                      fontWeight: FontWeight.w600,
+                      color: BookingsColors.ink,
                     ),
                   ),
                   const SizedBox(height: AppDimens.paddingX4),
                   Text(
                     StringConstants.existingBookingSheetSubtitle,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.secondaryTextColor,
+                      color: BookingsColors.muted,
                     ),
                   ),
                   const SizedBox(height: AppDimens.paddingX12),
@@ -156,9 +157,11 @@ class _ExistingBookingSheetState extends State<_ExistingBookingSheet> {
                   }
                   return ListView.separated(
                     physics: const BouncingScrollPhysics(),
-                    padding: AppUtils().getPadding(
-                      symmetricHorizontal: AppDimens.paddingX16,
-                      bottom: AppDimens.paddingX24,
+                    padding: EdgeInsets.fromLTRB(
+                      AppDimens.paddingX16,
+                      0,
+                      AppDimens.paddingX16,
+                      AppDimens.paddingX24,
                     ),
                     itemCount: bookings.length,
                     separatorBuilder: (_, __) =>
@@ -185,7 +188,7 @@ class _BookingTile extends StatelessWidget {
     final textTheme = FutsalTheme.getTextTheme(context);
     final bool confirmed = booking.status == BookingStatus.confirmed;
     return Material(
-      color: LightColor.cardColor,
+      color: BookingsColors.surface,
       borderRadius: BorderRadius.circular(AppDimens.radiusX12),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppDimens.radiusX12),
@@ -194,7 +197,7 @@ class _BookingTile extends StatelessWidget {
           padding: AppUtils().getPadding(all: AppDimens.paddingX12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-            border: Border.all(color: LightColor.dividerColor),
+            border: Border.all(color: BookingsColors.cardBorder),
           ),
           child: Row(
             children: [
@@ -225,7 +228,7 @@ class _BookingTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyTextSmall?.copyWith(
-                        color: LightColor.primaryTextColor,
+                        color: BookingsColors.ink,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -233,14 +236,14 @@ class _BookingTile extends StatelessWidget {
                     Text(
                       '${OpponentFmt.shortDate(booking.date)}'
                       '${booking.displayTimeRange.isEmpty ? '' : ' · ${booking.displayTimeRange}'}',
-                      style: textTheme.bodyMiniSubTitle?.copyWith(
-                        color: LightColor.secondaryTextColor,
+                      style: textTheme.bodyTextSmall?.copyWith(
+                        color: BookingsColors.muted,
                       ),
                     ),
                     const SizedBox(height: AppDimens.sizeX2),
                     Text(
                       OpponentFmt.npr(booking.bookingTotal.round()),
-                      style: textTheme.bodyMiniSubTitle?.copyWith(
+                      style: textTheme.bodyTextSmall?.copyWith(
                         color: LightColor.secondaryColor,
                         fontWeight: FontWeight.w700,
                       ),
@@ -295,7 +298,7 @@ class _Empty extends StatelessWidget {
             Icon(
               Icons.event_busy_outlined,
               size: 36,
-              color: LightColor.hintTextColor,
+              color: BookingsColors.muted,
             ),
             const SizedBox(height: AppDimens.paddingX12),
             Text(
@@ -304,7 +307,7 @@ class _Empty extends StatelessWidget {
                   : StringConstants.noUpcomingBookingsToAttach,
               textAlign: TextAlign.center,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
                 height: 1.4,
               ),
             ),

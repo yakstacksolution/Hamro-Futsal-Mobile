@@ -205,4 +205,17 @@ void main() {
       expect(second['status'], 'confirmed');
     });
   });
+
+  test('a search is sent trimmed, and left out when empty', () {
+    const BookingListQuery query = BookingListQuery(
+      page: 1,
+      perPage: 50,
+      status: 'all',
+    );
+    expect(query.toQueryParameters().containsKey('search'), isFalse);
+    expect(
+      query.copyWith(search: ' sunita ').toQueryParameters()['search'],
+      'sunita',
+    );
+  });
 }

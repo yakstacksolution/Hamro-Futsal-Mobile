@@ -11,72 +11,6 @@ import 'package:hamro_futsal/features/bookings/domain/model/booking_date_filter.
 import 'package:hamro_futsal/features/bookings/presentation/utils/booking_search.dart';
 import 'package:intl/intl.dart';
 
-class BookingDateFilterButton extends StatelessWidget {
-  const BookingDateFilterButton({
-    super.key,
-    required this.filter,
-    required this.onTap,
-  });
-
-  final BookingDateFilter filter;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool active = filter.isActive;
-    final Color accent = LightColor.secondaryColor;
-    return Tooltip(
-      message: active
-          ? StringConstants.editDateFilter
-          : StringConstants.filterByDate,
-      child: Material(
-        color: active ? accent.withValues(alpha: 0.10) : LightColor.cardColor,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX6),
-        child: InkWell(
-          key: const Key('futsal-date-filter-button'),
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX6),
-          child: Container(
-            height: AppDimens.sizeX44,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimens.paddingX12,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppDimens.radiusX6),
-              border: Border.all(
-                color: active
-                    ? accent.withValues(alpha: 0.45)
-                    : LightColor.dividerColor,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Icon(
-                  Icons.tune_rounded,
-                  size: AppDimens.sizeX20,
-                  color: active ? accent : LightColor.secondaryTextColor,
-                ),
-                if (active) ...<Widget>[
-                  const SizedBox(width: AppDimens.paddingX6),
-                  Container(
-                    width: AppDimens.sizeX8,
-                    height: AppDimens.sizeX8,
-                    decoration: BoxDecoration(
-                      color: accent,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class BookingDateFilterStrip extends StatelessWidget {
   const BookingDateFilterStrip({
     super.key,
@@ -426,7 +360,7 @@ class _BookingDateFilterSheetState extends State<_BookingDateFilterSheet> {
                 Expanded(
                   child: _OrderButton(
                     buttonKey: const Key('date-sheet-order-newest'),
-                    label: StringConstants.newestFirst,
+                    label: StringConstants.nearestFirst,
                     icon: Icons.arrow_downward_rounded,
                     isSelected: _order == BookingDateOrder.descending,
                     onTap: () =>

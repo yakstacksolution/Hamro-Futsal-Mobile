@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,15 +6,12 @@ import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
+import 'package:hamro_futsal/features/auth/domain/otp_request_limit.dart';
 import 'package:hamro_futsal/features/auth/presentation/authentication_bloc/authentication_bloc.dart';
 import 'package:hamro_futsal/features/auth/presentation/widgets/auth_screen_frame.dart';
+import 'package:hamro_futsal/features/auth/presentation/widgets/otp_countdown.dart';
 import 'package:hamro_futsal/features/auth/presentation/widgets/otp_digit_field.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
-
-abstract final class OtpPurpose {
-  static const String registration = 'registration';
-  static const String passwordReset = 'password_reset';
-}
 
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({
@@ -35,13 +30,11 @@ class OtpVerificationScreen extends StatefulWidget {
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   static const int _otpLength = 6;
-  static const int _resendDelay = 30;
 
   late final List<TextEditingController> _controllers;
   late final List<FocusNode> _focusNodes;
-  late final ValueNotifier<int> _secondsLeftNotifier;
+  final OtpCountdown _resendCountdown = OtpCountdown();
   late final ValueNotifier<bool> _canVerifyNotifier;
-  Timer? _timer;
 
   String get _maskedEmail {
     final String email = widget.email?.trim() ?? '';
@@ -62,7 +55,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       (_) => TextEditingController(),
     );
     _focusNodes = List<FocusNode>.generate(_otpLength, (_) => FocusNode());
-    _secondsLeftNotifier = ValueNotifier<int>(_resendDelay);
     _canVerifyNotifier = ValueNotifier<bool>(false);
     for (final TextEditingController controller in _controllers) {
       controller.addListener(_updateCanVerify);
@@ -72,7 +64,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   void dispose() {
-    _timer?.cancel();
     for (final TextEditingController controller in _controllers) {
       controller.removeListener(_updateCanVerify);
       controller.dispose();
@@ -80,7 +71,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     for (final FocusNode node in _focusNodes) {
       node.dispose();
     }
-    _secondsLeftNotifier.dispose();
+    _resendCountdown.dispose();
     _canVerifyNotifier.dispose();
     super.dispose();
   }
@@ -95,17 +86,19 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   }
 
   void _startResendTimer() {
-    _timer?.cancel();
-    _secondsLeftNotifier.value = _resendDelay;
-    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      if (!mounted) return;
-      if (_secondsLeftNotifier.value <= 1) {
-        timer.cancel();
-        _secondsLeftNotifier.value = 0;
-        return;
-      }
-      _secondsLeftNotifier.value--;
-    });
+    _resendCountdown.startResendDelay(
+      email: widget.email ?? '',
+      purpose: widget.purpose,
+    );
+  }
+
+  /// Moves the countdown out to the server's wait, if it asked for one.
+  void _extendWait() {
+    final DateTime? until = OtpRequestLimit.blockedUntil(
+      email: widget.email ?? '',
+      purpose: widget.purpose,
+    );
+    if (until != null) _startResendTimer();
   }
 
   void _onOtpChanged(int index, String value) {
@@ -151,7 +144,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   }
 
   void _resendOtp() {
-    if (_secondsLeftNotifier.value > 0) return;
+    if (_resendCountdown.value > 0) return;
     final String email = widget.email?.trim() ?? '';
     if (email.isEmpty) {
       AppUtils().showSnackBar(
@@ -179,6 +172,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           previous.otpVerificationStatus != current.otpVerificationStatus ||
           previous.resendOtpStatus != current.resendOtpStatus,
       listener: (BuildContext context, AuthenticationState state) {
+        if (state.resendOtpStatus == AuthStatus.failure) _extendWait();
+
         if (state.resendOtpStatus == AuthStatus.failure &&
             state.errorMessage != null) {
           AppUtils().showSnackBar(context, MsgType.error, state.errorMessage!);
@@ -249,7 +244,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       },
       builder: (BuildContext context, AuthenticationState state) {
         return ValueListenableBuilder<int>(
-          valueListenable: _secondsLeftNotifier,
+          valueListenable: _resendCountdown,
           builder: (BuildContext context, int secondsLeft, _) {
             return ValueListenableBuilder<bool>(
               valueListenable: _canVerifyNotifier,
@@ -268,7 +263,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       state.otpVerificationStatus != AuthStatus.loading,
                   onPrimaryTap: _submit,
                   secondaryPrefixText: secondsLeft > 0
-                      ? StringConstants.resendCodeIn(secondsLeft)
+                      ? OtpCountdown.resendLabel(secondsLeft)
                       : StringConstants.didntReceiveCode,
                   secondaryActionText: secondsLeft > 0
                       ? StringConstants.wait

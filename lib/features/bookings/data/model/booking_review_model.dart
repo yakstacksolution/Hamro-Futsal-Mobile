@@ -86,7 +86,10 @@ class BookingReviewModel extends Equatable {
   static BookingReviewModel? fromResponse(dynamic payload) {
     dynamic node = payload;
     if (node is Map && node['data'] != null) node = node['data'];
-    if (node is Map && node['review'] != null) node = node['review'];
+    // A wrapper around the review, not the text the customer wrote.
+    if (node is Map && (node['review'] is Map || node['review'] is List)) {
+      node = node['review'];
+    }
     if (node is List) node = node.isEmpty ? null : node.first;
     if (node is! Map) return null;
     final BookingReviewModel parsed = BookingReviewModel.fromJson(

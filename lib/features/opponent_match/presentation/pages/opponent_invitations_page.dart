@@ -1,3 +1,5 @@
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/bloc_safe_add.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +31,8 @@ class OpponentInvitationsPage extends StatefulWidget {
 }
 
 class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
-  String? _selectedId;
+  /// The team whose "Play this team" was pressed, while the server confirms.
+  String? _confirmingId;
 
   @override
   void initState() {
@@ -66,6 +69,7 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
       icon: Icons.handshake_outlined,
     );
     if (!confirmed || !mounted) return;
+    setState(() => _confirmingId = invitation.id);
     HapticFeedback.mediumImpact();
     // `POST /auth/opponent-requests/{id}/invitations/{invitationId}/accept` —
     // the server call that locks the match in for the chosen team and closes
@@ -81,6 +85,7 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
           s.selectOpponentStatus != OpponentMatchStatus.loading,
     );
     if (!mounted) return;
+    setState(() => _confirmingId = null);
 
     if (result.selectOpponentStatus == OpponentMatchStatus.failure) {
       AppUtils().showSnackBar(
@@ -106,8 +111,11 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LightColor.background,
-      appBar: CustomAppBar(title: StringConstants.invitations),
+      backgroundColor: BookingsColors.page,
+      appBar: CustomAppBar(
+        title: StringConstants.teamsThatWantToPlay,
+        backgroundColor: BookingsColors.page,
+      ),
       body: SafeArea(
         top: false,
         child: BlocBuilder<OpponentMatchBloc, OpponentMatchState>(
@@ -133,21 +141,7 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
             }
             final List<OpponentInvitationModel> invitations =
                 request.invitations;
-            final OpponentInvitationModel? selected = _resolveSelection(
-              request,
-            );
-
             final List<Widget> intro = <Widget>[
-              OpponentGuidanceCard(
-                icon: Icons.mark_email_unread_outlined,
-                title: invitations.isEmpty
-                    ? StringConstants.waitingForInvitations
-                    : StringConstants.selectOneOpponent,
-                message: invitations.isEmpty
-                    ? StringConstants.waitingForInvitationsMessage
-                    : StringConstants.selectOneOpponentMessage,
-              ),
-              const SizedBox(height: AppDimens.paddingX16),
               _RequestStrip(request: request),
               const SizedBox(height: AppDimens.paddingX18),
             ];
@@ -158,29 +152,31 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
                       MaterialPageRoute<void>(
                         builder: (_) => BlocProvider.value(
                           value: context.read<OpponentMatchBloc>(),
-                          child: OpponentMatchDetailsPage(
-                            requestId: request.id,
+                          child: HomeHeaderTheme(
+                            child: OpponentMatchDetailsPage(
+                              requestId: request.id,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   )
-                : OpponentSectionLabel(
-                    invitations.isEmpty
-                        ? StringConstants.noInvitationsYet
-                        : StringConstants.invitationsReceived(
-                            invitations.length,
-                          ),
-                  );
+                : const SizedBox.shrink();
 
             Widget card(OpponentInvitationModel invitation) => _InvitationCard(
               invitation: invitation,
               request: request,
-              selected: invitation.id == selected?.id,
-              selectable:
+              selected: invitation.status == InvitationStatus.selected,
+              busy: _confirmingId == invitation.id,
+              // Choosing is final and one at a time: no button once a team is
+              // picked, and none to press while a choice is being confirmed.
+              canChoose:
                   !request.isMatchConfirmed &&
+                  request.selectedInvitation == null &&
                   invitation.status == InvitationStatus.pending,
-              onSelect: () => setState(() => _selectedId = invitation.id),
+              onChoose: state.isSelectingOpponent
+                  ? null
+                  : () => _confirmOpponent(request, invitation),
               onMessage: invitation.captainUserId > 0
                   ? () => ChatLauncher.startDirectUser(
                       context,
@@ -240,26 +236,6 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
               ];
             }
 
-            // Once one of the invitations is `selected` the choice is made
-            // and cannot be remade, so the footer goes away — the request's
-            // own status can lag a beat behind that, which is why the
-            // invitation is what gates it rather than [isMatchConfirmed].
-            final bool showFooter =
-                !request.isMatchConfirmed &&
-                request.selectedInvitation == null &&
-                invitations.isNotEmpty;
-            _SelectFooter footer({bool inline = false}) => _SelectFooter(
-              inline: inline,
-              enabled: selected != null && !state.isSelectingOpponent,
-              busy: state.isSelectingOpponent,
-              othersCount: request.pendingInvitations
-                  .where((i) => i.id != selected?.id)
-                  .length,
-              onConfirm: selected == null || state.isSelectingOpponent
-                  ? null
-                  : () => _confirmOpponent(request, selected),
-            );
-
             Future<void> onRefresh() async {
               _reload();
               context.read<OpponentMatchBloc>().add(
@@ -306,10 +282,7 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
                                 child: Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
-                                  children: <Widget>[
-                                    ...intro,
-                                    if (showFooter) footer(inline: true),
-                                  ],
+                                  children: <Widget>[...intro],
                                 ),
                               ),
                               const SizedBox(width: pad),
@@ -347,10 +320,11 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
                     onRefresh: onRefresh,
                     child: ListView(
                       physics: const BouncingScrollPhysics(),
-                      padding: AppUtils().getPadding(
-                        symmetricHorizontal: AppDimens.paddingX20,
-                        top: AppDimens.paddingX12,
-                        bottom: AppDimens.paddingX24,
+                      padding: EdgeInsets.fromLTRB(
+                        AppDimens.paddingX20,
+                        AppDimens.paddingX12,
+                        AppDimens.paddingX20,
+                        AppDimens.paddingX24,
                       ),
                       // Tablet: each row centred at the column width, its
                       // content still left-aligned; the list stays lazy.
@@ -374,7 +348,6 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
                     ),
                   ),
                 ),
-                if (showFooter) footer(),
               ],
             );
           },
@@ -385,16 +358,6 @@ class _OpponentInvitationsPageState extends State<OpponentInvitationsPage> {
 
   static const double _singleColumnMaxWidth = 760;
   static const double _twoColumnMaxWidth = 1200;
-
-  OpponentInvitationModel? _resolveSelection(OpponentRequestModel request) {
-    final OpponentInvitationModel? confirmed = request.selectedInvitation;
-    if (confirmed != null) return confirmed;
-    for (final i in request.invitations) {
-      if (i.id == _selectedId) return i;
-    }
-    final pending = request.pendingInvitations;
-    return pending.length == 1 ? pending.first : null;
-  }
 }
 
 class _InvitationsLoading extends StatelessWidget {
@@ -417,7 +380,7 @@ class _InvitationsLoading extends StatelessWidget {
                     width: AppDimens.sizeX40,
                     height: AppDimens.sizeX40,
                     decoration: BoxDecoration(
-                      color: LightColor.dividerColor.withValues(alpha: 0.55),
+                      color: BookingsColors.cardBorder.withValues(alpha: 0.55),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -449,9 +412,7 @@ class _InvitationsLoading extends StatelessWidget {
           ),
         Text(
           StringConstants.loadingInvitations,
-          style: textTheme.bodyMiniSubTitle?.copyWith(
-            color: LightColor.hintTextColor,
-          ),
+          style: textTheme.bodyTextSmall?.copyWith(color: BookingsColors.muted),
         ),
       ],
     );
@@ -475,7 +436,7 @@ class _LoadingBar extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: LightColor.dividerColor.withValues(alpha: 0.55),
+          color: BookingsColors.cardBorder.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(AppDimens.radiusX4),
         ),
       ),
@@ -504,8 +465,8 @@ class _RefreshingStrip extends StatelessWidget {
           const SizedBox(width: AppDimens.paddingX8),
           Text(
             StringConstants.checkingForNewInvitations,
-            style: textTheme.bodyMiniSubTitle?.copyWith(
-              color: LightColor.hintTextColor,
+            style: textTheme.bodyTextSmall?.copyWith(
+              color: BookingsColors.muted,
             ),
           ),
         ],
@@ -529,14 +490,14 @@ class _InvitationsError extends StatelessWidget {
           Icon(
             Icons.cloud_off_rounded,
             size: AppDimens.sizeX28,
-            color: LightColor.hintTextColor,
+            color: BookingsColors.muted,
           ),
           const SizedBox(height: AppDimens.paddingX10),
           Text(
             message,
             textAlign: TextAlign.center,
             style: textTheme.bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
             ),
           ),
           const SizedBox(height: AppDimens.paddingX12),
@@ -572,24 +533,21 @@ class _RequestStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w800,
+                    color: BookingsColors.ink,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-              OpponentStatusBadge(
-                status: request.status,
-                label: request.statusBadgeLabel,
-              ),
+              OpponentStatusBadge(status: request.status),
             ],
           ),
           const SizedBox(height: AppDimens.paddingX8),
           _Line(
-            icon: Icons.schedule_outlined,
-            text: [
-              OpponentFmt.friendlyDateTime(request.dateTime),
-              request.slot,
-            ].where((s) => s.isNotEmpty).join(' · '),
+            icon: Icons.event_outlined,
+            text: request.slot.isEmpty
+                ? OpponentFmt.friendlyDateTime(request.dateTime)
+                : '${OpponentFmt.friendlyDate(request.dateTime)} · '
+                      '${request.slot}',
           ),
           const SizedBox(height: AppDimens.paddingX6),
           _Line(icon: Icons.location_on_outlined, text: request.venue),
@@ -600,10 +558,9 @@ class _RequestStrip extends StatelessWidget {
                 ? StringConstants.totalLoserPaysMore(
                     OpponentFmt.npr(request.totalFee),
                   )
-                : StringConstants.totalWithYourShare(
-                    OpponentFmt.npr(request.totalFee),
+                : StringConstants.youPayOfTotal(
                     OpponentFmt.npr(request.yourShare),
-                    request.myPct!,
+                    OpponentFmt.npr(request.totalFee),
                   ),
           ),
         ],
@@ -617,16 +574,18 @@ class _InvitationCard extends StatelessWidget {
     required this.invitation,
     required this.request,
     required this.selected,
-    required this.selectable,
-    required this.onSelect,
+    required this.busy,
+    required this.canChoose,
+    required this.onChoose,
     this.onMessage,
   });
 
   final OpponentInvitationModel invitation;
   final OpponentRequestModel request;
   final bool selected;
-  final bool selectable;
-  final VoidCallback onSelect;
+  final bool busy;
+  final bool canChoose;
+  final VoidCallback? onChoose;
   final VoidCallback? onMessage;
 
   String _shareLine() {
@@ -648,7 +607,7 @@ class _InvitationCard extends StatelessWidget {
   String _metaLine() => <String>[
     if (invitation.captainName.isNotEmpty) invitation.captainName,
     if (invitation.playerCount > 0)
-      StringConstants.playersCount(invitation.playerCount),
+      StringConstants.playerCount(invitation.playerCount),
     if (invitation.respondedAt != null)
       StringConstants.answeredAt(
         OpponentFmt.friendlyDateTime(invitation.respondedAt!),
@@ -663,167 +622,114 @@ class _InvitationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = FutsalTheme.getTextTheme(context);
     final bool rejected = invitation.status == InvitationStatus.rejected;
-    return Opacity(
-      opacity: rejected ? 0.6 : 1,
+    return SizedBox(
+      width: double.infinity,
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-        child: InkWell(
-          onTap: selectable ? onSelect : null,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: AppUtils().getPadding(all: AppDimens.paddingX14),
-            decoration: BoxDecoration(
+        child: Container(
+          padding: AppUtils().getPadding(all: AppDimens.paddingX14),
+          decoration: BoxDecoration(
+            color: BookingsColors.surface,
+            borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+            border: Border.all(
               color: selected
-                  ? LightColor.secondaryColor.withValues(alpha: 0.07)
-                  : LightColor.cardColor,
-              borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-              border: Border.all(
-                color: selected
-                    ? LightColor.secondaryColor
-                    : LightColor.dividerColor,
+                  ? LightColor.secondaryColor
+                  : BookingsColors.cardBorder,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          invitation.teamName.isEmpty
+                              ? StringConstants.opponentTeam
+                              : invitation.teamName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodyTextMedium?.copyWith(
+                            color: BookingsColors.ink,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: AppDimens.sizeX2),
+                        Text(
+                          _metaLine(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodyTextSmall?.copyWith(
+                            color: BookingsColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Container(
-                      width: 42,
-                      height: 42,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: LightColor.secondaryColor.withValues(
-                          alpha: 0.12,
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          AppDimens.radiusX12,
-                        ),
-                      ),
-                      child: Text(
-                        invitation.initials,
-                        style: textTheme.bodyTextMedium?.copyWith(
-                          color: LightColor.secondaryColor,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+              const SizedBox(height: AppDimens.paddingX12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _Line(
+                      icon: Icons.payments_outlined,
+                      text: _shareLine(),
                     ),
-                    const SizedBox(width: AppDimens.paddingX12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            invitation.teamName.isEmpty
-                                ? StringConstants.opponentTeam
-                                : invitation.teamName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyTextMedium?.copyWith(
-                              color: LightColor.primaryTextColor,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: AppDimens.sizeX2),
-                          Text(
-                            _metaLine(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.bodyMiniSubTitle?.copyWith(
-                              color: LightColor.secondaryTextColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (selectable) ...<Widget>[
-                      const SizedBox(width: AppDimens.paddingX8),
-                      Icon(
-                        selected
-                            ? Icons.radio_button_checked_rounded
-                            : Icons.radio_button_off_rounded,
-                        size: AppDimens.sizeX20,
-                        color: selected
-                            ? LightColor.secondaryColor
-                            : LightColor.hintTextColor,
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: AppDimens.paddingX12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: _Line(
-                        icon: Icons.payments_outlined,
-                        text: _shareLine(),
-                      ),
-                    ),
+                  ),
+                  if (invitation.status != InvitationStatus.pending)
                     _StatusPill(status: invitation.status),
+                ],
+              ),
+              if (invitation.message.isNotEmpty) ...<Widget>[
+                const SizedBox(height: AppDimens.paddingX10),
+                Container(
+                  width: double.infinity,
+                  padding: AppUtils().getPadding(all: AppDimens.paddingX10),
+                  decoration: BoxDecoration(
+                    color: BookingsColors.page,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusX8),
+                  ),
+                  child: Text(
+                    invitation.message,
+                    style: textTheme.bodyTextSmall?.copyWith(
+                      color: BookingsColors.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+              if (canChoose || (onMessage != null && !rejected)) ...<Widget>[
+                const SizedBox(height: AppDimens.paddingX14),
+                Row(
+                  children: <Widget>[
+                    if (onMessage != null && !rejected)
+                      Expanded(
+                        child: OpponentButton(
+                          label: StringConstants.chat,
+                          outlined: true,
+                          onTap: onMessage,
+                        ),
+                      ),
+                    if (onMessage != null && !rejected && canChoose)
+                      const SizedBox(width: AppDimens.paddingX10),
+                    if (canChoose)
+                      Expanded(
+                        flex: 2,
+                        child: OpponentButton(
+                          label: StringConstants.chooseThisTeam,
+                          busy: busy,
+                          onTap: onChoose,
+                        ),
+                      ),
                   ],
                 ),
-                if (invitation.message.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AppDimens.paddingX10),
-                  Container(
-                    width: double.infinity,
-                    padding: AppUtils().getPadding(all: AppDimens.paddingX10),
-                    decoration: BoxDecoration(
-                      color: LightColor.background,
-                      borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-                    ),
-                    child: Text(
-                      invitation.message,
-                      style: textTheme.bodyMiniSubTitle?.copyWith(
-                        color: LightColor.secondaryTextColor,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
-                if (onMessage != null && !rejected) ...<Widget>[
-                  const SizedBox(height: AppDimens.paddingX10),
-                  // Talk to the captain before trusting them with the match.
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: onMessage,
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: LightColor.secondaryColor.withValues(
-                            alpha: 0.45,
-                          ),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusX10,
-                          ),
-                        ),
-                      ),
-                      icon: const Icon(
-                        Icons.chat_bubble_outline_rounded,
-                        size: AppDimens.sizeX16,
-                        color: LightColor.secondaryColor,
-                      ),
-                      label: Text(
-                        invitation.captainName.isEmpty
-                            ? StringConstants.chatWith(
-                                invitation.teamName.isEmpty
-                                    ? StringConstants.thisTeam
-                                    : invitation.teamName,
-                              )
-                            : StringConstants.chatWith(invitation.captainName),
-                        style: textTheme.bodyTextSmall?.copyWith(
-                          color: LightColor.secondaryColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -838,34 +744,13 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color fg, Color bg) = switch (status) {
-      InvitationStatus.selected => (
-        LightColor.successColor,
-        LightColor.secondaryColor.withValues(alpha: 0.10),
-      ),
-      InvitationStatus.rejected => (
-        LightColor.redColor,
-        LightColor.redLightColor,
-      ),
-      InvitationStatus.pending => (
-        LightColor.warningColor,
-        LightColor.warningLightColor,
-      ),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-      ),
-      child: Text(
-        status.label,
-        style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-          fontSize: AppDimens.fontBodySubTitle,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
-      ),
+    return OpponentDotLabel(
+      label: status.label,
+      color: switch (status) {
+        InvitationStatus.selected => LightColor.successColor,
+        InvitationStatus.rejected => LightColor.redColor,
+        InvitationStatus.pending => LightColor.warningColor,
+      },
     );
   }
 }
@@ -879,24 +764,10 @@ class _WaitingCard extends StatelessWidget {
     return OpponentCard(
       child: Column(
         children: <Widget>[
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: LightColor.secondaryColor.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.hourglass_top_rounded,
-              size: 28,
-              color: LightColor.secondaryColor,
-            ),
-          ),
-          const SizedBox(height: AppDimens.paddingX12),
           Text(
             StringConstants.waitingForTeamsToAccept,
             style: textTheme.bodyTextMedium?.copyWith(
-              color: LightColor.primaryTextColor,
+              color: BookingsColors.ink,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -905,7 +776,7 @@ class _WaitingCard extends StatelessWidget {
             StringConstants.pullDownToRefreshInvitations,
             textAlign: TextAlign.center,
             style: textTheme.bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
               height: 1.4,
             ),
           ),
@@ -933,23 +804,15 @@ class _ConfirmedBanner extends StatelessWidget {
       margin: AppUtils().getMargin(bottom: AppDimens.marginX16),
       padding: AppUtils().getPadding(all: AppDimens.paddingX14),
       decoration: BoxDecoration(
-        color: LightColor.secondaryColor.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-        border: Border.all(
-          color: LightColor.secondaryColor.withValues(alpha: 0.35),
-        ),
+        color: BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(
-                Icons.emoji_events_outlined,
-                size: AppDimens.sizeX18,
-                color: LightColor.secondaryColor,
-              ),
-              const SizedBox(width: AppDimens.paddingX8),
               Expanded(
                 child: Text(
                   opponent.isEmpty
@@ -957,7 +820,7 @@ class _ConfirmedBanner extends StatelessWidget {
                       : StringConstants.matchConfirmedWith(opponent),
                   style: textTheme.bodyTextSmall?.copyWith(
                     color: LightColor.secondaryColor,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -969,91 +832,11 @@ class _ConfirmedBanner extends StatelessWidget {
             width: double.infinity,
             child: CustomButton(
               text: StringConstants.viewMatchDetails,
-              icon: Icons.arrow_forward_rounded,
               onPressed: onOpen,
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _SelectFooter extends StatelessWidget {
-  const _SelectFooter({
-    this.inline = false,
-    required this.enabled,
-    required this.busy,
-    required this.othersCount,
-    required this.onConfirm,
-  });
-
-  final bool inline;
-
-  final bool enabled;
-
-  final bool busy;
-  final int othersCount;
-  final VoidCallback? onConfirm;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final Widget content = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        if (othersCount > 0)
-          Padding(
-            padding: AppUtils().getPadding(bottom: AppDimens.paddingX8),
-            child: Text(
-              StringConstants.confirmingRejectsOthers(othersCount),
-              textAlign: TextAlign.center,
-              style: textTheme.bodyMiniSubTitle?.copyWith(
-                color: LightColor.secondaryTextColor,
-              ),
-            ),
-          ),
-        SizedBox(
-          height: AppDimens.sizeX54,
-          width: double.infinity,
-          child: CustomButton(
-            text: StringConstants.selectThisOpponent,
-            icon: Icons.handshake_outlined,
-            isLoading: busy,
-            onPressed: enabled ? onConfirm : null,
-          ),
-        ),
-      ],
-    );
-    return Container(
-      padding: AppUtils().getPadding(all: AppDimens.paddingX16),
-      decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: inline
-            ? BorderRadius.circular(AppDimens.radiusX14)
-            : const BorderRadius.only(
-                topLeft: Radius.circular(AppDimens.radiusX20),
-                topRight: Radius.circular(AppDimens.radiusX20),
-              ),
-        border: Border.all(
-          color: LightColor.dividerColor.withValues(alpha: 0.7),
-        ),
-      ),
-      child: inline
-          ? content
-          : SafeArea(
-              top: false,
-              // Tablet: the bar spans the window but its content keeps to
-              // the page column. heightFactor 1 — a bottom bar must not fill
-              // the height it is allowed.
-              child: Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 720),
-                  child: content,
-                ),
-              ),
-            ),
     );
   }
 }
@@ -1070,13 +853,13 @@ class _Line extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(icon, size: 14, color: LightColor.hintTextColor),
+        Icon(icon, size: 14, color: BookingsColors.muted),
         const SizedBox(width: AppDimens.paddingX8),
         Expanded(
           child: Text(
             text,
             style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
               fontWeight: FontWeight.w500,
               height: 1.35,
             ),

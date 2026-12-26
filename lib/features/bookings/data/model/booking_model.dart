@@ -21,6 +21,7 @@ class BookingModel extends Equatable {
     this.playerPhone,
     this.playerEmail,
     this.futsalAddress,
+    this.venueType,
     this.bookingType,
     this.seriesParentId,
     this.isRecurring = false,
@@ -77,6 +78,15 @@ class BookingModel extends Equatable {
   final String? playerPhone;
   final String? playerEmail;
   final String? futsalAddress;
+
+  /// The kind of venue as the API names it, such as "Cricksal". Null when the
+  /// booking came without one; show [displayVenueType] instead.
+  final String? venueType;
+
+  /// Venues from before there were types are all futsal courts.
+  static const String defaultVenueType = 'Futsal';
+
+  String get displayVenueType => venueType ?? defaultVenueType;
 
   final String? bookingType;
   final int? seriesParentId;
@@ -138,6 +148,25 @@ class BookingModel extends Equatable {
   double get extraItemsTotal => extraItems.fold<double>(
     0,
     (double sum, BookingExtraItemModel e) => sum + e.totalAmount,
+  );
+
+  /// This booking with the products and money of [saved], the server's answer
+  /// to selling products on it. An answer can leave out what is known here
+  /// (the venue's address, the customer), so the rest stays as it is.
+  BookingModel withProductsFrom(BookingModel saved) => copyWith(
+    status: saved.status,
+    extraItems: saved.extraItems,
+    extraAmount: saved.extraAmount,
+    amount: saved.amount,
+    subtotal: saved.subtotal,
+    discountAmount: saved.discountAmount,
+    taxAmount: saved.taxAmount,
+    payableNow: saved.payableNow,
+    balanceDueLater: saved.balanceDueLater,
+    paidAmount: saved.paidAmount,
+    balanceDue: saved.balanceDue,
+    reportsBalanceDue: saved.reportsBalanceDue,
+    paymentStatus: saved.paymentStatus,
   );
 
   bool get totalsIncludeExtras => extraAmount > 0;
@@ -202,6 +231,12 @@ class BookingModel extends Equatable {
     return payments.first;
   }
 
+  /// A booking can be accepted only once its payment proof has been verified.
+  bool get isPaymentVerified => const <String>{
+    'accepted',
+    'verified',
+  }.contains(payment?.verificationStatus?.trim().toLowerCase());
+
   BookingModel copyWith({
     int? id,
     String? bookingRef,
@@ -220,6 +255,7 @@ class BookingModel extends Equatable {
     String? playerPhone,
     String? playerEmail,
     String? futsalAddress,
+    String? venueType,
     String? bookingType,
     int? seriesParentId,
     bool? isRecurring,
@@ -274,6 +310,7 @@ class BookingModel extends Equatable {
       playerPhone: playerPhone ?? this.playerPhone,
       playerEmail: playerEmail ?? this.playerEmail,
       futsalAddress: futsalAddress ?? this.futsalAddress,
+      venueType: venueType ?? this.venueType,
       bookingType: bookingType ?? this.bookingType,
       seriesParentId: seriesParentId ?? this.seriesParentId,
       isRecurring: isRecurring ?? this.isRecurring,
@@ -494,6 +531,11 @@ class BookingModel extends Equatable {
             venue['address'] ??
             venue['exact_location'],
       ),
+      venueType:
+          _nameOf(json['venue_type']) ??
+          _asString(json['venue_type_name']) ??
+          _nameOf(venue['venue_type']) ??
+          _asString(venue['venue_type_name']),
       bookingType: _asString(json['booking_type']),
       seriesParentId: _asInt(json['series_parent_id']),
       isRecurring: _asBool(json['is_recurring']),
@@ -561,6 +603,7 @@ class BookingModel extends Equatable {
     'player_phone': playerPhone,
     'player_email': playerEmail,
     'futsal_address': futsalAddress,
+    'venue_type_name': venueType,
     'booking_type': bookingType,
     'series_parent_id': seriesParentId,
     'is_recurring': isRecurring,
@@ -642,6 +685,7 @@ class BookingModel extends Equatable {
     playerPhone,
     playerEmail,
     futsalAddress,
+    venueType,
     bookingType,
     seriesParentId,
     isRecurring,
@@ -1056,6 +1100,10 @@ List<Map<String, dynamic>> _mapList(dynamic value) {
       .map((Map item) => Map<String, dynamic>.from(item))
       .toList(growable: false);
 }
+
+/// The name in `{id, name, ...}`, or the value itself when it is plain text.
+String? _nameOf(Object? value) =>
+    _asString(value is Map ? value['name'] ?? value['title'] : value);
 
 String? _asString(Object? value) {
   final String text = value?.toString().trim() ?? '';

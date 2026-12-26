@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
@@ -72,7 +73,7 @@ class _VenueSearchSheetState extends State<_VenueSearchSheet> {
                   bottom: AppDimens.marginX20,
                 ),
                 decoration: BoxDecoration(
-                  color: LightColor.greyBorderColor,
+                  color: BookingsColors.fieldBorder,
                   borderRadius: BorderRadius.circular(AppDimens.radiusX10),
                 ),
               ),
@@ -87,8 +88,8 @@ class _VenueSearchSheetState extends State<_VenueSearchSheet> {
                   Text(
                     StringConstants.preferredVenue,
                     style: textTheme.bodyTextMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: LightColor.primaryTextColor,
+                      fontWeight: FontWeight.w600,
+                      color: BookingsColors.ink,
                     ),
                   ),
                   const SizedBox(height: AppDimens.paddingX12),
@@ -137,20 +138,22 @@ class _VenueSearchSheetState extends State<_VenueSearchSheet> {
                       child: Text(
                         StringConstants.noVenuesMatch(_query),
                         style: textTheme.bodyTextSmall?.copyWith(
-                          color: LightColor.secondaryTextColor,
+                          color: BookingsColors.muted,
                         ),
                       ),
                     );
                   }
                   return ListView.separated(
                     physics: const BouncingScrollPhysics(),
-                    padding: AppUtils().getPadding(
-                      symmetricHorizontal: AppDimens.paddingX16,
-                      bottom: AppDimens.paddingX24,
+                    padding: EdgeInsets.fromLTRB(
+                      AppDimens.paddingX16,
+                      0,
+                      AppDimens.paddingX16,
+                      AppDimens.paddingX24,
                     ),
                     itemCount: venues.length,
                     separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: LightColor.dividerColor),
+                        Divider(height: 1, color: BookingsColors.cardBorder),
                     itemBuilder: (_, i) {
                       final venue = venues[i];
                       return ListTile(
@@ -166,7 +169,7 @@ class _VenueSearchSheetState extends State<_VenueSearchSheet> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyTextSmall?.copyWith(
-                            color: LightColor.primaryTextColor,
+                            color: BookingsColors.ink,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -176,8 +179,8 @@ class _VenueSearchSheetState extends State<_VenueSearchSheet> {
                                 venue.address!.trim(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: textTheme.bodyMiniSubTitle?.copyWith(
-                                  color: LightColor.secondaryTextColor,
+                                style: textTheme.bodyTextSmall?.copyWith(
+                                  color: BookingsColors.muted,
                                 ),
                               ),
                         onTap: () => Navigator.of(context).pop(venue),

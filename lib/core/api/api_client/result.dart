@@ -34,5 +34,8 @@ class DataError {
   final int errorCode;
   final dynamic data;
 
-  DataError(this.message, this.errorCode, this.data);
+  /// Seconds from the `Retry-After` header, when the server sent one.
+  final int? retryAfterSeconds;
+
+  DataError(this.message, this.errorCode, this.data, {this.retryAfterSeconds});
 }

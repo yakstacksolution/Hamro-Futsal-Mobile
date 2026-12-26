@@ -157,13 +157,12 @@ void main() {
       final Rect courts = tester.getRect(
         find.text(StringConstants.availableCourts),
       );
-      // Second pane. The boundary is inside the capped shell, not at the
-      // window's midpoint: the shell is centred at
-      // slotsSelectionMaxWidth wide, split 4:5 between the panes.
+      // Second pane, after the date controls. The shell is capped and centred,
+      // with the checkout card as its third pane.
       final double shellLeft =
-          (_desktopWindow.width - AppDimens.slotsSelectionMaxWidth) / 2;
+          (_desktopWindow.width - AppDimens.slotsSelectionWideMaxWidth) / 2;
       final double paneBoundary =
-          shellLeft + AppDimens.slotsSelectionMaxWidth * 4 / 9;
+          shellLeft + AppDimens.paddingX24 + AppDimens.slotsSelectionSideWidth;
       expect(courts.left, greaterThanOrEqualTo(paneBoundary));
       // High up beside the controls, not scrolled below them.
       expect(courts.top, lessThan(_desktopWindow.height / 2));

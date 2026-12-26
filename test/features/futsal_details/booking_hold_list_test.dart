@@ -133,7 +133,7 @@ const String _holdsWithItems = """
 """;
 
 void main() {
-  test('a hold request is one list item, with no booking_dates', () {
+  test('a hold request is one list item, with its date in booking_dates', () {
     const BookingHoldRequest request = BookingHoldRequest(
       venueId: 1,
       courtId: 6,
@@ -145,6 +145,7 @@ void main() {
       'venue_id': 1,
       'court_id': 6,
       'booking_date': '2026-10-02',
+      'booking_dates': <String>['2026-10-02'],
       'start_time': '18:00',
       'end_time': '19:00',
     });

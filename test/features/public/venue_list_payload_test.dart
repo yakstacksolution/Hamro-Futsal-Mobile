@@ -10,7 +10,7 @@ void main() {
 
       expect(payload['page'], 1);
       expect(payload['per_page'], kVenueListPerPage);
-      expect(kVenueListPerPage, 5);
+      expect(kVenueListPerPage, 15);
     });
 
     test('sends the origin passed by the caller', () {

@@ -214,6 +214,14 @@ class AuthManager extends ServiceManager {
     return await _apiClient.getCourtTypes();
   }
 
+  Future<Result> getVenueTypes() async {
+    return await _apiClient.getVenueTypes();
+  }
+
+  Future<Result> getMyVenueTypes() async {
+    return await _apiClient.getMyVenueTypes();
+  }
+
   Future<Result> getMatchFormats() async {
     return await _apiClient.getMatchFormats();
   }
@@ -266,8 +274,16 @@ class AuthManager extends ServiceManager {
     return await _apiClient.getExpenses(query: query);
   }
 
-  Future<Result> getProducts({required int venueId, int perPage = 15}) async {
-    return await _apiClient.getProducts(venueId: venueId, perPage: perPage);
+  Future<Result> getProducts({
+    required int venueId,
+    int perPage = 15,
+    int page = 1,
+  }) async {
+    return await _apiClient.getProducts(
+      venueId: venueId,
+      perPage: perPage,
+      page: page,
+    );
   }
 
   Future<Result> createProduct(Map<String, dynamic> data) async {
@@ -283,10 +299,6 @@ class AuthManager extends ServiceManager {
 
   Future<Result> deleteProduct({required int productId}) async {
     return await _apiClient.deleteProduct(productId: productId);
-  }
-
-  Future<Result> getVenueProducts({required int venueId}) async {
-    return await _apiClient.getVenueProducts(venueId: venueId);
   }
 
   Future<Result> addBookingProducts({

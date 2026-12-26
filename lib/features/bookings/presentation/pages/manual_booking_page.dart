@@ -16,26 +16,29 @@ import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/core/widgets/app_message_view.dart';
 import 'package:hamro_futsal/core/widgets/custom_app_bar.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
-import 'package:hamro_futsal/core/widgets/custom_checkbox.dart';
 import 'package:hamro_futsal/core/widgets/custom_dropdown_field.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
 import 'package:hamro_futsal/core/widgets/loading_widget.dart';
 import 'package:hamro_futsal/features/bookings/data/model/candidate_model.dart';
 import 'package:hamro_futsal/features/bookings/data/model/manual_booking_details.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_details_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/features/courts/data/model/venue_court_model.dart';
 import 'package:hamro_futsal/features/courts/data/repositories/venue_court_repository_impl.dart';
 import 'package:hamro_futsal/features/courts/domain/model/venue_court_purpose.dart';
 import 'package:hamro_futsal/features/courts/domain/usecase/get_venue_court_use_case.dart';
 import 'package:hamro_futsal/features/courts_details/presentation/page/court_details.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/futsal_details/data/model/slots_selection_route_args.dart';
-import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_payment_section.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
-/// Tablet: one centred, wider column. Desktop: venue and customer on the
-/// left, payment and status on the right, with the action bar under both.
+/// Tablet: one centred, wider column. Desktop: the venue on the left, the
+/// customer on the right, with the action bar under both.
 const double _kTabletMaxWidth = 720;
 const double _kDesktopMaxWidth = 1120;
 
+/// Where and for whom. The payment is asked for once the time is chosen, when
+/// what it all comes to is known.
 class ManualBookingPage extends StatefulWidget {
   const ManualBookingPage({
     super.key,
@@ -61,9 +64,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _name = TextEditingController();
   final TextEditingController _phone = TextEditingController();
-  final TextEditingController _note = TextEditingController(
-    text: StringConstants.paidAtCounter,
-  );
 
   List<VenueCourtModel> _venues = const <VenueCourtModel>[];
   VenueCourtModel? _venue;
@@ -79,13 +79,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
   String? _candidateError;
   bool _showCandidatePicker = false;
   bool _applyingCandidate = false;
-  // Cash, online, or split between them — the same payment lines as the
-  // operations panel's manual booking.
-  final ManualPaymentLines _payments = ManualPaymentLines();
-
-  /// Unticked: a free booking — created at NPR 0, nothing to collect.
-  bool _paymentEnabled = true;
-  String _bookingStatus = 'confirmed';
 
   @override
   void initState() {
@@ -135,8 +128,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
     _candidateSearchDebounce?.cancel();
     _name.dispose();
     _phone.dispose();
-    _note.dispose();
-    _payments.dispose();
     super.dispose();
   }
 
@@ -276,20 +267,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
         manualBooking: ManualBookingDetails(
           customerName: _name.text.trim(),
           customerPhone: _phone.text.trim(),
-          // Payment off: a free booking, priced at 0 and settled. Otherwise
-          // the server prices the slots.
-          totalAmount: _paymentEnabled ? null : 0,
-          paymentMethod: _payments.primaryMethod,
-          paymentType: _payments.primaryMethod,
-          paymentStatus: _paymentStatus,
-          paymentAmounts: _paymentEnabled
-              ? <String, double>{
-                  for (final line in _payments.paidLines)
-                    line.method: line.amount,
-                }
-              : const <String, double>{},
-          bookingStatus: _bookingStatus,
-          paymentNote: _note.text.trim(),
         ),
       ),
     );
@@ -298,15 +275,21 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
 
   @override
   Widget build(BuildContext context) {
+    // The bookings list's typeface and colours; [Builder] so the form's text
+    // styles are read from below them.
+    return HomeHeaderTheme(child: Builder(builder: _buildPage));
+  }
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
-      backgroundColor: LightColor.background,
-      appBar: CustomAppBar(title: StringConstants.manualBookingAndAdjustments),
+      backgroundColor: BookingsColors.page,
+      appBar: CustomAppBar(
+        title: StringConstants.newBooking,
+        backgroundColor: BookingsColors.surface,
+      ),
       bottomNavigationBar: _loading || _error != null || _venues.isEmpty
           ? null
-          : SizedBox(
-              height: kToolbarHeight + MediaQuery.of(context).padding.bottom,
-              child: _ManualBookingActionBar(onContinue: _continue),
-            ),
+          : _ManualBookingActionBar(onContinue: _continue),
       body: _loading
           // The app's loader, as on venue onboarding.
           ? Center(
@@ -347,8 +330,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
     final Widget venueCard = _sectionCard(
       context,
       title: StringConstants.venue,
-      subtitle: StringConstants.chooseWhereBookingWillBeCreated,
-      icon: Icons.stadium_outlined,
       children: <Widget>[
         CustomDropdownField<VenueCourtModel>(
           labelText: StringConstants.futsalVenue,
@@ -410,8 +391,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
     final Widget customerCard = _sectionCard(
       context,
       title: StringConstants.customerDetails,
-      subtitle: StringConstants.walkInCustomerContactInfo,
-      icon: Icons.person_outline_rounded,
       children: <Widget>[
         // Tablet's single column is wide enough to pair name and phone.
         if (context.isTabletOrWider && !context.isDesktop)
@@ -427,48 +406,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
         _candidatePicker(context),
       ],
     );
-    final Widget detailsCard = _sectionCard(
-      context,
-      title: StringConstants.bookingDetailsSentenceCase,
-      subtitle: StringConstants.setInitialPaymentAndBookingStatus,
-      icon: Icons.payments_outlined,
-      children: <Widget>[
-        _paymentToggle(context),
-        if (_paymentEnabled) ...<Widget>[
-          const SizedBox(height: AppDimens.paddingX12),
-          // The bottom sheet's payment section: cash, online
-          // or split, and the status worked out from them.
-          ManualPaymentSection(
-            payments: _payments,
-            // The slots' prices are not known here, so the
-            // payment is never shown as paid in full.
-            total: 0,
-            unpriced: true,
-            onChanged: () => setState(() {}),
-          ),
-        ],
-        _gap(),
-        _dropdown(
-          label: StringConstants.bookingStatus,
-          icon: Icons.event_available_outlined,
-          value: _bookingStatus,
-          values: const <String>['confirmed', 'pending'],
-          onChanged: (String value) => setState(() => _bookingStatus = value),
-        ),
-        _gap(),
-        CustomTextField(
-          labelText: StringConstants.paymentNote,
-          hintText: StringConstants.addPaymentRemark,
-          controller: _note,
-          icon: Icons.notes_rounded,
-          maxLines: 2,
-          isRequired: false,
-          textCapitalization: TextCapitalization.sentences,
-          ensureVisibleOnFocus: true,
-        ),
-      ],
-    );
-
     if (context.isDesktop) {
       return SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -485,7 +422,7 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _buildHeader(context),
-                const SizedBox(height: AppDimens.paddingX20),
+                _sectionGap(),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -493,17 +430,13 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                       key: const Key('manual-booking-left-column'),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          venueCard,
-                          const SizedBox(height: AppDimens.paddingX20),
-                          customerCard,
-                        ],
+                        children: <Widget>[venueCard],
                       ),
                     ),
                     const SizedBox(width: AppDimens.paddingX24),
                     Expanded(
                       key: const Key('manual-booking-right-column'),
-                      child: detailsCard,
+                      child: customerCard,
                     ),
                   ],
                 ),
@@ -526,10 +459,10 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
               AppDimens.paddingX32,
             )
           : const EdgeInsets.fromLTRB(
-              AppDimens.paddingX16,
-              AppDimens.paddingX16,
-              AppDimens.paddingX16,
-              AppDimens.paddingX20,
+              BookingDetailsSpacing.page,
+              BookingDetailsSpacing.page,
+              BookingDetailsSpacing.page,
+              BookingDetailsSpacing.sectionGap,
             ),
       children: <Widget>[
         _buildHeader(context),
@@ -537,8 +470,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
         venueCard,
         _sectionGap(),
         customerCard,
-        _sectionGap(),
-        detailsCard,
       ],
     );
     if (!tablet) return list;
@@ -550,177 +481,55 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
     );
   }
 
-  /// Nothing paid — advanced payment off (a free booking at NPR 0) or no
-  /// amount received — is `pending`. Otherwise it is worked out from the
-  /// amounts as in the operations panel: partly paid, since the slots'
-  /// prices are not known on this page.
-  String get _paymentStatus {
-    if (!_paymentEnabled || _payments.received <= 0) return 'pending';
-    return _payments.planFor(0, unpriced: true).apiStatus;
-  }
-
-  Widget _paymentToggle(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    return CustomCheckbox(
-      key: const Key('manual-booking-enable-payment'),
-      value: _paymentEnabled,
-      onChanged: (bool? v) => setState(() => _paymentEnabled = v ?? true),
-      activeColor: LightColor.secondaryColor,
-      checkColor: LightColor.inverseTextColor,
-      isExpanded: true,
-      // A little more room between the box and its title.
-      spacing: AppDimens.sizeX12,
-      labelWidget: Text(
-        StringConstants.advancedPayment,
-        style: textTheme.bodyTextMedium?.copyWith(
-          color: LightColor.primaryTextColor,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-
   Widget _buildHeader(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.paddingX14,
-        vertical: AppDimens.paddingX12,
-      ),
-      decoration: BoxDecoration(
-        color: LightColor.secondarySoft,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          Container(
-            width: AppDimens.sizeX32,
-            height: AppDimens.sizeX32,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: LightColor.secondaryColor,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '1',
-              style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.inverseTextColor,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          StringConstants.bookForCustomer,
+          style: bookingsText(
+            context,
+            size: 20,
+            color: BookingsColors.ink,
+            weight: FontWeight.w700,
+            height: 1.3,
           ),
-          const SizedBox(width: AppDimens.paddingX12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  StringConstants.enterBookingDetails,
-                  style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppDimens.paddingX2),
-                Text(
-                  StringConstants.nextSelectDateAndTimeSlot,
-                  style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AppDimens.paddingX4),
+        Text(
+          StringConstants.bookForCustomerIntro,
+          style: bookingsText(context, size: 14, color: BookingsColors.muted),
+        ),
+      ],
     );
   }
 
+  /// A heading over its card, as on the booking details page.
   Widget _sectionCard(
     BuildContext context, {
     required String title,
-    required String subtitle,
-    required IconData icon,
     required List<Widget> children,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-        border: Border.all(color: LightColor.dividerColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimens.paddingX16,
-              vertical: AppDimens.paddingX12,
-            ),
-            color: LightColor.cardColor,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Container(
-                  width: AppDimens.sizeX36,
-                  height: AppDimens.sizeX36,
-                  decoration: BoxDecoration(
-                    color: LightColor.background,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-                    border: Border.all(color: LightColor.dividerColor),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: AppDimens.sizeX18,
-                    color: LightColor.secondaryTextColor,
-                  ),
-                ),
-                const SizedBox(width: AppDimens.paddingX12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        title,
-                        style: FutsalTheme.getTextTheme(context).bodyTextMedium
-                            ?.copyWith(
-                              color: LightColor.primaryTextColor,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      const SizedBox(height: AppDimens.paddingX2),
-                      Text(
-                        subtitle,
-                        style: FutsalTheme.getTextTheme(context).bodyTextSmall
-                            ?.copyWith(
-                              color: LightColor.secondaryTextColor,
-                              height: 1.3,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        BookingSectionHeader(title: title),
+        const SizedBox(height: BookingDetailsSpacing.headerGap),
+        BookingDetailCard(
+          padding: const EdgeInsets.fromLTRB(17, 21, 17, 17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
-          Divider(height: 1, color: LightColor.dividerColor),
-          Padding(
-            padding: const EdgeInsets.all(AppDimens.paddingX16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _gap() => const SizedBox(height: AppDimens.paddingX16);
 
-  Widget _sectionGap() => const SizedBox(height: AppDimens.paddingX14);
+  Widget _sectionGap() =>
+      const SizedBox(height: BookingDetailsSpacing.sectionGap);
 
   Widget _field(
     TextEditingController controller,
@@ -760,9 +569,9 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
       padding: const EdgeInsets.only(top: AppDimens.paddingX10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: LightColor.background,
+          color: BookingsColors.page,
           borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-          border: Border.all(color: LightColor.dividerColor),
+          border: Border.all(color: BookingsColors.cardBorder),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -780,14 +589,14 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                   Icon(
                     Icons.person_search_outlined,
                     size: AppDimens.sizeX18,
-                    color: LightColor.secondaryTextColor,
+                    color: BookingsColors.muted,
                   ),
                   const SizedBox(width: AppDimens.paddingX8),
                   Expanded(
                     child: Text(
                       StringConstants.existingCandidates,
                       style: textTheme.bodyTextSmall?.copyWith(
-                        color: LightColor.primaryTextColor,
+                        color: BookingsColors.ink,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -800,7 +609,7 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                       child: Icon(
                         Icons.close_rounded,
                         size: AppDimens.sizeX18,
-                        color: LightColor.secondaryTextColor,
+                        color: BookingsColors.muted,
                       ),
                     ),
                   ),
@@ -843,7 +652,7 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                 child: Text(
                   StringConstants.noExistingCandidateFound,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
+                    color: BookingsColors.muted,
                     height: 1.3,
                   ),
                 ),
@@ -856,7 +665,7 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                   padding: EdgeInsets.zero,
                   itemCount: _candidates.length + (_candidateHasMore ? 1 : 0),
                   separatorBuilder: (_, __) =>
-                      Divider(height: 1, color: LightColor.dividerColor),
+                      Divider(height: 1, color: BookingsColors.cardBorder),
                   itemBuilder: (BuildContext context, int index) {
                     if (index >= _candidates.length) {
                       return TextButton.icon(
@@ -879,11 +688,11 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                       dense: true,
                       leading: CircleAvatar(
                         radius: 17,
-                        backgroundColor: LightColor.secondarySoft,
+                        backgroundColor: BookingsColors.segment,
                         child: Icon(
                           Icons.person_outline_rounded,
                           size: AppDimens.sizeX18,
-                          color: LightColor.secondaryColor,
+                          color: BookingsColors.muted,
                         ),
                       ),
                       title: Text(
@@ -893,7 +702,7 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodyTextSmall?.copyWith(
-                          color: LightColor.primaryTextColor,
+                          color: BookingsColors.ink,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -913,38 +722,6 @@ class _ManualBookingPageState extends State<ManualBookingPage> {
         ),
       ),
     );
-  }
-
-  Widget _dropdown({
-    required String label,
-    required IconData icon,
-    required String value,
-    required List<String> values,
-    required ValueChanged<String> onChanged,
-  }) {
-    return CustomDropdownField<String>(
-      labelText: label,
-      icon: icon,
-      initialValue: value,
-      items: values
-          .map(
-            (String item) => DropdownMenuItem<String>(
-              value: item,
-              child: Text(_displayOption(item)),
-            ),
-          )
-          .toList(),
-      onChanged: (String? item) {
-        if (item != null) onChanged(item);
-      },
-      isRequired: true,
-    );
-  }
-
-  String _displayOption(String value) {
-    final String normalized = value.replaceAll('_', ' ').trim();
-    if (normalized.isEmpty) return normalized;
-    return normalized[0].toUpperCase() + normalized.substring(1);
   }
 }
 
@@ -972,7 +749,7 @@ class _ManualBookingActionBar extends StatelessWidget {
             Icon(
               Icons.event_available_outlined,
               size: AppDimens.sizeX18,
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
             ),
             const SizedBox(width: AppDimens.paddingX8),
             Expanded(
@@ -982,17 +759,20 @@ class _ManualBookingActionBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: FutsalTheme.getTextTheme(
                   context,
-                ).bodyTextSmall?.copyWith(color: LightColor.secondaryTextColor),
+                ).bodyTextSmall?.copyWith(color: BookingsColors.muted),
               ),
             ),
             const SizedBox(width: AppDimens.paddingX16),
             SizedBox(
               width: 300,
-              height: AppDimens.sizeX46,
+              height: 48,
               child: CustomButton(
                 key: const Key('manual-booking-continue'),
                 text: StringConstants.continueToSlotSelection,
-                icon: Icons.arrow_forward_rounded,
+                backgroundColor: BookingsColors.greenFill,
+                minHeight: 48,
+                borderRadius: 10,
+                fontSize: 14,
                 onPressed: onContinue,
               ),
             ),
@@ -1006,29 +786,32 @@ class _ManualBookingActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        border: Border(top: BorderSide(color: LightColor.dividerColor)),
+        color: BookingsColors.surface,
+        border: Border(top: BorderSide(color: BookingsColors.cardBorder)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            context.isDesktop ? AppDimens.paddingX32 : AppDimens.paddingX16,
-            context.isTabletOrWider
-                ? AppDimens.paddingX12
-                : AppDimens.paddingX10,
-            context.isDesktop ? AppDimens.paddingX32 : AppDimens.paddingX16,
-            context.isTabletOrWider
-                ? AppDimens.paddingX12
-                : AppDimens.paddingX10,
+            context.isDesktop
+                ? AppDimens.paddingX32
+                : BookingDetailsSpacing.page,
+            AppDimens.paddingX12,
+            context.isDesktop
+                ? AppDimens.paddingX32
+                : BookingDetailsSpacing.page,
+            AppDimens.paddingX12,
           ),
           child: context.isTabletOrWider
               ? _wide(context)
               : SizedBox(
-                  height: AppDimens.sizeX46,
+                  height: 48,
                   child: CustomButton(
                     text: StringConstants.continueToSlotSelection,
-                    icon: Icons.arrow_forward_rounded,
+                    backgroundColor: BookingsColors.greenFill,
+                    minHeight: 48,
+                    borderRadius: 10,
+                    fontSize: 14,
                     onPressed: onContinue,
                   ),
                 ),

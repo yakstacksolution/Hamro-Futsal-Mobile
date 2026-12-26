@@ -1,8 +1,8 @@
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/bloc_safe_add.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
@@ -10,6 +10,7 @@ import 'package:hamro_futsal/core/utils/app_utils.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
 import 'package:hamro_futsal/core/widgets/custom_delete_dialog.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/message/presentation/pages/chat_launcher.dart';
 import 'package:hamro_futsal/features/opponent_match/data/model/opponent_match_model.dart';
 import 'package:hamro_futsal/features/opponent_match/data/model/opponent_request_tab.dart';
@@ -32,6 +33,14 @@ extension RequestFilterX on RequestFilter {
     RequestFilter.mine => StringConstants.myRequests,
     RequestFilter.invitations => StringConstants.invitations,
     RequestFilter.settled => StringConstants.totalSettled,
+  };
+
+  /// One plain sentence on what the section is for.
+  String get hint => switch (this) {
+    RequestFilter.open => StringConstants.opponentHintOpen,
+    RequestFilter.mine => StringConstants.opponentHintMine,
+    RequestFilter.invitations => StringConstants.opponentHintAsked,
+    RequestFilter.settled => StringConstants.opponentHintConfirmed,
   };
 
   OpponentRequestTab get tab => switch (this) {
@@ -68,8 +77,6 @@ class OpponentRequestsView extends StatefulWidget {
 class _OpponentRequestsViewState extends State<OpponentRequestsView> {
   late final PageController _pageCtrl;
 
-  final ScrollController _chipCtrl = ScrollController();
-
   RequestFilter get filter => widget.filter;
   ValueChanged<OpponentRequestModel> get onCompleteDraft =>
       widget.onCompleteDraft;
@@ -89,7 +96,6 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
     // already performed is not re-run on top of itself.
     final int target = widget.filter.index;
     if (oldWidget.filter == widget.filter) return;
-    _revealChip(target);
     if (!_pageCtrl.hasClients || _pageCtrl.page?.round() == target) return;
     _pageCtrl.animateToPage(
       target,
@@ -101,7 +107,6 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
   @override
   void dispose() {
     _pageCtrl.dispose();
-    _chipCtrl.dispose();
     super.dispose();
   }
 
@@ -109,28 +114,7 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
     final RequestFilter next = RequestFilter.values[index];
     if (next == widget.filter) return;
     widget.onFilter(next);
-    _revealChip(index);
   }
-
-  void _revealChip(int index) {
-    if (!_chipCtrl.hasClients) return;
-    // Approximate chip pitch — exact enough to bring the active one into view,
-    // and it is clamped to the strip's own extent either way.
-    const double chipExtent = 128;
-    // Leaves roughly one chip of context to the left of the active one.
-    final double target = (chipExtent * index - chipExtent).clamp(
-      0.0,
-      _chipCtrl.position.maxScrollExtent,
-    );
-    _chipCtrl.animateTo(
-      target,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOut,
-    );
-  }
-
-  int _count(OpponentMatchState state, RequestFilter f) =>
-      state.totalFor(f.tab);
 
   int _chatPeerId(OpponentRequestModel r) =>
       _isMine(r) ? r.acceptedByUserId : r.requesterUserId;
@@ -150,7 +134,9 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
                   create: (_) => AcceptOpponentRequestBloc(bloc.useCase),
                 ),
               ],
-              child: AcceptOpponentRequestPage(request: request),
+              child: HomeHeaderTheme(
+                child: AcceptOpponentRequestPage(request: request),
+              ),
             ),
           ),
         );
@@ -162,7 +148,9 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: context.read<OpponentMatchBloc>(),
-          child: OpponentInvitationsPage(requestId: request.id),
+          child: HomeHeaderTheme(
+            child: OpponentInvitationsPage(requestId: request.id),
+          ),
         ),
       ),
     );
@@ -173,7 +161,9 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: context.read<OpponentMatchBloc>(),
-          child: OpponentMatchDetailsPage(requestId: request.id),
+          child: HomeHeaderTheme(
+            child: OpponentMatchDetailsPage(requestId: request.id),
+          ),
         ),
       ),
     );
@@ -188,50 +178,20 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // const Padding(
-            //   padding: EdgeInsets.fromLTRB(
-            //     AppDimens.paddingX20,
-            //     0,
-            //     AppDimens.paddingX20,
-            //     AppDimens.paddingX10,
-            //   ),
-            //   child: OpponentGuidanceCard(
-            //     icon: Icons.sports_soccer_rounded,
-            //     title: 'Find a team or respond to a challenge',
-            //     message:
-            //         'Need Opponent shows teams you can play. My Requests shows challenges sent by your team. To accept, just choose the team that will play — the court fee is settled at the venue.',
-            //   ),
-            // ),
-            // The chips scroll horizontally, so every label keeps its natural
-            // width rather than being squeezed into a fixed share of the row.
-            SizedBox(
-              height: AppDimens.sizeX32,
-              child: ListView.separated(
-                controller: _chipCtrl,
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                // Tablet / desktop: the cards' 20px inset, so the chips start
-                // on the same edge as the cards below them.
-                padding: AppUtils().getPadding(
-                  symmetricHorizontal: context.isTabletOrWider
-                      ? AppDimens.paddingX20
-                      : AppDimens.paddingX16,
-                ),
-                itemCount: RequestFilter.values.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: AppDimens.paddingX6),
-                itemBuilder: (_, i) {
-                  final f = RequestFilter.values[i];
-                  return OpponentCountChip(
-                    label: f.label,
-                    count: _count(state, f),
-                    isSelected: f == filter,
-                    onTap: () => widget.onFilter(f),
-                  );
-                },
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimens.paddingX20,
+                AppDimens.paddingX14,
+                AppDimens.paddingX20,
+                AppDimens.paddingX12,
+              ),
+              child: Text(
+                filter.hint,
+                style: FutsalTheme.getTextTheme(
+                  context,
+                ).bodyTextSmall?.copyWith(color: BookingsColors.muted),
               ),
             ),
-            const SizedBox(height: AppDimens.paddingX10),
             Expanded(
               // One page per section, swipeable left/right. Every page is
               // built from the same state, so a section already fetched is
@@ -275,7 +235,10 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
       filter: pageFilter,
       state: state,
       child: requests.isEmpty
-          ? _EmptyRequests(filter: pageFilter)
+          ? _EmptyRequests(
+              filter: pageFilter,
+              onFindMatch: () => widget.onFilter(RequestFilter.open),
+            )
           : NotificationListener<ScrollNotification>(
               // Ask for the next page a little before the end, so the rows are
               // usually there by the time the user reaches them.
@@ -290,10 +253,13 @@ class _OpponentRequestsViewState extends State<OpponentRequestsView> {
               },
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints constraints) {
-                  final EdgeInsets padding = AppUtils().getPadding(
-                    symmetricHorizontal: AppDimens.paddingX20,
-                    top: AppDimens.paddingX2,
-                    bottom: AppDimens.paddingX50,
+                  final EdgeInsets padding = EdgeInsets.fromLTRB(
+                    // Room for the "Post a match" button to float clear of the
+                    // last card.
+                    AppDimens.paddingX20,
+                    AppDimens.paddingX2,
+                    AppDimens.paddingX20,
+                    96,
                   );
                   // Phone: one card per row. Tablet / desktop: rows of
                   // [columns] cards, still built lazily row by row.
@@ -457,14 +423,14 @@ class _MyRequestsError extends StatelessWidget {
             Icon(
               Icons.cloud_off_rounded,
               size: 40,
-              color: LightColor.hintTextColor,
+              color: BookingsColors.muted,
             ),
             const SizedBox(height: AppDimens.paddingX14),
             Text(
               message,
               textAlign: TextAlign.center,
               style: textTheme.bodyTextMedium?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
               ),
             ),
             const SizedBox(height: AppDimens.paddingX18),
@@ -598,10 +564,9 @@ class _OpponentRequestCardState extends State<OpponentRequestCard> {
 
   String _invitationsLabel(OpponentRequestModel request) {
     final int count = request.invitationCount;
-    if (count == 0) return StringConstants.awaitingInvitations;
-    return count == 1
-        ? StringConstants.reviewInvitation
-        : StringConstants.reviewInvitations(count);
+    return count == 0
+        ? StringConstants.awaitingInvitations
+        : StringConstants.teamsWantToPlayPickOne(count);
   }
 
   String _draftProgressLabel(OpponentRequestModel request) {
@@ -639,16 +604,13 @@ class _OpponentRequestCardState extends State<OpponentRequestCard> {
 
     if (request.isResultCost) {
       final int? loser = request.resolvedLoserAmount;
-      final int? pct = request.resolvedLoserPercent;
       if (loser == null) {
         // The rule is set but the server has not quantified the sides yet.
         return request.totalFee > 0
             ? StringConstants.loserPaysTotal(total)
             : StringConstants.decidedByMatchResult;
       }
-      return '${StringConstants.loserPaysAmount(OpponentFmt.npr(loser))}'
-          '${pct == null ? '' : ' ($pct%)'} · '
-          '${StringConstants.amountTotal(total)}';
+      return StringConstants.loserPaysOfTotal(OpponentFmt.npr(loser), total);
     }
 
     if (request.myPct == null) {
@@ -657,427 +619,253 @@ class _OpponentRequestCardState extends State<OpponentRequestCard> {
         total,
       );
     }
-    return StringConstants.sharePercentOfTotal(
+    return StringConstants.youPayOfTotal(
       OpponentFmt.npr(request.yourShare),
-      request.myPct!,
       total,
     );
   }
 
+  /// "Today · 6:00 PM – 7:00 PM", said once.
+  static String _whenText(OpponentRequestModel request) {
+    if (request.slot.isNotEmpty) {
+      return '${OpponentFmt.friendlyDate(request.dateTime)} · ${request.slot}';
+    }
+    return request.status.isDraft
+        ? StringConstants.kickOffTimeNotSetYet
+        : OpponentFmt.friendlyDateTime(request.dateTime);
+  }
+
+  /// A confirmed match names both teams; anything else names who posted it.
+  static String _titleText(OpponentRequestModel request) {
+    if (!request.isMatchConfirmed) return request.team;
+    final String opponent =
+        request.selectedInvitation?.teamName.trim().isNotEmpty == true
+        ? request.selectedInvitation!.teamName.trim()
+        : request.acceptedByTeamName;
+    return opponent.isEmpty
+        ? request.team
+        : '${request.team} ${StringConstants.versusAbbr.toLowerCase()} '
+              '$opponent';
+  }
+
+  /// The single next thing to do, or a line saying what is being waited for.
+  Widget _footer(BuildContext context, OpponentRequestModel request) {
+    final bool mine = _isMine(request);
+    Widget row(Widget primary) => Row(
+      children: <Widget>[
+        Expanded(child: primary),
+        const SizedBox(width: AppDimens.paddingX8),
+        _DeleteButton(onTap: () => _confirmDelete(context)),
+      ],
+    );
+
+    if (request.status.isDraft) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _FooterNote(label: _draftProgressLabel(request)),
+          const SizedBox(height: AppDimens.paddingX8),
+          row(
+            _ActionButton(
+              label: StringConstants.finishAndPost,
+              onTap: widget.onComplete,
+            ),
+          ),
+        ],
+      );
+    }
+    if (request.status.isAwaitingApproval) {
+      return row(
+        _FooterNote(label: StringConstants.submittedWaitingForApproval),
+      );
+    }
+    // Both teams open the same confirmed-match view (fixture, venue, chat).
+    if (widget.settled || request.isMatchConfirmed) {
+      return _ActionButton(
+        label: StringConstants.viewMatchDetailsTitle,
+        onTap: widget.onMatchDetails,
+      );
+    }
+    if (request.status == RequestStatus.expired) {
+      return _FooterNote(label: StringConstants.closedAcceptWindowExpired);
+    }
+    if (request.status == RequestStatus.invitationSent) {
+      return mine
+          ? _ActionButton(
+              label: _invitationsLabel(request),
+              onTap: widget.onInvitations,
+            )
+          : _FooterNote(label: StringConstants.acceptanceSentWaitingForPick);
+    }
+    // There is no decline: a match the user does not want is left alone, and
+    // its countdown closes it.
+    if (request.status.isOpen) {
+      return _ActionButton(
+        label: StringConstants.acceptRequestTitle,
+        onTap: widget.onAccept,
+      );
+    }
+    if (request.status == RequestStatus.sent) {
+      return row(
+        _ActionButton(
+          label: _invitationsLabel(request),
+          quiet: request.invitationCount == 0,
+          onTap: widget.onInvitations,
+        ),
+      );
+    }
+    return _FooterNote(label: request.status.label);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
     final request = widget.request;
-    final emphasised = request.status == RequestStatus.fresh;
-    final isExpired = request.status == RequestStatus.expired;
+    final bool mine = _isMine(request);
     final showCountdown = _hasCountdown && _remaining.inSeconds > 0;
-    final urgent = showCountdown && _remaining.inMinutes < 5;
-
-    final isDraft = request.status.isDraft;
-
-    final String priceText = _priceText(request, isDraft: isDraft);
+    final bool canJoin = !mine && request.status.isOpen;
 
     return Material(
-      color: LightColor.cardColor,
-      borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-      child: InkWell(
+      color: BookingsColors.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-        // Tapping follows the request's stage: the confirmed match, or the
-        // invitations I still have to choose between.
-        // A draft has no invitations and no match yet — tapping it picks the
-        // wizard back up instead.
+        side: BorderSide(color: BookingsColors.cardBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        // The card does what its button does.
         onTap: request.isMatchConfirmed
             ? widget.onMatchDetails
-            : isDraft
+            : request.status.isDraft
             ? widget.onComplete
             : request.status.isAwaitingApproval
             ? null
-            : _isMine(request)
+            : mine
             ? widget.onInvitations
+            : canJoin
+            ? widget.onAccept
             : null,
         onLongPress: () => _confirmDelete(context),
-        child: Container(
-          decoration: BoxDecoration(
-            color: LightColor.cardColor,
-            borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-            border: Border.all(
-              color: emphasised
-                  ? LightColor.secondaryColor.withValues(alpha: 0.35)
-                  : LightColor.dividerColor,
-              width: 1,
-            ),
-            // Fresh requests glow softly in the brand green — same accent
-            // language as the segmented tab bar indicator.
-            boxShadow: [
-              BoxShadow(
-                color: emphasised
-                    ? LightColor.secondaryColor.withValues(alpha: 0.12)
-                    : LightColor.shadowColor,
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.fromLTRB(
-            AppDimens.paddingX14,
-            AppDimens.paddingX14,
-            AppDimens.paddingX14,
-            AppDimens.paddingX8,
-          ),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             // A grid row stretches its cards to the tallest one; the actions
             // then stay on the bottom edge, level across the row. A lone
             // card (phone) has no spare height, so nothing moves.
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+            children: <Widget>[
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              LightColor.secondaryColor.withValues(alpha: 0.18),
-                              LightColor.secondaryColor.withValues(alpha: 0.06),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            AppDimens.radiusX12,
-                          ),
-                          border: Border.all(
-                            color: LightColor.secondaryColor.withValues(
-                              alpha: 0.12,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          request.initials,
-                          style: textTheme.bodyTextMedium?.copyWith(
-                            color: LightColor.secondaryColor,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppDimens.paddingX12),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
+                          children: <Widget>[
                             Text(
-                              request.team,
-                              maxLines: 1,
+                              _titleText(request),
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodyTextMedium?.copyWith(
-                                fontWeight: emphasised
-                                    ? FontWeight.w700
-                                    : FontWeight.w600,
-                                color: LightColor.primaryTextColor,
+                              style: bookingsText(
+                                context,
+                                size: 17,
+                                color: BookingsColors.ink,
+                                weight: FontWeight.w600,
+                                height: 1.3,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.access_time_rounded,
-                                  size: 9,
-                                  color: LightColor.hintTextColor,
+                            if (request.summary.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 2),
+                              Text(
+                                request.summary,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: bookingsText(
+                                  context,
+                                  size: 14,
+                                  color: BookingsColors.muted,
                                 ),
-                                const SizedBox(width: AppDimens.paddingX4),
-                                Flexible(
-                                  child: Text(
-                                    '${OpponentFmt.friendlyDateTime(request.dateTime)} · ${request.summary}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.bodyTextSmall?.copyWith(
-                                      color: LightColor.hintTextColor,
-                                      fontSize: AppDimens.fontBodySubTitle,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppDimens.paddingX8),
-                      if (widget.onMessage != null) ...[
-                        _MessageIconButton(onTap: widget.onMessage!),
-                        const SizedBox(width: AppDimens.paddingX6),
+                      // The section already says where another team's match
+                      // stands; only my own posts differ from one another.
+                      if (mine && !widget.settled) ...<Widget>[
+                        const SizedBox(width: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: OpponentStatusBadge(status: request.status),
+                        ),
                       ],
-                      OpponentStatusBadge(
-                        status: request.status,
-                        label: request.statusBadgeLabel,
-                      ),
+                      if (widget.onMessage != null) ...<Widget>[
+                        const SizedBox(width: 8),
+                        _MessageIconButton(onTap: widget.onMessage!),
+                      ],
                     ],
                   ),
-                  if (showCountdown) ...[
-                    const SizedBox(height: AppDimens.paddingX10),
-                    OpponentCountdownPill(
-                      value: OpponentFmt.countdown(_remaining),
-                      urgent: urgent,
+                  const SizedBox(height: 14),
+                  Text(
+                    _whenText(request),
+                    style: bookingsText(
+                      context,
+                      size: 15,
+                      color: BookingsColors.ink,
+                      weight: FontWeight.w600,
                     ),
-                  ],
-                  const SizedBox(height: AppDimens.paddingX12),
-                  // A draft may not have reached the venue step yet, so the slot
-                  // and venue rows carry a "still to do" placeholder instead of
-                  // rendering blank.
-                  _InfoMini(
-                    icon: Icons.event_outlined,
-                    label: request.slot.isNotEmpty
-                        ? request.slot
-                        : StringConstants.kickOffTimeNotSetYet,
                   ),
-                  const SizedBox(height: AppDimens.paddingX6),
-                  _InfoMini(
-                    icon: Icons.location_on_outlined,
-                    label: request.venue.isNotEmpty
+                  const SizedBox(height: 2),
+                  Text(
+                    request.venue.isNotEmpty
                         ? request.venue
                         : StringConstants.venueNotChosenYet,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: bookingsText(
+                      context,
+                      size: 14,
+                      color: BookingsColors.muted,
+                    ),
                   ),
-                  const SizedBox(height: AppDimens.paddingX6),
-                  _InfoMini(
-                    icon: Icons.payments_outlined,
-                    label: priceText,
-                    emphasised: true,
+                  const SizedBox(height: 14),
+                  Divider(height: 1, color: BookingsColors.divider),
+                  const SizedBox(height: 12),
+                  Text(
+                    _priceText(request, isDraft: request.status.isDraft),
+                    style: bookingsText(
+                      context,
+                      size: 14,
+                      color: BookingsColors.ink,
+                      weight: FontWeight.w500,
+                    ),
                   ),
-                  if (_isMine(request) &&
-                      !isDraft &&
-                      request.invitationCount > 0) ...[
-                    const SizedBox(height: AppDimens.paddingX6),
-                    _InfoMini(
-                      icon: Icons.groups_2_outlined,
-                      label: request.isMatchConfirmed
-                          ? StringConstants.opponentNamed(
-                              request.selectedInvitation?.teamName ??
-                                  request.acceptedByTeamName,
-                            )
-                          : StringConstants.teamsWantToPlayPickOne(
-                              request.invitationCount,
-                            ),
-                      emphasised: true,
+                  if (showCountdown) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${StringConstants.acceptWithin} '
+                      '${OpponentFmt.countdown(_remaining)}',
+                      style:
+                          bookingsText(
+                            context,
+                            size: 14,
+                            color: _remaining.inMinutes < 5
+                                ? LightColor.redColor
+                                : BookingsColors.muted,
+                          ).copyWith(
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                     ),
                   ],
                 ],
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppDimens.paddingX12),
-                  if (isDraft) ...[
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: LightColor.dividerColor,
-                    ),
-                    _FooterNote(
-                      icon: Icons.edit_note_rounded,
-                      label: _draftProgressLabel(request),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX6,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: _ActionButton(
-                              icon: Icons.edit_note_rounded,
-                              label: StringConstants.completeSetup,
-                              foreground: LightColor.inverseTextColor,
-                              background: LightColor.secondaryColor,
-                              glow: true,
-                              onTap: widget.onComplete,
-                            ),
-                          ),
-                          const SizedBox(width: AppDimens.paddingX8),
-                          Expanded(
-                            child: _ActionButton(
-                              icon: Icons.delete_outline_rounded,
-                              label: StringConstants.remove,
-                              foreground: LightColor.redColor,
-                              background: LightColor.redLightColor,
-                              onTap: () => _confirmDelete(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ] else if (request.status.isAwaitingApproval) ...[
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: LightColor.dividerColor,
-                    ),
-                    _FooterNote(
-                      icon: Icons.hourglass_top_rounded,
-                      label: StringConstants.submittedWaitingForApproval,
-                      color: LightColor.warningColor,
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX6,
-                      ),
-                      child: _ActionButton(
-                        icon: Icons.delete_outline_rounded,
-                        label: StringConstants.remove,
-                        foreground: LightColor.redColor,
-                        background: LightColor.redLightColor,
-                        onTap: () => _confirmDelete(context),
-                      ),
-                    ),
-                  ] else if (widget.settled) ...[
-                    // Nothing left to decide on a settled row — the only thing the
-                    // card can still do is open the match.
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX6,
-                      ),
-                      child: _ActionButton(
-                        icon: Icons.emoji_events_outlined,
-                        label: StringConstants.viewMatchDetailsTitle,
-                        foreground: LightColor.inverseTextColor,
-                        background: LightColor.secondaryColor,
-                        glow: true,
-                        onTap: widget.onMatchDetails,
-                      ),
-                    ),
-                  ] else if (isExpired) ...[
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: LightColor.dividerColor,
-                    ),
-                    _FooterNote(
-                      icon: Icons.hourglass_disabled_rounded,
-                      label: StringConstants.closedAcceptWindowExpired,
-                    ),
-                  ] else if (request.isMatchConfirmed)
-                    // Match created & venue linked — both teams open the same
-                    // confirmed-match view (fixture, venue, chat room).
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX6,
-                      ),
-                      child: _ActionButton(
-                        icon: Icons.emoji_events_outlined,
-                        label: StringConstants.viewMatchDetailsTitle,
-                        foreground: LightColor.inverseTextColor,
-                        background: LightColor.secondaryColor,
-                        glow: true,
-                        onTap: widget.onMatchDetails,
-                      ),
-                    )
-                  else if (request.status == RequestStatus.invitationSent) ...[
-                    if (_isMine(request))
-                      // A team accepted: review the invitation(s) and select the
-                      // opponent.
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          bottom: AppDimens.paddingX6,
-                        ),
-                        child: _ActionButton(
-                          icon: Icons.mark_email_unread_outlined,
-                          label: _invitationsLabel(request),
-                          foreground: LightColor.inverseTextColor,
-                          background: LightColor.secondaryColor,
-                          glow: true,
-                          onTap: widget.onInvitations,
-                        ),
-                      )
-                    else ...[
-                      Divider(
-                        height: 1,
-                        thickness: 1,
-                        color: LightColor.dividerColor,
-                      ),
-                      _FooterNote(
-                        icon: Icons.hourglass_top_rounded,
-                        label: StringConstants.acceptanceSentWaitingForPick,
-                        color: LightColor.secondaryColor,
-                      ),
-                    ],
-                  ] else if (request.status.isOpen)
-                    // Accept → choose my team and send the acceptance. There is no
-                    // decline: a request the user does not want is simply left
-                    // alone, and its countdown closes it if nobody replies.
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX6,
-                      ),
-                      child: _ActionButton(
-                        icon: Icons.handshake_outlined,
-                        label: StringConstants.acceptRequestTitle,
-                        foreground: LightColor.inverseTextColor,
-                        background: LightColor.secondaryColor,
-                        glow: true,
-                        onTap: widget.onAccept,
-                      ),
-                    )
-                  else if (request.status == RequestStatus.sent)
-                    // My published request: visible to eligible teams. Review the
-                    // invitations as they arrive; removable until one is picked.
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX6,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: _ActionButton(
-                              icon: Icons.mark_email_unread_outlined,
-                              label: _invitationsLabel(request),
-                              foreground: request.invitationCount == 0
-                                  ? LightColor.secondaryColor
-                                  : LightColor.inverseTextColor,
-                              background: request.invitationCount == 0
-                                  ? LightColor.secondaryColor.withValues(
-                                      alpha: 0.10,
-                                    )
-                                  : LightColor.secondaryColor,
-                              glow: request.invitationCount > 0,
-                              onTap: widget.onInvitations,
-                            ),
-                          ),
-                          const SizedBox(width: AppDimens.paddingX8),
-                          Expanded(
-                            child: _ActionButton(
-                              icon: Icons.delete_outline_rounded,
-                              label: StringConstants.remove,
-                              foreground: LightColor.redColor,
-                              background: LightColor.redLightColor,
-                              onTap: () => _confirmDelete(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  else ...[
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      color: LightColor.dividerColor,
-                    ),
-                    _FooterNote(
-                      icon: switch (request.status) {
-                        RequestStatus.accepted => Icons.check_circle_rounded,
-                        RequestStatus.rejected => Icons.cancel_outlined,
-                        _ => Icons.outgoing_mail,
-                      },
-                      label: request.status.label,
-                    ),
-                  ],
-                ],
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: _footer(context, request),
               ),
             ],
           ),
@@ -1088,35 +876,17 @@ class _OpponentRequestCardState extends State<OpponentRequestCard> {
 }
 
 class _FooterNote extends StatelessWidget {
-  const _FooterNote({required this.icon, required this.label, this.color});
+  const _FooterNote({required this.label});
 
-  final IconData icon;
   final String label;
-  final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final Color fg = color ?? LightColor.hintTextColor;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: AppDimens.sizeX16, color: fg),
-          const SizedBox(width: AppDimens.paddingX6),
-          Flexible(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: FutsalTheme.getTextTheme(
-                context,
-              ).bodyTextSmall?.copyWith(color: fg, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    label,
+    style: FutsalTheme.getTextTheme(
+      context,
+    ).bodyTextSmall?.copyWith(color: BookingsColors.muted, height: 1.35),
+  );
 }
 
 class _MessageIconButton extends StatelessWidget {
@@ -1125,147 +895,60 @@ class _MessageIconButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: LightColor.secondaryColor.withValues(alpha: 0.08),
-      shape: const CircleBorder(),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: const Padding(
-          padding: EdgeInsets.all(AppDimens.paddingX6),
-          child: Icon(
-            Icons.chat_bubble_outline_rounded,
-            size: AppDimens.sizeX16,
-            color: LightColor.secondaryColor,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onTap,
+    tooltip: StringConstants.chat,
+    padding: EdgeInsets.zero,
+    alignment: Alignment.topRight,
+    constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+    icon: const Icon(
+      Icons.chat_bubble_outline_rounded,
+      size: AppDimens.sizeX20,
+      color: LightColor.secondaryColor,
+    ),
+  );
 }
 
-class _InfoMini extends StatelessWidget {
-  const _InfoMini({
-    required this.icon,
-    required this.label,
-    this.emphasised = false,
-  });
+class _DeleteButton extends StatelessWidget {
+  const _DeleteButton({required this.onTap});
 
-  final IconData icon;
-  final String label;
-  final bool emphasised;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final color = emphasised
-        ? LightColor.primaryTextColor
-        : LightColor.secondaryTextColor;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          size: 14,
-          color: emphasised
-              ? LightColor.secondaryColor
-              : LightColor.hintTextColor,
-        ),
-        const SizedBox(width: AppDimens.paddingX8),
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyTextSmall?.copyWith(
-              color: color,
-              fontWeight: emphasised ? FontWeight.w700 : FontWeight.w500,
-              height: 1.35,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onTap,
+    tooltip: StringConstants.delete,
+    icon: Icon(
+      Icons.delete_outline_rounded,
+      size: 22,
+      color: BookingsColors.muted,
+    ),
+  );
 }
 
 class _ActionButton extends StatelessWidget {
   const _ActionButton({
-    required this.icon,
     required this.label,
-    required this.foreground,
-    required this.background,
     required this.onTap,
-    this.glow = false,
+    this.quiet = false,
   });
 
-  final IconData icon;
   final String label;
-  final Color foreground;
-  final Color background;
   final VoidCallback onTap;
-  final bool glow;
+
+  /// Nothing to act on yet: outlined instead of filled.
+  final bool quiet;
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-        boxShadow: glow
-            ? [
-                BoxShadow(
-                  color: background.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ]
-            : null,
-      ),
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-          child: Container(
-            height: AppDimens.sizeX40,
-            alignment: Alignment.center,
-            // The label has to survive a narrow half-width slot and large
-            // system font scales, so it shrinks and ellipsises instead of
-            // overflowing the button.
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: AppDimens.sizeX16, color: foreground),
-                const SizedBox(width: AppDimens.paddingX6),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    softWrap: false,
-                    style: textTheme.bodyTextSmall?.copyWith(
-                      color: foreground,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      OpponentButton(label: label, onTap: onTap, outlined: quiet);
 }
 
 class _EmptyRequests extends StatelessWidget {
-  const _EmptyRequests({required this.filter});
+  const _EmptyRequests({required this.filter, required this.onFindMatch});
 
   final RequestFilter filter;
+  final VoidCallback onFindMatch;
 
   @override
   Widget build(BuildContext context) {
@@ -1295,25 +978,13 @@ class _EmptyRequests extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: LightColor.secondaryColor.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.shield_outlined,
-                size: 32,
-                color: LightColor.secondaryColor.withValues(alpha: 0.7),
-              ),
-            ),
-            const SizedBox(height: AppDimens.paddingX14),
             Text(
               title,
-              style: textTheme.bodyTextMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: LightColor.primaryTextColor,
+              style: bookingsText(
+                context,
+                size: 17,
+                color: BookingsColors.ink,
+                weight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: AppDimens.paddingX6),
@@ -1321,9 +992,23 @@ class _EmptyRequests extends StatelessWidget {
               body,
               textAlign: TextAlign.center,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
               ),
             ),
+            // "Post a match" already floats over every section; these two also
+            // need a way to the matches that can be joined.
+            if (filter == RequestFilter.invitations ||
+                filter == RequestFilter.settled) ...<Widget>[
+              const SizedBox(height: AppDimens.paddingX18),
+              SizedBox(
+                width: 220,
+                child: _ActionButton(
+                  label: StringConstants.seeOpenMatches,
+                  quiet: true,
+                  onTap: onFindMatch,
+                ),
+              ),
+            ],
           ],
         ),
       ),

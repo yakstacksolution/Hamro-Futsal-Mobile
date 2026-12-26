@@ -33,6 +33,10 @@ jobs:
       - name: Secret scan
         run: dart run tool/secret_scan.dart
 
+      # The real ones are git-ignored; nothing here talks to a server.
+      - name: Prepare placeholder config
+        run: dart tool/prepare_app_config.dart --placeholders
+
       - name: Install dependencies
         run: flutter pub get
 

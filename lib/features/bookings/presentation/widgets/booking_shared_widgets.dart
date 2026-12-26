@@ -350,16 +350,22 @@ class BookingEmptyView extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.action,
   });
   final IconData icon;
   final String title;
   final String subtitle;
 
+  /// What can be done about it, below.
+  final Widget? action;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = FutsalTheme.getTextTheme(context);
     return Center(
-      child: Padding(
+      // The keyboard can leave less height than this needs.
+      child: SingleChildScrollView(
+        primary: false,
         padding: AppUtils().getPadding(all: AppDimens.paddingX32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -393,6 +399,10 @@ class BookingEmptyView extends StatelessWidget {
                 color: LightColor.secondaryTextColor,
               ),
             ),
+            if (action case final Widget action) ...<Widget>[
+              const SizedBox(height: AppDimens.paddingX12),
+              action,
+            ],
           ],
         ),
       ),
@@ -471,13 +481,18 @@ class BookingCard extends StatelessWidget {
 
     // The booking type has its own cell in the grid below, so it is not also
     // a badge — one fact, one place on the card.
+    final String venueType =
+        '${StringConstants.venueType}: ${booking.displayVenueType}';
     final List<Widget> badges = <Widget>[
+      BookingInfoChip(
+        icon: Icons.stadium_outlined,
+        label: venueType,
+        color: LightColor.brandTextColor,
+      ),
       if (booking.isRecurring)
         BookingInfoChip(
           icon: Icons.repeat_rounded,
-          label: StringConstants.typedBooking(
-            _capitalize(booking.recurrenceType ?? StringConstants.recurring),
-          ),
+          label: StringConstants.typedBooking(bookingRecurrenceLabel(booking)),
           color: LightColor.purpleColor,
         ),
     ];
@@ -591,6 +606,7 @@ class BookingCard extends StatelessWidget {
         if (booking.bookingRef.isNotEmpty) booking.bookingRef,
         if (bookingType != null && bookingType.isNotEmpty)
           '${StringConstants.type} $bookingType',
+        venueType,
         if (booking.createdAt != null)
           '${StringConstants.bookedOn} '
               '${DateFmt.dateTime(booking.createdAt!)}',
@@ -755,10 +771,4 @@ class BookingCard extends StatelessWidget {
       'offline',
     }.contains(type?.trim().toLowerCase() ?? '');
   }
-}
-
-String _capitalize(String value) {
-  final String text = value.trim();
-  if (text.isEmpty) return text;
-  return text[0].toUpperCase() + text.substring(1).toLowerCase();
 }

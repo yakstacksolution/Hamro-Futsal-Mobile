@@ -17,19 +17,33 @@ import 'package:hamro_futsal/features/bookings/domain/model/booking_date_filter.
 import 'package:hamro_futsal/features/bookings/presentation/utils/booking_search.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_date_filter_widgets.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/page/dashboard_screen.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_search_field.dart';
 import 'package:hamro_futsal/features/profile/presentation/profile_bloc/profile_bloc.dart';
+import 'package:hamro_futsal/features/public/data/model/public_option_model.dart';
+import 'package:hamro_futsal/features/public/data/repositories/public_repository_impl.dart';
+import 'package:hamro_futsal/features/public/domain/repository/public_repository.dart';
+import 'package:hamro_futsal/features/public/domain/usecase/get_court_options_use_case.dart';
+import 'package:hamro_futsal/features/public/presentation/bloc/venue_types/venue_types_cubit.dart';
+import 'package:hamro_futsal/features/public/presentation/widgets/venue_type_icon.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_shared_widgets.dart';
 import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_status_page.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_header.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 
 enum _BookingTab { futsal, mine }
 
 class BookingsPage extends StatelessWidget {
-  const BookingsPage({super.key, this.repository});
+  const BookingsPage({super.key, this.repository, this.optionsRepository});
 
   /// Where the lists come from; the live API unless a test supplies one.
   @visibleForTesting
   final BookingRepository? repository;
+
+  /// Where the vendor's venue types come from, likewise.
+  @visibleForTesting
+  final PublicRepository? optionsRepository;
 
   static final ValueNotifier<BookingListKind?> requestedList =
       ValueNotifier<BookingListKind?>(null);
@@ -61,16 +75,35 @@ class BookingsPage extends StatelessWidget {
         child: CircularProgressIndicator(color: LightColor.secondaryColor),
       );
     }
-    final bool isCandidate = role == 'candidate';
+    // Anyone but a vendor is a player, as on the home and profile pages: only
+    // their own bookings, with no lists to switch between.
+    final bool isCandidate = role != 'vendor';
 
-    return BlocProvider<BookingBloc>(
-      create: (_) =>
-          BookingBloc(GetBookingsUseCase(repository ?? BookingRepositoryImpl()))
-            ..add(
-              isCandidate
-                  ? const FetchMyBookingsEvent()
-                  : const FetchFutsalBookingsEvent(),
-            ),
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<BookingBloc>(
+          create: (_) =>
+              BookingBloc(
+                GetBookingsUseCase(repository ?? BookingRepositoryImpl()),
+              )..add(
+                isCandidate
+                    ? const FetchMyBookingsEvent()
+                    : const FetchFutsalBookingsEvent(),
+              ),
+        ),
+        // Players have no venues, so theirs is never loaded.
+        BlocProvider<VenueTypesCubit>(
+          create: (_) {
+            final VenueTypesCubit cubit = VenueTypesCubit.mine(
+              GetCourtOptionsUseCase(
+                optionsRepository ?? PublicRepositoryImpl(),
+              ),
+            );
+            if (!isCandidate) cubit.load();
+            return cubit;
+          },
+        ),
+      ],
       child: _BookingsView(isCandidate: isCandidate),
     );
   }
@@ -105,10 +138,16 @@ class _BookingsViewState extends State<_BookingsView>
       ValueNotifier<BookingStatusFilter>(BookingStatusFilter.all);
   late final PageController _futsalPageCtrl = PageController();
   late final PageController _myPageCtrl = PageController();
-  final ScrollController _chipCtrl = ScrollController();
+
+  /// How long typing must rest before the server is asked.
+  static const Duration _searchAfter = Duration(seconds: 3);
+
+  /// What is here already narrows sooner than that.
+  static const Duration _narrowAfter = Duration(milliseconds: 300);
   Timer? _searchDebounce;
-  // Newest bookings first — the most recent activity is what vendors and
-  // players look for when they open the list.
+  Timer? _narrowDebounce;
+  // Nearest first: what is played next is what vendors and players look for
+  // when they open the list.
   BookingDateOrder _dateOrder = BookingDateOrder.descending;
 
   // A date filter per list. One value covers day, month and range — see
@@ -123,15 +162,9 @@ class _BookingsViewState extends State<_BookingsView>
   BookingDateFilter _myDateFilter = const BookingDateFilter.all();
   final TextEditingController _futsalSearchController = TextEditingController();
   final TextEditingController _mySearchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
 
-  static const List<BookingStatusFilter> _visibleFilters =
-      <BookingStatusFilter>[
-        BookingStatusFilter.all,
-        BookingStatusFilter.pending,
-        BookingStatusFilter.confirmed,
-        BookingStatusFilter.completed,
-        BookingStatusFilter.cancelled,
-      ];
+  static const List<BookingStatusFilter> _visibleFilters = kBookingStatusTabs;
 
   static String _filterLabel(BookingStatusFilter filter) => switch (filter) {
     BookingStatusFilter.all => StringConstants.all,
@@ -144,8 +177,6 @@ class _BookingsViewState extends State<_BookingsView>
 
   ValueNotifier<BookingStatusFilter> get _activeFilterVN =>
       _showsMyBookings ? _myFilterVN : _futsalFilterVN;
-
-  BookingStatusFilter get _activeFilter => _activeFilterVN.value;
 
   TextEditingController get _activeSearchController =>
       _showsMyBookings ? _mySearchController : _futsalSearchController;
@@ -182,9 +213,38 @@ class _BookingsViewState extends State<_BookingsView>
       );
     } else {
       bloc.add(
-        ApplyFutsalBookingsFiltersEvent(dateFilter: filter, order: nextOrder),
+        ApplyFutsalBookingsFiltersEvent(
+          dateFilter: filter,
+          order: nextOrder,
+          venueTypeId: bloc.state.futsalVenueTypeId,
+        ),
       );
     }
+  }
+
+  void _onVenueTypeSelected(int? venueTypeId) {
+    context.read<BookingBloc>().add(
+      ApplyFutsalBookingsFiltersEvent(
+        dateFilter: _futsalDateFilter,
+        order: _dateOrder,
+        venueTypeId: venueTypeId,
+      ),
+    );
+  }
+
+  /// With a single type there is nothing to choose between.
+  static bool _offersVenueTypes(VenueTypesState state) =>
+      state.types.length > 1;
+
+  /// A type the vendor no longer has must not keep filtering unseen.
+  void _onVenueTypesChanged(BuildContext context, VenueTypesState state) {
+    if (state.status != VenueTypesStatus.success) return;
+    final int? selected = context.read<BookingBloc>().state.futsalVenueTypeId;
+    if (selected == null) return;
+    final bool stillOffered =
+        _offersVenueTypes(state) &&
+        state.types.any((PublicOptionModel t) => t.idAsInt == selected);
+    if (!stillOffered) _onVenueTypeSelected(null);
   }
 
   ValueNotifier<BookingStatusFilter> _filterVNFor(BookingListKind kind) =>
@@ -221,6 +281,24 @@ class _BookingsViewState extends State<_BookingsView>
     // (also recovers from a fetch that failed while offline).
     DashboardScreen.selectedNavIndex.addListener(_refreshOnTabVisible);
     BookingsPage.requestedList.addListener(_applyRequestedList);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshCurrentTab());
+  }
+
+  void _onDecision(BuildContext context, BookingState state) {
+    final BookingDecision decision = state.decision!;
+    final String? error = decision.error;
+    AppUtils().showSnackBar(
+      context,
+      error == null ? MsgType.success : MsgType.error,
+      error ??
+          (decision.accepted
+              ? StringConstants.bookingAcceptedSuccessfully
+              : StringConstants.bookingRejectedSuccessfully),
+    );
+    // Also after a failure: the booking may have changed in the meantime.
+    context.read<BookingBloc>().add(
+      FetchFutsalBookingsEvent(filter: _futsalFilterVN.value, force: true),
+    );
   }
 
   _BookingTab? _takeRequestedTab() {
@@ -235,8 +313,10 @@ class _BookingsViewState extends State<_BookingsView>
 
   void _applyRequestedList() {
     final _BookingTab? tab = _takeRequestedTab();
-    if (tab == null || !mounted || tab == _activeTab) return;
-    _tabController.animateTo(tab.index);
+    if (tab == null || !mounted) return;
+    // Opened for a booking that was just made or changed.
+    _reload(mine: tab == _BookingTab.mine);
+    if (tab != _activeTab) _tabController.animateTo(tab.index);
   }
 
   @override
@@ -248,12 +328,13 @@ class _BookingsViewState extends State<_BookingsView>
       ..dispose();
     _futsalSearchController.dispose();
     _mySearchController.dispose();
+    _searchFocus.dispose();
     _searchDebounce?.cancel();
+    _narrowDebounce?.cancel();
     _myFilterVN.dispose();
     _futsalFilterVN.dispose();
     _futsalPageCtrl.dispose();
     _myPageCtrl.dispose();
-    _chipCtrl.dispose();
     super.dispose();
   }
 
@@ -263,51 +344,35 @@ class _BookingsViewState extends State<_BookingsView>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || DashboardScreen.selectedNavIndex.value != 1) return;
       _refreshCurrentTab();
+      // A venue added since may have brought a new type.
+      if (!widget.isCandidate) context.read<VenueTypesCubit>().load();
     });
   }
 
+  /// Shows the list on screen, read again if that was a while ago.
   void _refreshCurrentTab() {
     if (!mounted) return;
-    final BookingBloc bloc = context.read<BookingBloc>();
-    if (_showsMyBookings) {
-      final BookingStatusFilter filter = _myFilterVN.value;
-      final BookingListSlice slice = bloc.state.mySlice(filter);
-      if (slice.loadStatus == BookingLoadStatus.loading) return;
-      bloc.add(
-        FetchMyBookingsEvent(
-          filter: filter,
-          silent: slice.loadStatus == BookingLoadStatus.success,
-          force: true,
-        ),
-      );
-    } else {
-      final BookingStatusFilter filter = _futsalFilterVN.value;
-      final BookingListSlice slice = bloc.state.futsalSlice(filter);
-      if (slice.loadStatus == BookingLoadStatus.loading) return;
-      bloc.add(
-        FetchFutsalBookingsEvent(
-          filter: filter,
-          silent: slice.loadStatus == BookingLoadStatus.success,
-          force: true,
-        ),
-      );
-    }
+    context.read<BookingBloc>().add(
+      _showsMyBookings
+          ? FetchMyBookingsEvent.select(_myFilterVN.value)
+          : FetchFutsalBookingsEvent.select(_futsalFilterVN.value),
+    );
   }
+
+  /// Reads the list again whatever is known: something new is in it.
+  void _reload({required bool mine}) =>
+      context.read<BookingBloc>().add(ReloadBookingsEvent(mine: mine));
 
   void _handleTabChanged() {
     if (widget.isCandidate) return;
     final _BookingTab tab = _BookingTab.values[_tabController.index];
     if (tab == _activeTab) return;
 
+    // Typed just before switching: it belongs to the list being left.
+    if (_searchDebounce?.isActive ?? false) _applySearch();
     setState(() => _activeTab = tab);
 
-    final BookingBloc bloc = context.read<BookingBloc>();
-    if (tab == _BookingTab.mine) {
-      bloc.add(FetchMyBookingsEvent.select(_myFilterVN.value));
-    } else {
-      bloc.add(FetchFutsalBookingsEvent.select(_futsalFilterVN.value));
-    }
-    _revealChip(_visibleFilterIndex(_activeFilter));
+    _refreshCurrentTab();
   }
 
   void _onFilterSelected(BookingStatusFilter filter) {
@@ -342,48 +407,56 @@ class _BookingsViewState extends State<_BookingsView>
     if (filter == filterVN.value) return;
 
     filterVN.value = filter;
-    if (_kindIsVisible(kind)) _revealChip(index);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final BookingBloc bloc = context.read<BookingBloc>();
       if (kind == BookingListKind.mine) {
-        bloc.add(FetchMyBookingsEvent.refresh(filter));
+        bloc.add(FetchMyBookingsEvent.select(filter));
       } else {
-        bloc.add(FetchFutsalBookingsEvent.refresh(filter));
+        bloc.add(FetchFutsalBookingsEvent.select(filter));
       }
     });
-    if (filter == BookingStatusFilter.all && _kindIsVisible(kind)) {
-      _clearNarrowingFilters();
+    // The search stays from tab to tab; only the date window ends on All.
+    if (filter == BookingStatusFilter.all &&
+        _kindIsVisible(kind) &&
+        _activeDateFilter.isActive) {
+      _setActiveDateFilter(const BookingDateFilter.all());
     }
   }
 
   void _clearNarrowingFilters() {
-    setState(() => _activeSearchController.clear());
+    _clearSearch();
     if (_activeDateFilter.isActive) {
       _setActiveDateFilter(const BookingDateFilter.all());
     }
   }
 
-  void _onSearchChanged(String _) {
+  void _onSearchChanged(String text) {
     _searchDebounce?.cancel();
-    _searchDebounce = Timer(const Duration(milliseconds: 250), () {
+    _narrowDebounce?.cancel();
+    if (text.trim().isEmpty) {
+      _applySearch();
+      return;
+    }
+    _narrowDebounce = Timer(_narrowAfter, () {
       if (mounted) setState(() {});
+    });
+    _searchDebounce = Timer(_searchAfter, () {
+      if (mounted) _applySearch();
     });
   }
 
-  void _revealChip(int index) {
-    if (!_chipCtrl.hasClients) return;
-
-    const double chipExtent = 104;
-    final double target = (chipExtent * index - chipExtent).clamp(
-      0.0,
-      _chipCtrl.position.maxScrollExtent,
-    );
-    _chipCtrl.animateTo(
-      target,
-      duration: const Duration(milliseconds: 240),
-      curve: Curves.easeOut,
+  /// Asks the server now: typing has rested, or Search was pressed.
+  void _applySearch() {
+    _searchDebounce?.cancel();
+    _narrowDebounce?.cancel();
+    setState(() {});
+    context.read<BookingBloc>().add(
+      SearchBookingsEvent(
+        mine: _showsMyBookings,
+        query: _activeSearchController.text,
+      ),
     );
   }
 
@@ -406,7 +479,7 @@ class _BookingsViewState extends State<_BookingsView>
   void _clearSearch() {
     if (_activeSearchController.text.isEmpty) return;
     _activeSearchController.clear();
-    setState(() {});
+    _applySearch();
   }
 
   Future<void> _openManualBooking() async {
@@ -414,17 +487,27 @@ class _BookingsViewState extends State<_BookingsView>
       AppRouterParams.manualBooking.name,
     );
     if (created != true || !mounted) return;
-    context.read<BookingBloc>().add(
-      const FetchFutsalBookingsEvent(silent: true),
-    );
+    _reload(mine: false);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocListener<VenueTypesCubit, VenueTypesState>(
+        listener: _onVenueTypesChanged,
+        child: BlocListener<BookingBloc, BookingState>(
+          listenWhen: (BookingState p, BookingState c) =>
+              c.decision != null && p.decision != c.decision,
+          listener: _onDecision,
+          child: _buildPage(context),
+        ),
+      );
+
+  Widget _buildPage(BuildContext context) {
+    if (!context.isTabletOrWider) return _buildPhone(context);
     if (!widget.isCandidate && _activeTab == _BookingTab.futsal) {
       return Stack(
         children: <Widget>[
-          _buildBody(context),
+          _buildWideBody(context),
           Positioned(
             right: AppDimens.paddingX16,
 
@@ -455,33 +538,216 @@ class _BookingsViewState extends State<_BookingsView>
         ],
       );
     }
-    return _buildBody(context);
+    return _buildWideBody(context);
   }
 
-  Widget _buildBody(BuildContext context) {
-    if (context.isTabletOrWider) return _buildWideBody(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: AppDimens.paddingX20),
-        _tabBar(context),
-        const SizedBox(height: AppDimens.paddingX14),
-        _searchAndFilterSection(context),
-        const SizedBox(height: AppDimens.paddingX8),
-        Expanded(
-          child: widget.isCandidate
-              ? _statusPager(BookingListKind.mine)
-              : TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _statusPager(BookingListKind.futsal),
-                    _statusPager(BookingListKind.mine),
-                  ],
-                ),
-        ),
-      ],
+  Widget _buildPhone(BuildContext context) {
+    // The home page's typeface, so the two read as one app.
+    return HomeHeaderTheme(
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: ColoredBox(
+              color: BookingsColors.page,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  ColoredBox(
+                    color: BookingsColors.surface,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            kBookingsMargin,
+                            AppDimens.paddingX12,
+                            kBookingsMargin,
+                            9,
+                          ),
+                          child: Column(
+                            children: <Widget>[
+                              const BookingsTitleRow(),
+                              const SizedBox(height: AppDimens.paddingX12),
+                              if (!widget.isCandidate) ...<Widget>[
+                                BookingsListSwitch(
+                                  controller: _tabController,
+                                  labels: <String>[
+                                    StringConstants.venueBookings,
+                                    StringConstants.myBookingsLower,
+                                  ],
+                                ),
+                                const SizedBox(height: AppDimens.paddingX12),
+                              ],
+                              _searchField(
+                                _showsMyBookings
+                                    ? StringConstants.venueCourtOrBookingId
+                                    : StringConstants.playerCourtOrBookingId,
+                              ),
+                              // The applied window, with the stepping its mode allows.
+                              if (_activeDateFilter.isActive) ...<Widget>[
+                                const SizedBox(height: AppDimens.paddingX10),
+                                BookingDateFilterStrip(
+                                  filter: _activeDateFilter,
+                                  onStep: _stepActiveDate,
+                                  onEdit: _openDateFilter,
+                                  onClear: _clearActiveDateFilter,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        _phoneStatusTabs(),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: widget.isCandidate
+                        ? _statusPager(BookingListKind.mine)
+                        : TabBarView(
+                            controller: _tabController,
+                            children: <Widget>[
+                              _statusPager(BookingListKind.futsal),
+                              _statusPager(BookingListKind.mine),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Walk-ins go into the venue's list, so only there.
+          if (!_showsMyBookings)
+            Positioned(
+              right: kBookingsMargin,
+              bottom: manualBookingFabBottomInset(context),
+              child: AddBookingButton(
+                key: const Key('add-booking-button'),
+                onPressed: _openManualBooking,
+              ),
+            ),
+        ],
+      ),
     );
   }
+
+  Widget _phoneStatusTabs() => ValueListenableBuilder<BookingStatusFilter>(
+    valueListenable: _activeFilterVN,
+    builder: (_, BookingStatusFilter selected, _) =>
+        BlocSelector<BookingBloc, BookingState, Map<BookingStatusFilter, int>>(
+          selector: (BookingState state) =>
+              _showsMyBookings ? state.myCounts : state.futsalCounts,
+          builder: (_, Map<BookingStatusFilter, int> counts) =>
+              BookingsStatusTabs(
+                labels: <String>[
+                  for (final BookingStatusFilter filter in _visibleFilters)
+                    _filterLabel(filter),
+                ],
+                counts: <int?>[
+                  for (final BookingStatusFilter filter in _visibleFilters)
+                    kCountedBookingTabs.contains(filter)
+                        ? counts[filter]
+                        : null,
+                ],
+                selected: _visibleFilterIndex(selected),
+                onSelected: (int index) =>
+                    _onFilterSelected(_visibleFilters[index]),
+              ),
+        ),
+  );
+
+  /// "All sports ⌄": the vendor's venue types as a menu.
+  Widget _sportsMenu() => _withVenueTypes(
+    (List<PublicOptionModel> types, int? selected) => PopupMenuButton<int>(
+      key: const Key('booking-sports-menu'),
+      tooltip: StringConstants.venueType,
+      initialValue: selected ?? 0,
+      position: PopupMenuPosition.under,
+      color: BookingsColors.surface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: BookingsColors.cardBorder),
+      ),
+      // A menu cannot return null for "all", which reads as dismissed.
+      onSelected: (int id) => _onVenueTypeSelected(id == 0 ? null : id),
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
+        _sportItem(context, 0, StringConstants.allSports, selected == null),
+        for (final PublicOptionModel type in types)
+          _sportItem(
+            context,
+            type.idAsInt!,
+            type.name,
+            selected == type.idAsInt,
+          ),
+      ],
+      child: Builder(
+        builder: (BuildContext context) => SizedBox(
+          height: 44,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 170),
+                child: Text(
+                  types
+                          .where((PublicOptionModel t) => t.idAsInt == selected)
+                          .firstOrNull
+                          ?.name ??
+                      StringConstants.allSports,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: bookingsText(
+                    context,
+                    size: 14,
+                    color: BookingsColors.ink,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              BookingsIcon(
+                BookingsGlyph.chevronDown,
+                size: 17,
+                color: BookingsColors.ink,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  PopupMenuItem<int> _sportItem(
+    BuildContext context,
+    int id,
+    String label,
+    bool isSelected,
+  ) => PopupMenuItem<int>(
+    key: ValueKey<String>('booking-venue-type-$id'),
+    value: id,
+    child: Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: bookingsText(
+              context,
+              size: 14,
+              color: isSelected ? BookingsColors.green : BookingsColors.ink,
+              weight: isSelected ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+        if (isSelected) ...<Widget>[
+          const SizedBox(width: 16),
+          Icon(Icons.check_rounded, size: 18, color: BookingsColors.green),
+        ],
+      ],
+    ),
+  );
 
   /// Tablet and desktop: the lists and the statuses move into a panel on the
   /// left, and the bookings take the rest of the width. The phone keeps its
@@ -508,7 +774,7 @@ class _BookingsViewState extends State<_BookingsView>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               const SizedBox(height: AppDimens.paddingX20),
-              _searchAndFilterSection(context, showStatusChips: false),
+              _searchAndFilterSection(),
               const SizedBox(height: AppDimens.paddingX12),
               Expanded(
                 child: widget.isCandidate
@@ -585,6 +851,7 @@ class _BookingsViewState extends State<_BookingsView>
               ],
             ),
           ),
+          if (!_showsMyBookings) _venueTypePanel(),
         ],
       ),
     );
@@ -599,52 +866,24 @@ class _BookingsViewState extends State<_BookingsView>
     BookingStatusFilter.rejected => Icons.block_rounded,
   };
 
-  Widget _tabBar(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    if (widget.isCandidate) {
-      return Padding(
-        padding: AppUtils().getPadding(
-          symmetricHorizontal: AppDimens.paddingX20,
-        ),
-        child: _TabItem(
-          label: StringConstants.myBookings,
-          isActive: true,
-          onTap: () {},
-        ),
-      );
-    }
+  /// The home page's own search field, with the date filter as its filter.
+  Widget _searchField(String hintText) => HomeSearchField(
+    fieldKey: const Key('booking-search-field'),
+    controller: _activeSearchController,
+    focusNode: _searchFocus,
+    hintText: hintText,
+    onChanged: _onSearchChanged,
+    onSubmitted: (_) => _applySearch(),
+    onClear: _clearSearch,
+    clearTooltip: StringConstants.clearSearch,
+    onFilterTap: _openDateFilter,
+    filterCount: _activeDateFilter.isActive ? 1 : 0,
+    filterTooltip: _activeDateFilter.isActive
+        ? StringConstants.editDateFilter
+        : StringConstants.filterByDate,
+  );
 
-    return TabBar(
-      controller: _tabController,
-      labelColor: LightColor.secondaryColor,
-      unselectedLabelColor: LightColor.secondaryTextColor,
-      indicatorColor: LightColor.secondaryColor,
-      indicatorSize: TabBarIndicatorSize.label,
-      dividerColor: LightColor.dividerColor,
-      labelStyle: textTheme.bodyTextSmall?.copyWith(
-        fontWeight: FontWeight.w700,
-      ),
-      unselectedLabelStyle: textTheme.bodyTextSmall?.copyWith(
-        fontWeight: FontWeight.w500,
-      ),
-      tabs: <Widget>[
-        Tab(text: StringConstants.futsalBookings, height: 40),
-        Tab(text: StringConstants.myBookings, height: 40),
-      ],
-    );
-  }
-
-  Widget _searchAndFilterSection(
-    BuildContext context, {
-    bool showStatusChips = true,
-  }) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final TextEditingController searchController = _activeSearchController;
-    final bool hasQuery = searchController.text.trim().isNotEmpty;
-    final String hint = _showsMyBookings
-        ? StringConstants.searchVenueCourtOrBookingId
-        : StringConstants.searchCourtPlayerOrBookingId;
-
+  Widget _searchAndFilterSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -652,74 +891,13 @@ class _BookingsViewState extends State<_BookingsView>
           padding: AppUtils().getPadding(
             symmetricHorizontal: AppDimens.paddingX16,
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: AppDimens.sizeX44,
-                  decoration: BoxDecoration(
-                    color: LightColor.cardColor,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusX6),
-                    border: Border.all(
-                      color: hasQuery
-                          ? LightColor.secondaryColor.withValues(alpha: 0.45)
-                          : LightColor.dividerColor,
-                    ),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: LightColor.shadowColor.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: TextField(
-                    key: const Key('booking-search-field'),
-                    controller: searchController,
-                    onChanged: _onSearchChanged,
-                    textInputAction: TextInputAction.search,
-                    style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.primaryTextColor,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: hint,
-                      hintStyle: textTheme.bodyTextSmall?.copyWith(
-                        color: LightColor.hintTextColor,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        size: AppDimens.sizeX20,
-                        color: LightColor.secondaryTextColor,
-                      ),
-                      suffixIcon: hasQuery
-                          ? IconButton(
-                              key: const Key('clear-booking-search'),
-                              tooltip: StringConstants.clearSearch,
-                              onPressed: _clearSearch,
-                              icon: Icon(
-                                Icons.close_rounded,
-                                size: AppDimens.sizeX18,
-                                color: LightColor.secondaryTextColor,
-                              ),
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppDimens.paddingX8),
-
-              BookingDateFilterButton(
-                filter: _activeDateFilter,
-                onTap: _openDateFilter,
-              ),
-            ],
+          // The home page's typeface as well, so the two fields match.
+          child: HomeHeaderTheme(
+            child: _searchField(
+              _showsMyBookings
+                  ? StringConstants.searchVenueCourtOrBookingId
+                  : StringConstants.searchCourtPlayerOrBookingId,
+            ),
           ),
         ),
         // The applied window, with the stepping its mode allows.
@@ -736,10 +914,6 @@ class _BookingsViewState extends State<_BookingsView>
               onClear: _clearActiveDateFilter,
             ),
           ),
-        ],
-        if (showStatusChips) ...<Widget>[
-          const SizedBox(height: AppDimens.paddingX16),
-          _filterRow(context),
         ],
       ],
     );
@@ -783,155 +957,55 @@ class _BookingsViewState extends State<_BookingsView>
                 ? _myDateFilter.fromDate
                 : _futsalDateFilter.fromDate,
             toDate: isMine ? _myDateFilter.toDate : _futsalDateFilter.toDate,
+            countTrailing: isMine ? null : _sportsMenu(),
           ),
         );
       },
     );
   }
 
-  Widget _filterRow(BuildContext context) {
-    return SizedBox(
-      height: AppDimens.sizeX32,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: AppUtils().getPadding(
-          symmetricHorizontal: AppDimens.paddingX20,
-        ),
-        controller: _chipCtrl,
-        itemCount: _visibleFilters.length,
-        separatorBuilder: (_, __) {
-          return const SizedBox(width: AppDimens.paddingX8);
-        },
-        itemBuilder: (context, index) {
-          final BookingStatusFilter filter = _visibleFilters[index];
-
-          return ValueListenableBuilder<BookingStatusFilter>(
-            valueListenable: _activeFilterVN,
-            builder: (_, BookingStatusFilter selected, __) => _FilterChipItem(
-              label: _filterLabel(filter),
-              isSelected: selected == filter,
-              onTap: () => _onFilterSelected(filter),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _TabItem extends StatelessWidget {
-  const _TabItem({
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: IntrinsicWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.visible,
-                  style: textTheme.bodyTextMedium?.copyWith(
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
-                    color: isActive
-                        ? LightColor.primaryTextColor
-                        : LightColor.secondaryTextColor,
-                  ),
-                ),
-                const SizedBox(height: AppDimens.paddingX6),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  curve: Curves.easeOut,
-                  height: 2,
-                  decoration: BoxDecoration(
-                    color: isActive
-                        ? LightColor.secondaryColor
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(1),
-                  ),
-                ),
-              ],
-            ),
+  /// Rebuilds [builder] with the vendor's venue types and the selected one;
+  /// takes no space while there is nothing to choose between.
+  Widget _withVenueTypes(
+    Widget Function(List<PublicOptionModel> types, int? selected) builder,
+  ) => BlocBuilder<VenueTypesCubit, VenueTypesState>(
+    builder: (BuildContext context, VenueTypesState types) =>
+        !_offersVenueTypes(types)
+        ? const SizedBox.shrink()
+        : BlocSelector<BookingBloc, BookingState, int?>(
+            selector: (BookingState state) => state.futsalVenueTypeId,
+            builder: (BuildContext context, int? selected) =>
+                builder(types.types, selected),
           ),
+  );
+
+  /// The same choice as [_sportsMenu], as rows of the side panel.
+  Widget _venueTypePanel() => _withVenueTypes(
+    (List<PublicOptionModel> types, int? selected) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppDimens.paddingX8),
+          child: Divider(height: 1, color: LightColor.dividerColor),
         ),
-      ),
-    );
-  }
-}
-
-class _FilterChipItem extends StatelessWidget {
-  const _FilterChipItem({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: isSelected ? LightColor.secondaryColor : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-            border: Border.all(
-              color: isSelected
-                  ? LightColor.secondaryColor
-                  : LightColor.dividerColor,
-            ),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodyTextSmall?.copyWith(
-              color: isSelected
-                  ? LightColor.inverseTextColor
-                  : LightColor.secondaryTextColor,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-              fontSize: AppDimens.fontBodySubTitle,
-            ),
-          ),
+        _PanelLabel(StringConstants.venueType),
+        _PanelItem(
+          icon: Icons.apps_rounded,
+          label: StringConstants.allVenueTypes,
+          isSelected: selected == null,
+          onTap: () => _onVenueTypeSelected(null),
         ),
-      ),
-    );
-  }
+        for (final PublicOptionModel type in types)
+          _PanelItem(
+            key: ValueKey<String>('booking-venue-type-${type.id}'),
+            icon: VenueTypeIcon.fallbackFor(type),
+            label: type.name,
+            isSelected: selected == type.idAsInt,
+            onTap: () => _onVenueTypeSelected(type.idAsInt),
+          ),
+      ],
+    ),
+  );
 }
 
 /// A small section title inside the tablet/desktop side panel.

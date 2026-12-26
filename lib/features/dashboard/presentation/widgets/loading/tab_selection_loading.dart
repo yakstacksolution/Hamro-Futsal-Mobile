@@ -4,7 +4,9 @@ import 'package:shimmer/shimmer.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 
 class TabSelectionLoading extends StatelessWidget {
-  const TabSelectionLoading({super.key});
+  const TabSelectionLoading({super.key, this.horizontalPadding = 0});
+
+  final double horizontalPadding;
 
   static const List<double> _chipWidths = <double>[
     AppDimens.sizeX80,
@@ -18,21 +20,22 @@ class TabSelectionLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppDimens.sizeX40,
+      height: 35,
       child: Shimmer.fromColors(
         baseColor: LightColor.skeletonBaseColor,
         highlightColor: LightColor.skeletonHighlightColor,
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           itemCount: _chipWidths.length,
           itemBuilder: (BuildContext context, int i) {
             return Container(
               width: _chipWidths[i],
-              margin: const EdgeInsets.only(right: AppDimens.marginX10),
+              margin: const EdgeInsets.only(right: AppDimens.sizeX8),
               decoration: BoxDecoration(
                 color: LightColor.skeletonBaseColor,
-                borderRadius: BorderRadius.circular(AppDimens.radiusX8),
+                borderRadius: BorderRadius.circular(AppDimens.radiusX18),
               ),
             );
           },

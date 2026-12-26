@@ -1,6 +1,17 @@
 name: Windows build
 
+# Every push builds the Windows app: an installer (.exe) and a portable zip,
+# on the run's page under "Artifacts". A tag such as v1.0.7 also publishes both
+# as a GitHub Release. See .github/CI_CD.md.
 on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "v*"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
     inputs:
       flavor:
@@ -10,28 +21,42 @@ on:
           - staging
           - production
         default: staging
-  push:
-    branches:
-      - build/windows
-      - staging
-      - production
 
 concurrency:
   group: windows-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+permissions:
+  contents: read
 
 jobs:
   build-windows:
     name: Build Windows
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
-      # Manual runs pick the flavor; a push to production builds production,
-      # any other branch (staging, build/windows) builds staging.
-      FLAVOR: ${{ inputs.flavor || (github.ref_name == 'production' && 'production' || 'staging') }}
+      # The production branch and version tags build production; every other
+      # push builds staging. Manual runs pick.
+      FLAVOR: ${{ inputs.flavor || ((github.ref_name == 'production' || github.ref_type == 'tag') && 'production' || 'staging') }}
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+
+      - name: Read version
+        id: version
+        run: |
+          $line = Select-String -Path pubspec.yaml -Pattern '^version:\s*(\d+\.\d+\.\d+)' | Select-Object -First 1
+          if (-not $line) { Write-Output "::error::No version in pubspec.yaml"; exit 1 }
+          $version = $line.Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            Write-Output "::error::Tag $env:GITHUB_REF_NAME does not match version $version in pubspec.yaml"
+            exit 1
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "name=hamro_futsal-$version-$env:FLAVOR-$env:GITHUB_RUN_NUMBER" >> $env:GITHUB_OUTPUT
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -40,28 +65,89 @@ jobs:
           channel: "stable"
           cache: true
 
-      - name: Enable Windows desktop
-        run: flutter config --enable-windows-desktop
+      - name: Prepare app config
+        env:
+          ENV_STAGING_BASE64: ${{ secrets.ENV_STAGING_BASE64 }}
+          ENV_PRODUCTION_BASE64: ${{ secrets.ENV_PRODUCTION_BASE64 }}
+          FIREBASE_OPTIONS_DART_BASE64: ${{ secrets.FIREBASE_OPTIONS_DART_BASE64 }}
+        run: dart tool/prepare_app_config.dart "--flavor=$env:FLAVOR" --allow-firebase-placeholder
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build Windows release
-        run: flutter build windows --release --no-tree-shake-icons --dart-define=ENV=${{ env.FLAVOR }}
+        run: flutter build windows --release --no-tree-shake-icons "--dart-define=ENV=$env:FLAVOR"
 
-      - name: Package release folder
-        shell: pwsh
+      # Without these the app does not start on a PC that never had the
+      # Visual C++ runtime installed.
+      - name: Add Visual C++ runtime
         run: |
           $release = "build/windows/x64/runner/Release"
           if (-not (Test-Path "$release/hamro_futsal.exe")) {
-            Write-Error "hamro_futsal.exe not found in $release"
+            Write-Output "::error::hamro_futsal.exe not found in $release"
             exit 1
           }
-          Compress-Archive -Path "$release/*" -DestinationPath "hamro_futsal-windows-$env:FLAVOR.zip"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory |
+            Sort-Object FullName | Select-Object -Last 1
+          if (-not $crt) { Write-Output "::error::Visual C++ runtime not found"; exit 1 }
+          Copy-Item "$($crt.FullName)\*.dll" $release
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            if (-not (Test-Path "$release/$dll")) { Write-Output "::error::$dll missing"; exit 1 }
+          }
 
-      - name: Upload build
+      - name: Build installer
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          NAME: ${{ steps.version.outputs.name }}
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $iscc "/DAppVersion=$env:VERSION" "/DOutputName=$env:NAME-setup" windows\installer\hamro_futsal.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "dist/$env:NAME-portable.zip"
+          Get-ChildItem dist
+
+      - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: hamro_futsal-windows-${{ env.FLAVOR }}-${{ github.run_number }}
-          path: hamro_futsal-windows-${{ env.FLAVOR }}.zip
+          name: ${{ steps.version.outputs.name }}-setup
+          path: dist/*-setup.exe
+          if-no-files-found: error
           retention-days: 14
+
+      - name: Upload portable zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.name }}-portable
+          path: dist/*-portable.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish release
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --title "Hamro Futsal $TAG" --generate-notes
+          gh release upload "$TAG" dist/* --clobber

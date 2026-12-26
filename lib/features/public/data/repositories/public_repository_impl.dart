@@ -1,3 +1,4 @@
+import 'package:hamro_futsal/core/api/api_client/result.dart';
 import 'package:dartz/dartz.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hamro_futsal/core/helper/device_location_helper.dart';
@@ -151,6 +152,34 @@ final class PublicRepositoryImpl extends PublicRepository {
       return left(
         DefaultException(
           errorMessage: StringConstants.couldNotParseCourtTypesFromServer,
+          statusCode: 0,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<Either<AppException, List<PublicOptionModel>>> getVenueTypes() async =>
+      _venueTypesFrom(await _remoteDataSource.getVenueTypes());
+
+  @override
+  Future<Either<AppException, List<PublicOptionModel>>>
+  getMyVenueTypes() async =>
+      _venueTypesFrom(await _remoteDataSource.getMyVenueTypes());
+
+  Either<AppException, List<PublicOptionModel>> _venueTypesFrom(
+    Result response,
+  ) {
+    if (response.isError()) {
+      return left(ResponseHelper.error(response));
+    }
+
+    try {
+      return right(_extractOptions(response.getValue(), 'venue_types'));
+    } catch (_) {
+      return left(
+        DefaultException(
+          errorMessage: StringConstants.couldNotLoadVenueTypes,
           statusCode: 0,
         ),
       );
@@ -439,6 +468,8 @@ final class PublicRepositoryImpl extends PublicRepository {
       key: key,
       alternateKeys: key == 'match_formats'
           ? const <String>['match_formates', 'match_format', 'match_formate']
+          : key == 'venue_types'
+          ? const <String>['my_venue_types']
           : const <String>[],
     );
     final List<PublicOptionModel> options = items

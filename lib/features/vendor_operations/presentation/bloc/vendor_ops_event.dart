@@ -35,6 +35,11 @@ final class VendorOpsRefreshed extends VendorOpsEvent {
   List<Object?> get props => <Object?>[silent, background, completer];
 }
 
+/// The board is back in front of the vendor: from another tab, or with the app.
+final class VendorOpsShown extends VendorOpsEvent {
+  const VendorOpsShown();
+}
+
 final class VendorOpsVenuesFiltered extends VendorOpsEvent {
   const VendorOpsVenuesFiltered(this.venueIds);
 

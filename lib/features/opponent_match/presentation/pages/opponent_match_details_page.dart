@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
@@ -72,8 +73,11 @@ class _OpponentMatchDetailsPageState extends State<OpponentMatchDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LightColor.background,
-      appBar: CustomAppBar(title: StringConstants.matchDetails),
+      backgroundColor: BookingsColors.page,
+      appBar: CustomAppBar(
+        title: StringConstants.matchDetails,
+        backgroundColor: BookingsColors.page,
+      ),
       body: SafeArea(
         top: false,
         child: BlocBuilder<OpponentMatchBloc, OpponentMatchState>(
@@ -136,10 +140,11 @@ class _MatchDetailsBody extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
-              padding: AppUtils().getPadding(
-                symmetricHorizontal: AppDimens.paddingX20,
-                top: AppDimens.paddingX14,
-                bottom: AppDimens.paddingX24,
+              padding: EdgeInsets.fromLTRB(
+                AppDimens.paddingX20,
+                AppDimens.paddingX14,
+                AppDimens.paddingX20,
+                AppDimens.paddingX24,
               ),
               children: <Widget>[
                 _Fixture(
@@ -266,31 +271,13 @@ class _MatchDetailsBody extends StatelessWidget {
           ),
         ),
         if (chat.canOpen)
-          Container(
-            padding: AppUtils().getPadding(all: AppDimens.paddingX16),
-            decoration: BoxDecoration(
-              color: LightColor.cardColor,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(AppDimens.radiusX20),
-                topRight: Radius.circular(AppDimens.radiusX20),
-              ),
-              border: Border.all(
-                color: LightColor.dividerColor.withValues(alpha: 0.7),
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: AppDimens.sizeX54,
-                width: double.infinity,
-                child: CustomButton(
-                  text: chat.ctaLabel.isEmpty
-                      ? StringConstants.openMatchChat
-                      : chat.ctaLabel,
-                  icon: Icons.chat_bubble_outline_rounded,
-                  onPressed: onOpenChat,
-                ),
-              ),
+          OpponentBottomBar(
+            child: OpponentButton(
+              label: chat.ctaLabel.isEmpty
+                  ? StringConstants.openMatchChat
+                  : chat.ctaLabel,
+              height: 48,
+              onTap: onOpenChat,
             ),
           ),
       ],
@@ -373,20 +360,11 @@ class _Fixture extends StatelessWidget {
     final textTheme = FutsalTheme.getTextTheme(context);
     return Container(
       width: double.infinity,
-      padding: AppUtils().getPadding(all: AppDimens.paddingX16),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[
-            LightColor.secondaryColor.withValues(alpha: 0.16),
-            LightColor.secondaryColor.withValues(alpha: 0.05),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppDimens.radiusX16),
-        border: Border.all(
-          color: LightColor.secondaryColor.withValues(alpha: 0.28),
-        ),
+        color: BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: Column(
         children: <Widget>[
@@ -400,8 +378,8 @@ class _Fixture extends StatelessWidget {
                 child: Text(
                   StringConstants.versusAbbr,
                   style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.secondaryColor,
-                    fontWeight: FontWeight.w900,
+                    color: BookingsColors.muted,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -449,47 +427,19 @@ class _TeamBadge extends StatelessWidget {
   final MatchTeamRef team;
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    // The server sends the initials with the team; [MatchTeamRef] derives them
-    // only when it did not.
-    final String initials = team.initials;
-    final String name = team.name;
-    return Column(
-      children: <Widget>[
-        Container(
-          width: 52,
-          height: 52,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: LightColor.cardColor,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: LightColor.secondaryColor.withValues(alpha: 0.35),
-            ),
-          ),
-          child: Text(
-            initials,
-            style: textTheme.bodyTextMedium?.copyWith(
-              color: LightColor.secondaryColor,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppDimens.paddingX8),
-        Text(
-          name.isEmpty ? StringConstants.team : name,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodyTextSmall?.copyWith(
-            color: LightColor.primaryTextColor,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    team.name.isEmpty ? StringConstants.team : team.name,
+    maxLines: 2,
+    textAlign: TextAlign.center,
+    overflow: TextOverflow.ellipsis,
+    style: bookingsText(
+      context,
+      size: 18,
+      color: BookingsColors.ink,
+      weight: FontWeight.w600,
+      height: 1.25,
+    ),
+  );
 }
 
 class _ChatCard extends StatelessWidget {
@@ -511,20 +461,6 @@ class _ChatCard extends StatelessWidget {
     return OpponentCard(
       child: Row(
         children: <Widget>[
-          Container(
-            width: AppDimens.sizeX40,
-            height: AppDimens.sizeX40,
-            decoration: BoxDecoration(
-              color: LightColor.secondaryColor.withValues(alpha: 0.10),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.forum_outlined,
-              size: AppDimens.sizeX20,
-              color: LightColor.secondaryColor,
-            ),
-          ),
-          const SizedBox(width: AppDimens.paddingX12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -536,7 +472,7 @@ class _ChatCard extends StatelessWidget {
                             ? StringConstants.chatRoomCreatedAutomatically
                             : StringConstants.chatOpensOnceOpponentConfirmed),
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.primaryTextColor,
+                    color: BookingsColors.ink,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -547,8 +483,8 @@ class _ChatCard extends StatelessWidget {
                       : (enabled
                             ? StringConstants.matchChatEnabledDescription
                             : StringConstants.matchChatPendingDescription),
-                  style: textTheme.bodyMiniSubTitle?.copyWith(
-                    color: LightColor.secondaryTextColor,
+                  style: textTheme.bodyTextSmall?.copyWith(
+                    color: BookingsColors.muted,
                     height: 1.4,
                   ),
                 ),
@@ -592,7 +528,7 @@ class _DetailRow extends StatelessWidget {
         Icon(
           icon,
           size: AppDimens.sizeX18,
-          color: accent ? LightColor.secondaryColor : LightColor.hintTextColor,
+          color: accent ? LightColor.secondaryColor : BookingsColors.muted,
         ),
         const SizedBox(width: AppDimens.paddingX10),
         Expanded(
@@ -601,8 +537,8 @@ class _DetailRow extends StatelessWidget {
             children: <Widget>[
               Text(
                 label,
-                style: textTheme.bodyMiniSubTitle?.copyWith(
-                  color: LightColor.hintTextColor,
+                style: textTheme.bodyTextSmall?.copyWith(
+                  color: BookingsColors.muted,
                 ),
               ),
               const SizedBox(height: AppDimens.sizeX2),
@@ -611,7 +547,7 @@ class _DetailRow extends StatelessWidget {
                 style: textTheme.bodyTextSmall?.copyWith(
                   color: accent
                       ? LightColor.secondaryColor
-                      : LightColor.primaryTextColor,
+                      : BookingsColors.ink,
                   fontWeight: FontWeight.w600,
                   height: 1.35,
                 ),
@@ -644,7 +580,7 @@ class _MoneyRow extends StatelessWidget {
           child: Text(
             label,
             style: textTheme.bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
               fontWeight: emphasised ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
@@ -656,8 +592,8 @@ class _MoneyRow extends StatelessWidget {
                   ?.copyWith(
                     color: emphasised
                         ? LightColor.secondaryColor
-                        : LightColor.primaryTextColor,
-                    fontWeight: emphasised ? FontWeight.w800 : FontWeight.w600,
+                        : BookingsColors.ink,
+                    fontWeight: emphasised ? FontWeight.w600 : FontWeight.w600,
                   ),
         ),
       ],

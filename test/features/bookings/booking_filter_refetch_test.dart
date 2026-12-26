@@ -30,7 +30,7 @@ void main() {
 
     expect(repository.futsalPayloads.last, <String, dynamic>{
       'page': 1,
-      'per_page': 10,
+      'per_page': 50,
       'status': 'all',
       'date_filter': 'month',
       'month': '2026-09',

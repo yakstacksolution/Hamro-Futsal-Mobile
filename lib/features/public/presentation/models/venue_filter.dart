@@ -12,6 +12,7 @@ class VenueFilter extends Equatable {
     this.maxPrice,
     this.matchTypeId,
     this.courtTypeId,
+    this.venueTypeId,
     this.minRating,
     this.timeSlots = const <String>{},
     this.search,
@@ -25,6 +26,7 @@ class VenueFilter extends Equatable {
   final double? maxPrice;
   final int? matchTypeId;
   final int? courtTypeId;
+  final int? venueTypeId;
   final double? minRating;
 
   final String? search;
@@ -42,6 +44,7 @@ class VenueFilter extends Equatable {
       maxPrice == null &&
       matchTypeId == null &&
       courtTypeId == null &&
+      venueTypeId == null &&
       minRating == null &&
       timeSlots.isEmpty &&
       (search == null || search!.trim().isEmpty);
@@ -52,6 +55,7 @@ class VenueFilter extends Equatable {
     if (minPrice != null || maxPrice != null) count++;
     if (matchTypeId != null) count++;
     if (courtTypeId != null) count++;
+    if (venueTypeId != null) count++;
     if (minRating != null) count++;
     if (timeSlots.isNotEmpty) count++;
     return count;
@@ -66,6 +70,7 @@ class VenueFilter extends Equatable {
     double? maxPrice,
     int? matchTypeId,
     int? courtTypeId,
+    int? venueTypeId,
     double? minRating,
     Set<String>? timeSlots,
     String? search,
@@ -74,6 +79,7 @@ class VenueFilter extends Equatable {
     bool clearPrice = false,
     bool clearMatchTypeId = false,
     bool clearCourtTypeId = false,
+    bool clearVenueTypeId = false,
     bool clearMinRating = false,
     bool clearSearch = false,
   }) {
@@ -86,11 +92,16 @@ class VenueFilter extends Equatable {
       maxPrice: clearPrice ? null : maxPrice ?? this.maxPrice,
       matchTypeId: clearMatchTypeId ? null : matchTypeId ?? this.matchTypeId,
       courtTypeId: clearCourtTypeId ? null : courtTypeId ?? this.courtTypeId,
+      venueTypeId: clearVenueTypeId ? null : venueTypeId ?? this.venueTypeId,
       minRating: clearMinRating ? null : minRating ?? this.minRating,
       timeSlots: timeSlots ?? this.timeSlots,
       search: clearSearch ? null : search ?? this.search,
     );
   }
+
+  /// Whether both look for the same venues, wherever the user is standing.
+  bool isSameSearchAs(VenueFilter other) =>
+      copyWith(clearLocation: true) == other.copyWith(clearLocation: true);
 
   Map<String, dynamic> toVenueListPayload({
     int page = 1,
@@ -123,6 +134,7 @@ class VenueFilter extends Equatable {
     }
     if (matchTypeId != null) payload['match_type_id'] = matchTypeId;
     if (courtTypeId != null) payload['court_type_id'] = courtTypeId;
+    if (venueTypeId != null) payload['venue_type_id'] = venueTypeId;
     if (minRating != null) payload['rating'] = minRating;
     if (timeSlots.isNotEmpty) {
       payload['time_slot'] = timeSlots.toList(growable: false);
@@ -171,6 +183,7 @@ class VenueFilter extends Equatable {
     maxPrice,
     matchTypeId,
     courtTypeId,
+    venueTypeId,
     minRating,
     timeSlots,
     search,

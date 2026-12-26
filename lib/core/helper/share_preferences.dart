@@ -152,6 +152,7 @@ class AppSettings {
 
   set appLanguage(String val) =>
       _preferences.setString(_SettingsPreferenceKeys.appLanguage, val);
+
   /// Language code (`en`, `ne`, `hi`); null until the user picks one.
   String? get appLanguage =>
       _preferences.getString(_SettingsPreferenceKeys.appLanguage);

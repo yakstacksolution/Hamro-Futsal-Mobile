@@ -1,25 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:hamro_futsal/core/theme/app_colors.dart';
-import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/currency.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
+import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_details_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/data/manual_group_booking_service.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 // The payment part of a manual booking — cash, online, or split between the
 // two — shared by the operations booking panel and the bookings page's
-// "Manual booking & adjustments" form, so both take payment the same way.
+// "Manual booking & adjustments" form, and by the sheets that complete a booking
+// or collect what is due on it, so all of them take payment the same way.
 
 /// The payment lines being entered: one to start, at most one per method.
 class ManualPaymentLines {
-  ManualPaymentLines();
+  /// [amount] pre-fills the first line.
+  ManualPaymentLines({double amount = 0}) {
+    if (amount > 0) lines.first.amount.text = amountText(amount);
+  }
 
   static const int maxLines = 2;
 
   final List<PaymentLineField> lines = <PaymentLineField>[PaymentLineField()];
+
+  /// "600", or "600.50" when there are paisa.
+  static String amountText(double amount) => amount == amount.roundToDouble()
+      ? amount.round().toString()
+      : amount.toStringAsFixed(2);
 
   static String otherMethod(String method) =>
       method == 'cash' ? 'online' : 'cash';
@@ -74,7 +84,7 @@ class ManualPaymentLines {
       method: otherMethod(lines.first.method),
     );
     final double rest = total - received;
-    if (rest > 0) line.amount.text = rest.round().toString();
+    if (rest > 0) line.amount.text = amountText(rest);
     lines.add(line);
   }
 
@@ -88,7 +98,10 @@ class ManualPaymentLines {
     final PaymentLineField last = lines.last;
     final double others = received - last.value;
     final double amount = (total * share - others).clamp(0, double.infinity);
-    last.amount.text = amount.round().toString();
+    // Whole rupees for a part; to the paisa for all of it.
+    last.amount.text = share >= 1
+        ? amountText(amount)
+        : amount.round().toString();
   }
 
   String? problem(double payable) {
@@ -136,6 +149,11 @@ class ManualPaymentSection extends StatelessWidget {
     required this.onChanged,
     this.unpriced = false,
     this.shares = defaultShares,
+    this.allowSplit = true,
+    this.amountLabel,
+    this.amountKey,
+    this.amountValidator,
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
   });
 
   /// 25%, 50% and the whole of the total.
@@ -146,6 +164,19 @@ class ManualPaymentSection extends StatelessWidget {
   /// The quick-fill buttons before "Add …", as fractions of [total]; 1 shows
   /// as "Full".
   final List<double> shares;
+
+  /// Off where one payment goes by one method only.
+  final bool allowSplit;
+
+  /// Replaces "Amount received", while there is one line.
+  final String? amountLabel;
+
+  /// On the amount field, while there is one line.
+  final Key? amountKey;
+
+  /// Replaces the section's own check of the amounts.
+  final FormFieldValidator<String>? amountValidator;
+  final AutovalidateMode autovalidateMode;
 
   /// What the booking comes to; 0 when not known.
   final double total;
@@ -164,15 +195,17 @@ class ManualPaymentSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (int i = 0; i < lines.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: AppDimens.paddingX10),
+          if (i > 0) const SizedBox(height: AppDimens.paddingX16),
           PaymentLineRow(
             key: ValueKey<PaymentLineField>(lines[i]),
             line: lines[i],
             // Split: each line is its method's, fixed — one cash, one
             // online.
             locked: lines.length > 1,
+            amountKey: lines.length == 1 ? amountKey : null,
+            autovalidateMode: autovalidateMode,
             label: lines.length == 1
-                ? StringConstants.amountReceivedNpr
+                ? amountLabel ?? StringConstants.amountReceivedNpr
                 : StringConstants.methodReceivedNpr(
                     ManualPaymentLines.methodLabel(lines[i].method),
                   ),
@@ -187,70 +220,101 @@ class ManualPaymentSection extends StatelessWidget {
                     onChanged();
                   }
                 : null,
-            validator: (String? v) {
-              final double r = double.tryParse(v?.trim() ?? '') ?? 0;
-              if (lines.length > 1 && r <= 0) {
-                return StringConstants.enterAmountOrRemovePayment;
-              }
-              // The total, once, under the last payment.
-              if (i == lines.length - 1 &&
-                  !unpriced &&
-                  total > 0 &&
-                  received > total + 0.5) {
-                return StringConstants.moreThanTheTotal(Money.npr(total));
-              }
-              return null;
-            },
+            validator:
+                amountValidator ??
+                (String? v) {
+                  final double r = double.tryParse(v?.trim() ?? '') ?? 0;
+                  if (lines.length > 1 && r <= 0) {
+                    return StringConstants.enterAmountOrRemovePayment;
+                  }
+                  // The total, once, under the last payment.
+                  if (i == lines.length - 1 &&
+                      !unpriced &&
+                      total > 0 &&
+                      received > total + 0.5) {
+                    return StringConstants.moreThanTheTotal(Money.npr(total));
+                  }
+                  return null;
+                },
           ),
         ],
         const SizedBox(height: AppDimens.paddingX8),
-        Row(
-          children: <Widget>[
-            if (total > 0)
-              for (final (String label, double share) in <(String, double)>[
-                for (final double share in shares)
-                  (
-                    share >= 1
-                        ? StringConstants.full
-                        : '${(share * 100).round()}%',
-                    share,
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints box) {
+            final List<Widget> quickFills = <Widget>[
+              if (total > 0)
+                for (final (String label, double share) in <(String, double)>[
+                  for (final double share in shares)
+                    (
+                      share >= 1
+                          ? StringConstants.full
+                          : '${(share * 100).round()}%',
+                      share,
+                    ),
+                ]) ...<Widget>[
+                  if (share != shares.first)
+                    const SizedBox(width: AppDimens.paddingX8),
+                  Expanded(
+                    child: CustomButton(
+                      text: label,
+                      isOutlined: true,
+                      foregroundColor: _isChosen(share)
+                          ? BookingsColors.green
+                          : BookingsColors.ink,
+                      borderColor: _isChosen(share)
+                          ? BookingsColors.greenFill
+                          : BookingsColors.fieldBorder,
+                      borderRadius: 10,
+                      minWidth: 0,
+                      minHeight: 38,
+                      verticalPadding: 0,
+                      fontSize: AppDimens.fontBodyTextSmall,
+                      onPressed: () {
+                        payments.fillShare(total, share);
+                        onChanged();
+                      },
+                    ),
                   ),
-              ]) ...<Widget>[
-                Expanded(
-                  child: CustomButton(
-                    text: label,
-                    isOutlined: true,
-                    foregroundColor: LightColor.brandTextColor,
-                    borderColor: LightColor.dividerColor,
-                    minWidth: 0,
-                    minHeight: AppDimens.sizeX36,
-                    verticalPadding: 0,
-                    fontSize: AppDimens.fontBodyTextSmall,
-                    onPressed: () {
-                      payments.fillShare(total, share);
-                      onChanged();
-                    },
-                  ),
-                ),
-                const SizedBox(width: AppDimens.paddingX8),
-              ]
-            else
-              const Spacer(),
+                ],
+            ];
             // Part in cash, the rest online: the other method's line, for
             // what is still owed. Gone once both are there.
-            if (payments.canAdd)
-              AddPaymentButton(
-                label: StringConstants.addPaymentMethod(
-                  ManualPaymentLines.methodLabel(
-                    ManualPaymentLines.otherMethod(lines.first.method),
-                  ).toLowerCase(),
-                ),
-                onPressed: () {
-                  payments.add(total);
-                  onChanged();
-                },
-              ),
-          ],
+            final Widget? add = !allowSplit || !payments.canAdd
+                ? null
+                : AddPaymentButton(
+                    label: StringConstants.addPaymentMethod(
+                      ManualPaymentLines.methodLabel(
+                        ManualPaymentLines.otherMethod(lines.first.method),
+                      ).toLowerCase(),
+                    ),
+                    onPressed: () {
+                      payments.add(total);
+                      onChanged();
+                    },
+                  );
+            // On a narrow phone "Add …" takes its own line, so the amounts
+            // stay readable.
+            final bool stacked =
+                quickFills.isNotEmpty && add != null && box.maxWidth < 290;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (quickFills.isNotEmpty || add != null)
+                  Row(
+                    children: <Widget>[
+                      if (quickFills.isEmpty) const Spacer(),
+                      ...quickFills,
+                      if (add != null && !stacked) ...<Widget>[
+                        const SizedBox(width: AppDimens.paddingX8),
+                        add,
+                      ],
+                    ],
+                  ),
+                if (stacked)
+                  Align(alignment: AlignmentDirectional.centerEnd, child: add),
+              ],
+            );
+          },
         ),
         gap,
         PaymentStatusLine(
@@ -261,6 +325,10 @@ class ManualPaymentSection extends StatelessWidget {
       ],
     );
   }
+
+  /// The button whose amount is the one entered.
+  bool _isChosen(double share) =>
+      payments.received > 0 && (payments.received - total * share).abs() <= 0.5;
 }
 
 class PaymentMoneyBox extends StatelessWidget {
@@ -271,55 +339,40 @@ class PaymentMoneyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    const List<FontFeature> figures = <FontFeature>[
-      FontFeature.tabularFigures(),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(AppDimens.paddingX12),
-      decoration: BoxDecoration(
-        color: LightColor.background,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-        border: Border.all(color: LightColor.dividerColor),
-      ),
+    return BookingDetailCard(
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (final (String label, String value, bool strong) in rows)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.symmetric(
+                vertical: AppDimens.paddingX4,
+              ),
               child: Row(
                 children: <Widget>[
                   Expanded(
                     child: Text(
                       label,
-                      style:
-                          (strong
-                                  ? textTheme.bodyTextMedium
-                                  : textTheme.bodyTextSmall)
-                              ?.copyWith(
-                                fontWeight: strong
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: strong
-                                    ? LightColor.primaryTextColor
-                                    : LightColor.secondaryTextColor,
-                              ),
+                      style: bookingsText(
+                        context,
+                        size: 14,
+                        color: strong
+                            ? BookingsColors.ink
+                            : BookingsColors.muted,
+                        weight: strong ? FontWeight.w700 : FontWeight.w500,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: AppDimens.paddingX8),
                   Text(
                     value,
-                    style:
-                        (strong
-                                ? textTheme.bodyTextLarge
-                                : textTheme.bodyTextMedium)
-                            ?.copyWith(
-                              fontWeight: strong
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              color: LightColor.primaryTextColor,
-                              fontFeatures: figures,
-                            ),
+                    style: bookingsText(
+                      context,
+                      size: strong ? 16 : 14,
+                      color: BookingsColors.ink,
+                      weight: strong ? FontWeight.w700 : FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
@@ -328,8 +381,10 @@ class PaymentMoneyBox extends StatelessWidget {
             const SizedBox(height: AppDimens.paddingX6),
             Text(
               footnote!,
-              style: textTheme.bodySubTitle?.copyWith(
-                color: LightColor.hintTextColor,
+              style: bookingsText(
+                context,
+                size: 12,
+                color: BookingsColors.muted,
               ),
             ),
           ],
@@ -362,7 +417,14 @@ class PaymentLineRow extends StatelessWidget {
     required this.validator,
     this.locked = false,
     this.onRemove,
+    this.amountKey,
+    this.hintText = '0',
+    this.autovalidateMode = AutovalidateMode.onUserInteraction,
   });
+
+  final Key? amountKey;
+  final String hintText;
+  final AutovalidateMode autovalidateMode;
 
   final PaymentLineField line;
   final String label;
@@ -376,25 +438,22 @@ class PaymentLineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final Widget row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        locked
-            ? PaymentMethodChip(method: line.method)
-            : PaymentMethodToggle(
-                value: line.method,
-                onChanged: onMethodChanged,
-              ),
-        const SizedBox(width: AppDimens.paddingX8),
         Expanded(
           child: CustomTextField(
+            key: amountKey,
             controller: line.amount,
             labelText: label,
-            hintText: '0',
+            icon: line.method == 'cash'
+                ? Icons.payments_outlined
+                : Icons.qr_code_2_rounded,
+            hintText: hintText,
             isRequired: false,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             textInputAction: TextInputAction.done,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
+            autovalidateMode: autovalidateMode,
             ensureVisibleOnFocus: true,
             inputFormatters: <TextInputFormatter>[
               // Digits and at most one decimal point, so it always parses.
@@ -407,7 +466,7 @@ class PaymentLineRow extends StatelessWidget {
         ),
         if (onRemove != null)
           SizedBox(
-            height: PaymentMethodToggle.height,
+            height: 48,
             child: IconButton(
               tooltip: StringConstants.removeThisPayment,
               visualDensity: VisualDensity.compact,
@@ -415,147 +474,28 @@ class PaymentLineRow extends StatelessWidget {
               icon: Icon(
                 Icons.close_rounded,
                 size: 20,
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
               ),
             ),
           ),
       ],
     );
-  }
-}
-
-class PaymentMethodToggle extends StatelessWidget {
-  const PaymentMethodToggle({
-    super.key,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  static const double height = 48;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget option(String method, String label, IconData icon) {
-      final bool selected = method == value;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: selected,
-          label: StringConstants.paidBy(label),
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(method),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? LightColor.secondaryColor
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                // Shrinks rather than overflows with large text.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(
-                        icon,
-                        size: 15,
-                        color: selected
-                            ? LightColor.onBrandSurface
-                            : LightColor.secondaryTextColor,
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          height: 1.2,
-                          fontWeight: FontWeight.w700,
-                          color: selected
-                              ? LightColor.onBrandSurface
-                              : LightColor.secondaryTextColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+    // Split, the field's own label and icon say which method it is.
+    if (locked) return row;
+    const List<String> methods = <String>['cash', 'online'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        BookingsSegmentedChoice(
+          labels: <String>[
+            for (final String m in methods) ManualPaymentLines.methodLabel(m),
+          ],
+          selectedIndex: methods.indexOf(line.method),
+          onSelected: (int i) => onMethodChanged(methods[i]),
         ),
-      );
-    }
-
-    return Container(
-      width: 112,
-      height: height,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LightColor.dividerColor),
-      ),
-      child: Row(
-        children: <Widget>[
-          option('cash', StringConstants.cash, Icons.payments_outlined),
-          const SizedBox(width: 3),
-          option('online', StringConstants.online, Icons.qr_code_2_rounded),
-        ],
-      ),
-    );
-  }
-}
-
-class PaymentMethodChip extends StatelessWidget {
-  const PaymentMethodChip({super.key, required this.method});
-
-  final String method;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool cash = method == 'cash';
-    final String label = cash ? StringConstants.cash : StringConstants.online;
-    return Semantics(
-      label: StringConstants.paidBy(label),
-      child: ExcludeSemantics(
-        child: Container(
-          width: 112,
-          height: PaymentMethodToggle.height,
-          decoration: BoxDecoration(
-            color: LightColor.secondaryColor.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: LightColor.secondaryColor.withValues(alpha: 0.35),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Icon(
-                cash ? Icons.payments_outlined : Icons.qr_code_2_rounded,
-                size: 16,
-                color: LightColor.brandTextColor,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: LightColor.brandTextColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+        const SizedBox(height: AppDimens.paddingX16),
+        row,
+      ],
     );
   }
 }
@@ -575,15 +515,15 @@ class AddPaymentButton extends StatelessWidget {
     return TextButton.icon(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: LightColor.brandTextColor,
-        minimumSize: const Size(0, AppDimens.sizeX36),
+        foregroundColor: BookingsColors.green,
+        minimumSize: const Size(0, 38),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         visualDensity: VisualDensity.compact,
       ),
       icon: const Icon(Icons.add_rounded, size: 18),
       label: Text(
         label,
-        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -596,55 +536,49 @@ class PaymentStatusLine extends StatelessWidget {
 
   final String? methods;
 
+  String get _text => methods == null ? plan.label : '${plan.label} · $methods';
+
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color fg, IconData icon) = switch (plan) {
-      OpsPaymentPlan.full => (
-        LightColor.greenLightColor,
-        LightColor.onGreenLightColor,
-        Icons.check_circle_rounded,
-      ),
-      OpsPaymentPlan.partial => (
-        LightColor.warningLightColor,
-        LightColor.onWarningLightColor,
-        Icons.timelapse_rounded,
-      ),
-      OpsPaymentPlan.pending => (
-        LightColor.sunkenColor,
-        LightColor.secondaryTextColor,
-        Icons.hourglass_empty_rounded,
-      ),
+    final (Color dot, Color ink) = switch (plan) {
+      OpsPaymentPlan.full => BookingsColors.status(BookingStatus.confirmed),
+      OpsPaymentPlan.partial ||
+      OpsPaymentPlan.pending => BookingsColors.status(BookingStatus.pending),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(8),
-      ),
+    return Padding(
+      // Clear of the floating label of the field below.
+      padding: const EdgeInsets.only(bottom: AppDimens.paddingX6),
       child: Row(
         children: <Widget>[
-          Icon(icon, size: 18, color: fg),
-          const SizedBox(width: 8),
           Text(
             StringConstants.paymentStatus,
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: fg,
-            ),
+            style: bookingsText(context, size: 14, color: BookingsColors.muted),
           ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              methods == null ? plan.label : '${plan.label} · $methods',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w800,
-                color: fg,
-              ),
+          const SizedBox(width: AppDimens.paddingX12),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: <Widget>[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    _text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: bookingsText(
+                      context,
+                      size: 14,
+                      color: ink,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

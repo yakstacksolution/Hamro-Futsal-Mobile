@@ -32,7 +32,7 @@ final class VendorOpsState extends Equatable {
     this.weekSlots = const <String, OpsCourtWeekAvailability>{},
     this.weekSlotsLoading = false,
     this.weekSlotsError,
-    this.weekStartMode = OpsWeekStart.sunday,
+    this.weekStartMode = OpsWeekStart.today,
   });
 
   final DateTime date;

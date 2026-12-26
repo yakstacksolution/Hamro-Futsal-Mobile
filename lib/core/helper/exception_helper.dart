@@ -57,6 +57,20 @@ class DefaultException extends AppException {
   });
 }
 
+/// The server answered 429. [retryAfter] is how long it asked to wait, or null
+/// when it did not say.
+class TooManyRequestsException extends AppException {
+  TooManyRequestsException({
+    required super.errorMessage,
+    super.statusCode = 429,
+    super.icon,
+    super.data,
+    this.retryAfter,
+  });
+
+  final Duration? retryAfter;
+}
+
 class ValidationException extends AppException {
   ValidationException({
     required super.errorMessage,

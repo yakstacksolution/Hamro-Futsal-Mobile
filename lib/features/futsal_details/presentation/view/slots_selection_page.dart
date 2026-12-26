@@ -23,12 +23,14 @@ import 'package:hamro_futsal/features/futsal_details/data/model/create_booking_r
 import 'package:hamro_futsal/features/futsal_details/data/model/recurring_availability_model.dart';
 import 'package:hamro_futsal/features/futsal_details/data/model/venue_court_item_model.dart';
 import 'package:hamro_futsal/features/futsal_details/data/repositories/futsal_details_repository_impl.dart';
+import 'package:hamro_futsal/features/futsal_details/domain/repository/futsal_details_repository.dart';
 import 'package:hamro_futsal/features/futsal_details/presentation/bloc/slots_selection/slots_selection_bloc.dart';
 import 'package:hamro_futsal/features/futsal_details/presentation/widgets/booking_options.dart';
 import 'package:hamro_futsal/features/futsal_details/presentation/widgets/compact_date_time_selector.dart';
 import 'package:hamro_futsal/features/futsal_details/presentation/widgets/court_slot_card.dart';
 import 'package:hamro_futsal/features/futsal_details/presentation/widgets/loading/available_courts_loading.dart';
 import 'package:hamro_futsal/features/futsal_details/presentation/widgets/loading/selection_time_loading.dart';
+import 'package:hamro_futsal/features/futsal_details/presentation/widgets/manual_booking_sheet.dart';
 
 class SlotsSelectionPage extends StatefulWidget {
   const SlotsSelectionPage({
@@ -36,12 +38,17 @@ class SlotsSelectionPage extends StatefulWidget {
     required this.court,
     this.manualBooking,
     this.successAction = BookingSuccessAction.openBookingDetails,
+    this.repository,
   });
 
   final CourtDetailModel court;
   final ManualBookingDetails? manualBooking;
 
   final BookingSuccessAction successAction;
+
+  /// Creates a manual booking; for tests.
+  @visibleForTesting
+  final FutsalDetailsRepository? repository;
 
   @override
   State<SlotsSelectionPage> createState() => _SlotsSelectionPageState();
@@ -52,7 +59,6 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
   late final AnimationController _bottomBarController;
   late final Animation<Offset> _bottomBarSlide;
   final ScrollController _scrollController = ScrollController();
-  bool _isConfirmingManualBooking = false;
 
   String _apiDate(DateTime date) {
     final String month = date.month.toString().padLeft(2, '0');
@@ -60,54 +66,54 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
     return '${date.year.toString().padLeft(4, '0')}-$month-$day';
   }
 
-  Future<void> _confirmManualBooking(BookingDraft draft) async {
-    final ManualBookingDetails? manual = draft.manualBooking;
-    if (manual == null || _isConfirmingManualBooking) return;
-
-    setState(() => _isConfirmingManualBooking = true);
-    final result = await FutsalDetailsRepositoryImpl().createBooking(
-      CreateBookingRequest(
-        venueId: draft.venueId,
-        courtId: draft.courtId,
-        bookingDate: _apiDate(draft.selectedDate),
-        startTime: draft.apiTime ?? '',
-        endTime: draft.apiEndTime,
-        paymentMethod: manual.paymentMethod,
-        repeatWeeks: draft.repeatWeeksPayload,
-        bookingDates: draft.apiSessionDates,
-        paymentNote: manual.paymentNote,
-        bookingType: 'manual',
-        customerName: manual.customerName,
-        customerPhone: manual.customerPhone,
-        totalAmount: manual.totalAmount,
-        paymentType: manual.paymentType,
-        paymentStatus: manual.paymentStatus,
-        bookingStatus: manual.bookingStatus,
-        paymentAmounts: manual.paymentAmounts,
-      ),
+  /// The payment for everything chosen here, then the booking itself.
+  Future<void> _confirmManualBooking(
+    BookingDraft draft,
+    ManualBookingDetails customer,
+  ) async {
+    final bool? booked = await showManualBookingSheet(
+      context,
+      draft: draft,
+      customer: customer,
+      onSubmit: (ManualBookingDetails manual) => _createManual(draft, manual),
     );
-    if (!mounted) return;
-
-    result.fold(
-      (failure) {
-        setState(() => _isConfirmingManualBooking = false);
-        AppUtils().showSnackBar(
-          context,
-          MsgType.error,
-          failure.errorMessage,
-          key: 'manual_booking_failed',
-        );
-      },
-      (_) {
-        AppUtils().showSnackBar(
-          context,
-          MsgType.success,
-          StringConstants.bookingConfirmedSuccessfully,
-          key: 'manual_booking_success',
-        );
-        Navigator.of(context).pop(true);
-      },
+    if (booked != true || !mounted) return;
+    AppUtils().showSnackBar(
+      context,
+      MsgType.success,
+      StringConstants.bookingConfirmedSuccessfully,
+      key: 'manual_booking_success',
     );
+    Navigator.of(context).pop(true);
+  }
+
+  Future<String?> _createManual(
+    BookingDraft draft,
+    ManualBookingDetails manual,
+  ) async {
+    final result = await (widget.repository ?? FutsalDetailsRepositoryImpl())
+        .createBooking(
+          CreateBookingRequest(
+            venueId: draft.venueId,
+            courtId: draft.courtId,
+            bookingDate: _apiDate(draft.selectedDate),
+            startTime: draft.apiTime ?? '',
+            endTime: draft.apiEndTime,
+            paymentMethod: manual.paymentMethod,
+            repeatWeeks: draft.repeatWeeksPayload,
+            bookingDates: draft.apiSessionDates,
+            paymentNote: manual.paymentNote,
+            bookingType: 'manual',
+            customerName: manual.customerName,
+            customerPhone: manual.customerPhone,
+            totalAmount: manual.totalAmount,
+            paymentType: manual.paymentMethod,
+            paymentStatus: manual.paymentStatus,
+            bookingStatus: manual.bookingStatus,
+            paymentAmounts: manual.paymentAmounts,
+          ),
+        );
+    return result.fold((failure) => failure.errorMessage, (_) => null);
   }
 
   @override
@@ -550,8 +556,8 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
     );
     if (resolved == null || !context.mounted) return;
     draft = resolved;
-    if (widget.manualBooking != null) {
-      await _confirmManualBooking(draft);
+    if (widget.manualBooking case final ManualBookingDetails customer) {
+      await _confirmManualBooking(draft, customer);
       return;
     }
     final BookingDraft? booked = await context.pushNamed<BookingDraft>(
@@ -563,8 +569,12 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
     );
     // Only reached when checkout handed the draft back; when it opened the
     // booking details it reset the stack and this page is already gone.
-    if (booked != null && context.mounted) {
-      Navigator.of(context).pop(booked);
+    //
+    // The page's own context, not the button's: the slot just booked is no
+    // longer free, so a refresh may have removed the button meanwhile, and the
+    // finished booking was dropped with it.
+    if (booked != null && mounted) {
+      Navigator.of(this.context).pop(booked);
     }
   }
 
@@ -635,18 +645,14 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
                                   const SizedBox(width: AppDimens.sizeX12),
                                   SizedBox(
                                     width: buttonWidth,
-                                    height: AppDimens.sizeX52,
+                                    height: AppDimens.sizeX48,
                                     child: CustomButton(
+                                      key: const Key('slots-action'),
                                       text:
                                           canBook &&
                                               widget.manualBooking != null
-                                          ? (_isConfirmingManualBooking
-                                                ? StringConstants
-                                                      .confirmingEllipsis
-                                                : StringConstants
-                                                      .confirmBooking)
+                                          ? StringConstants.confirmBooking
                                           : state.buttonText,
-                                      isLoading: _isConfirmingManualBooking,
                                       onPressed: canPressAction
                                           ? () => _startBooking(context, state)
                                           : null,
@@ -656,8 +662,10 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
                                       foregroundColor: canPressAction
                                           ? LightColor.inverseTextColor
                                           : LightColor.hintTextColor,
-                                      minHeight: AppDimens.sizeX52,
+                                      minHeight: AppDimens.sizeX48,
                                       minWidth: AppDimens.sizeX148,
+                                      borderRadius: AppDimens.radiusX10,
+                                      fontSize: 14,
                                     ),
                                   ),
                                 ],
@@ -725,11 +733,8 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
               const SizedBox(height: AppDimens.sizeX18),
               CustomButton(
                 text: canBook && widget.manualBooking != null
-                    ? (_isConfirmingManualBooking
-                          ? StringConstants.confirmingEllipsis
-                          : StringConstants.confirmBooking)
+                    ? StringConstants.confirmBooking
                     : state.buttonText,
-                isLoading: _isConfirmingManualBooking,
                 onPressed: canPressAction
                     ? () => _startBooking(context, state)
                     : null,
@@ -739,9 +744,9 @@ class _SlotsSelectionPageState extends State<SlotsSelectionPage>
                 foregroundColor: canPressAction
                     ? LightColor.inverseTextColor
                     : LightColor.hintTextColor,
-                minHeight: AppDimens.sizeX52,
+                minHeight: AppDimens.sizeX48,
                 borderRadius: AppDimens.radiusX10,
-                fontWeight: FontWeight.w800,
+                fontSize: 14,
               ),
             ],
           ),

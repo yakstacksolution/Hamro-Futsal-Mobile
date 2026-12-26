@@ -1,127 +1,134 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hamro_futsal/core/theme/app_colors.dart';
-import 'package:hamro_futsal/core/utils/currency.dart';
+import 'package:hamro_futsal/core/date_time/app_date_format.dart';
+import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
+import 'package:hamro_futsal/core/utils/string_constants.dart';
+import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/domain/ops_models.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/bloc/vendor_ops_bloc.dart';
-import 'package:hamro_futsal/core/utils/string_constants.dart';
+import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_home_style.dart';
+import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_summary_charts.dart';
 
+/// What Availability below shows, in one card: how full it is, how its bookings
+/// are paid, and the money. The day of every court, or one court's week.
 class OpsDayOverview extends StatelessWidget {
   const OpsDayOverview({super.key});
+
+  /// From here on everything fits side by side.
+  static const double _wide = 760;
+
+  static bool _changed(VendorOpsState a, VendorOpsState b) {
+    if (a.view != b.view || a.date != b.date || a.courts != b.courts) {
+      return true;
+    }
+    return b.view == OpsAvailabilityView.day
+        ? a.summary != b.summary || a.bookingsLoading != b.bookingsLoading
+        : a.weekCourtId != b.weekCourtId ||
+              a.weekStartMode != b.weekStartMode ||
+              a.venueIds != b.venueIds ||
+              a.weekBookings != b.weekBookings ||
+              a.weekSlots != b.weekSlots ||
+              a.weekSlotsLoading != b.weekSlotsLoading ||
+              a.board?.nowMinute != b.board?.nowMinute;
+  }
+
+  /// Null while the court's week is not here.
+  static OpsSummary? _weekOf(VendorOpsState state) {
+    final OpsCourt? court = state.tableCourt;
+    if (court == null) return null;
+    final OpsCourtWeekAvailability? live = state.weekSlotsFor(
+      court.id,
+      state.weekStart,
+    );
+    if (live == null) return null;
+    return summarizeWeek(
+      buildWeekTable(
+        court: court,
+        bookings: state.weekBookings,
+        weekStart: state.weekStart,
+        today: KathmanduClock.today(),
+        nowMinute: KathmanduClock.minuteOfDay(),
+        server: live,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<VendorOpsBloc, VendorOpsState>(
-      // Follows the Day board only: on the Week table, browsing weeks moves
-      // the date and empties its bookings, but this keeps the last day's
-      // values until the Day board is back.
-      buildWhen: (VendorOpsState a, VendorOpsState b) =>
-          b.view == OpsAvailabilityView.day &&
-          (a.view != b.view ||
-              a.summary != b.summary ||
-              a.focus != b.focus ||
-              a.bookingsLoading != b.bookingsLoading),
+      buildWhen: _changed,
       builder: (BuildContext context, VendorOpsState state) {
-        final OpsSummary s = state.summary;
-        final VendorOpsBloc bloc = context.read<VendorOpsBloc>();
-        final _RingColors colors = _RingColors.of(context);
-        void focus(OpsFocus f) => bloc.add(
-          VendorOpsFocusChanged(state.focus == f ? OpsFocus.all : f),
+        final bool week = state.view == OpsAvailabilityView.week;
+        final OpsSummary? s = week ? _weekOf(state) : state.summary;
+        final bool busy = week ? state.weekSlotsLoading : state.bookingsLoading;
+        final OpsCourt? court = week
+            ? state.tableCourt
+            : state.courts.length == 1
+            ? state.courts.first
+            : null;
+        final String day = AppDateFormat.format(
+          state.date,
+          state.isToday ? 'MMM d' : 'EEE, MMM d',
         );
-
-        List<Widget> metricsFor({required bool large}) => <Widget>[
-          _Metric(
-            value: '${s.bookingCount}',
-            label: s.bookingCount == 1
-                ? StringConstants.bookingLower
-                : StringConstants.bookingsLower,
-            active: state.focus == OpsFocus.upcoming,
-            onTap: () => focus(OpsFocus.upcoming),
-            large: large,
-          ),
-          _Metric(
-            value: StringConstants.hoursShort(formatHours(s.bookedMinutes)),
-            label: StringConstants.bookedLower,
-            large: large,
-          ),
-          _Metric(
-            value: StringConstants.hoursShort(formatHours(s.availableMinutes)),
-            label: StringConstants.freeLower,
-            active: state.focus == OpsFocus.available,
-            onTap: () => focus(OpsFocus.available),
-            large: large,
-          ),
-          _Metric(
-            value: _rs(s.bookingValue),
-            label: StringConstants.valueLower,
-            large: large,
-          ),
-          _Metric(
-            value: _rs(s.outstanding),
-            label: StringConstants.dueLower,
-            tone: s.outstanding > 0 ? colors.owed : null,
-            active: state.focus == OpsFocus.outstanding,
-            onTap: s.outstanding > 0 ? () => focus(OpsFocus.outstanding) : null,
-            large: large,
-          ),
-          _Metric(
-            value: _rs(s.paidValue.clamp(0, s.bookingValue)),
-            label: StringConstants.paidLower,
-            large: large,
-          ),
-        ];
-
+        final String period = week
+            ? opsWeekRange(state.weekStart)
+            : state.isToday
+            ? '${StringConstants.today} · $day'
+            : day;
         return AnimatedOpacity(
           duration: const Duration(milliseconds: 150),
-          opacity: state.bookingsLoading ? 0.55 : 1,
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints c) {
-              // Tablet / desktop: a bigger ring and figures in equal,
-              // divided columns. Phone keeps its compact two-row grid.
-              final bool large = c.maxWidth >= 720;
-              final double ring = large
-                  ? 92
-                  : c.maxWidth < 420
-                  ? 68
-                  : 78;
-              final List<Widget> metrics = metricsFor(large: large);
-              return Container(
-                padding: large
-                    ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
-                    : const EdgeInsets.fromLTRB(12, 12, 6, 12),
-                decoration: BoxDecoration(
-                  color: LightColor.cardColor,
-                  borderRadius: BorderRadius.circular(large ? 12 : 8),
-                  border: Border.all(color: LightColor.dividerColor),
+          opacity: busy || s == null ? 0.55 : 1,
+          child: Container(
+            key: const Key('ops-summary'),
+            padding: const EdgeInsets.symmetric(
+              horizontal: OpsHomeStyle.cardInset,
+              vertical: 13,
+            ),
+            decoration: OpsHomeStyle.card,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _Heading(
+                  bookings: s?.bookingCount,
+                  period: period,
+                  court: court,
                 ),
-                child: Row(
-                  children: <Widget>[
-                    _OccupancyRing(summary: s, size: ring, colors: colors),
-                    SizedBox(
-                      width: large
-                          ? 20
-                          : c.maxWidth < 420
-                          ? 6
-                          : 12,
-                    ),
-                    Expanded(
-                      child: c.maxWidth >= 640
-                          ? _MetricRow(metrics: metrics, divided: large)
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                _MetricRow(metrics: metrics.sublist(0, 3)),
-                                const SizedBox(height: 2),
-                                _MetricRow(metrics: metrics.sublist(3)),
-                              ],
-                            ),
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                LayoutBuilder(
+                  builder: (BuildContext context, BoxConstraints c) {
+                    final Widget counts = OpsSummaryCharts(summary: s);
+                    final Widget money = _Money(summary: s);
+                    return c.maxWidth < _wide
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              counts,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                child: Divider(
+                                  height: 1,
+                                  thickness: 1,
+                                  color: BookingsColors.divider,
+                                ),
+                              ),
+                              money,
+                            ],
+                          )
+                        : Row(
+                            children: <Widget>[
+                              Expanded(child: counts),
+                              const SizedBox(width: 56),
+                              Expanded(child: money),
+                            ],
+                          );
+                  },
                 ),
-              );
-            },
+              ],
+            ),
           ),
         );
       },
@@ -129,290 +136,147 @@ class OpsDayOverview extends StatelessWidget {
   }
 }
 
-class _RingColors {
-  _RingColors.of(BuildContext context)
-    : _dark = Theme.of(context).brightness == Brightness.dark;
+/// In place of a number that is still being read.
+const String _unknown = '–';
 
-  final bool _dark;
-
-  Color get booked => _dark ? const Color(0xFF2B9E82) : const Color(0xFF1A8C74);
-  Color get owed => _dark ? const Color(0xFFC4801F) : const Color(0xFFB26A00);
-  Color get lapsed => _dark ? const Color(0xFF818B84) : const Color(0xFF9EA0B0);
-  Color get track => LightColor.sunkenColor;
-}
-
-class _OccupancyRing extends StatelessWidget {
-  const _OccupancyRing({
-    required this.summary,
-    required this.size,
-    required this.colors,
+/// How many bookings, when, and whose courts.
+class _Heading extends StatelessWidget {
+  const _Heading({
+    required this.bookings,
+    required this.period,
+    required this.court,
   });
 
-  final OpsSummary summary;
-  final double size;
-  final _RingColors colors;
+  /// Null while it is being read.
+  final int? bookings;
+  final String period;
+
+  /// Null for all of them.
+  final OpsCourt? court;
 
   @override
   Widget build(BuildContext context) {
-    final OpsSummary s = summary;
-    final double total = s.sellableMinutes.toDouble();
-    final double booked = total <= 0 ? 0 : s.bookedMinutes / total;
-    final double lapsed = total <= 0 ? 0 : s.pastUnbookedMinutes / total;
-    final int percent = (s.occupancy * 100).round();
-    return Tooltip(
-      message:
-          StringConstants.openCourtHoursBooked(
-            formatHours(s.bookedMinutes),
-            formatHours(s.sellableMinutes),
-          ) +
-          (s.pastUnbookedMinutes > 0
-              ? StringConstants.hoursPassedUnbooked(
-                  formatHours(s.pastUnbookedMinutes),
-                )
-              : ''),
-      child: Semantics(
-        label: StringConstants.occupancySemantics(
-          percent,
-          formatHours(s.bookedMinutes),
-          formatHours(s.sellableMinutes),
-        ),
-        child: ExcludeSemantics(
-          child: SizedBox.square(
-            dimension: size,
-            child: CustomPaint(
-              painter: _RingPainter(
-                booked: booked.clamp(0, 1).toDouble(),
-                lapsed: lapsed.clamp(0, 1 - booked.clamp(0, 1)).toDouble(),
-                bookedColor: colors.booked,
-                lapsedColor: colors.lapsed,
-                trackColor: colors.track,
-                stroke: size * 0.11,
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      '$percent%',
-                      style: TextStyle(
-                        fontSize: size * 0.2,
-                        fontWeight: FontWeight.w800,
-                        color: LightColor.primaryTextColor,
-                        height: 1,
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      StringConstants.bookedLower,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w600,
-                        color: LightColor.secondaryTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    final TextStyle strong = OpsHomeStyle.text(
+      size: OpsHomeStyle.label,
+      weight: FontWeight.w600,
     );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.booked,
-    required this.lapsed,
-    required this.bookedColor,
-    required this.lapsedColor,
-    required this.trackColor,
-    required this.stroke,
-  });
-
-  final double booked;
-  final double lapsed;
-  final Color bookedColor;
-  final Color lapsedColor;
-  final Color trackColor;
-  final double stroke;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Rect rect =
-        Offset(stroke / 2, stroke / 2) &
-        Size(size.width - stroke, size.height - stroke);
-    Paint arc(Color c) => Paint()
-      ..color = c
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.butt;
-
-    canvas.drawArc(rect, 0, math.pi * 2, false, arc(trackColor));
-    const double start = -math.pi / 2;
-    const double gap = 0.035;
-    if (booked > 0) {
-      final double sweep = booked * math.pi * 2;
-      canvas.drawArc(
-        rect,
-        start,
-        math.max(sweep - (lapsed > 0 ? gap : 0), 0.01),
-        false,
-        arc(bookedColor),
-      );
-    }
-    if (lapsed > 0) {
-      canvas.drawArc(
-        rect,
-        start + booked * math.pi * 2,
-        math.max(lapsed * math.pi * 2 - gap, 0.01),
-        false,
-        arc(lapsedColor),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.booked != booked ||
-      old.lapsed != lapsed ||
-      old.bookedColor != bookedColor ||
-      old.trackColor != trackColor;
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.value,
-    required this.label,
-    this.onTap,
-    this.active = false,
-    this.tone,
-    this.large = false,
-  });
-
-  final String value;
-  final String label;
-  final VoidCallback? onTap;
-  final bool active;
-  final Color? tone;
-
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: onTap != null,
-      selected: active,
-      label:
-          '$value $label${onTap == null ? '' : StringConstants.tapToShowOnBoard}',
-      child: ExcludeSemantics(
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            constraints: BoxConstraints(minHeight: large ? 56 : 44),
-            padding: EdgeInsets.symmetric(
-              horizontal: large ? 12 : 8,
-              vertical: large ? 8 : 4,
-            ),
-            decoration: BoxDecoration(
-              color: active
-                  ? LightColor.secondaryColor.withValues(alpha: 0.10)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: large ? 17 : 12,
-                    fontWeight: FontWeight.w800,
-                    color: tone ?? LightColor.primaryTextColor,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
+    final TextStyle quiet = OpsHomeStyle.text(
+      size: OpsHomeStyle.small,
+      color: HomeHeaderColors.hint,
+    );
+    final String count = bookings == null ? _unknown : '$bookings';
+    final String words = bookings == null
+        ? StringConstants.bookings
+        : StringConstants.bookingsShown(bookings!).replaceFirst(count, '');
+    return Column(
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: <Widget>[
+            Text.rich(
+              TextSpan(
+                text: count,
+                style: OpsHomeStyle.text(
+                  size: 22,
+                  weight: FontWeight.w700,
+                  height: 1.25,
+                ),
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: ' ${words.trim()}',
+                    style: OpsHomeStyle.text(
+                      size: OpsHomeStyle.medium,
+                      color: HomeHeaderColors.inkMuted,
+                      weight: FontWeight.w500,
+                      height: 1.25,
+                    ),
                   ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: large ? 12 : 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: LightColor.secondaryTextColor,
-                      ),
-                    ),
-                    if (onTap != null) ...<Widget>[
-                      const SizedBox(width: 3),
-                      Icon(
-                        active
-                            ? Icons.filter_alt_rounded
-                            : Icons.filter_alt_outlined,
-                        size: 11,
-                        color: active
-                            ? LightColor.brandTextColor
-                            : LightColor.hintTextColor,
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MetricRow extends StatelessWidget {
-  const _MetricRow({required this.metrics, this.divided = false});
-
-  final List<Widget> metrics;
-  final bool divided;
-
-  @override
-  Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (int i = 0; i < metrics.length; i++) ...<Widget>[
-            if (divided && i > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: VerticalDivider(
-                  width: 1,
-                  thickness: 1,
-                  color: LightColor.dividerColor,
-                ),
+                ],
               ),
+              maxLines: 1,
+            ),
+            const SizedBox(width: 16),
             Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: metrics[i],
-                ),
+              child: Text(
+                court?.name ?? StringConstants.allCourts,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: strong,
               ),
             ),
           ],
-        ],
-      ),
+        ),
+        const SizedBox(height: 1),
+        Row(
+          children: <Widget>[
+            Text(period, maxLines: 1, style: quiet),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                court?.venueName ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: quiet,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-String _rs(num amount) => Money.npr(amount).replaceFirst('NPR', 'Rs');
+/// What has come in of what the bookings are worth, and what has not.
+class _Money extends StatelessWidget {
+  const _Money({required this.summary});
+
+  final OpsSummary? summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final OpsSummary? s = summary;
+    Widget line(String text, Color color, FontWeight weight) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        maxLines: 1,
+        style: OpsHomeStyle.text(
+          size: OpsHomeStyle.label,
+          color: color,
+          weight: weight,
+        ),
+      ),
+    );
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: <Widget>[
+        Flexible(
+          flex: 2,
+          child: line(
+            s == null
+                ? _unknown
+                : StringConstants.receivedOfTotal(
+                    opsRupees(s.paidValue.clamp(0, s.bookingValue)),
+                    opsRupees(s.bookingValue),
+                  ),
+            HomeHeaderColors.ink,
+            FontWeight.w500,
+          ),
+        ),
+        if (s != null && s.outstanding > 0) ...<Widget>[
+          const SizedBox(width: 10),
+          Flexible(
+            child: line(
+              StringConstants.amountStillDue(opsRupees(s.outstanding)),
+              BookingsColors.status(BookingStatus.pending).$2,
+              FontWeight.w700,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

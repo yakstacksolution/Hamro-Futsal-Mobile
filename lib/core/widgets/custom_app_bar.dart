@@ -10,6 +10,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.centerTitle = true,
     this.onBack,
     this.showBack = true,
+    this.backgroundColor,
   });
 
   final String title;
@@ -18,13 +19,16 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBack;
   final bool showBack;
 
+  /// The page colour unless given.
+  final Color? backgroundColor;
+
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: LightColor.background,
+      backgroundColor: backgroundColor ?? LightColor.background,
       surfaceTintColor: LightColor.transparentColor,
       elevation: 0,
       scrolledUnderElevation: 0,

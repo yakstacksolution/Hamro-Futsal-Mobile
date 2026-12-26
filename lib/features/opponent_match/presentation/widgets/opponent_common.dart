@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
@@ -7,164 +8,265 @@ import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 import 'package:hamro_futsal/features/opponent_match/data/model/opponent_match_model.dart';
 
-class OpponentCountdownPill extends StatelessWidget {
-  const OpponentCountdownPill({
-    super.key,
-    required this.value,
-    required this.urgent,
-    this.label,
-  });
-
-  final String value;
-  final bool urgent;
-  final String? label;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final Color fg = urgent ? LightColor.redColor : LightColor.secondaryColor;
-    final Color bg = urgent
-        ? LightColor.redLightColor
-        : LightColor.secondaryColor.withValues(alpha: 0.10);
-    return Container(
-      padding: AppUtils().getPadding(
-        horizontal: AppDimens.paddingX10,
-        vertical: AppDimens.paddingX6,
-      ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX6),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            urgent ? Icons.timer_rounded : Icons.timer_outlined,
-            size: 14,
-            color: fg,
-          ),
-          const SizedBox(width: AppDimens.paddingX6),
-          Text(
-            label ?? StringConstants.acceptWithin,
-            style: textTheme.bodyTextSmall?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w500,
-              fontSize: AppDimens.fontBodySubTitle,
-            ),
-          ),
-          const Spacer(),
-          Text(
-            value,
-            style: textTheme.bodyTextMedium?.copyWith(
-              color: fg,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class OpponentCard extends StatelessWidget {
   const OpponentCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppDimens.paddingX14),
+    this.padding = const EdgeInsets.all(17),
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
 
   @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: padding,
+    decoration: BoxDecoration(
+      color: BookingsColors.surface,
+      borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+      border: Border.all(color: BookingsColors.cardBorder),
+    ),
+    child: child,
+  );
+}
+
+/// The feature's one button: filled for the next step, outlined for the rest.
+class OpponentButton extends StatelessWidget {
+  const OpponentButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.outlined = false,
+    this.busy = false,
+    this.height = 44,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final bool outlined;
+  final bool busy;
+  final double height;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
+    final bool enabled = onTap != null && !busy;
+    final Color ink = outlined
+        ? BookingsColors.ink
+        : LightColor.inverseTextColor;
+    return SizedBox(
       width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-        border: Border.all(color: LightColor.dividerColor),
-        boxShadow: [
-          BoxShadow(
-            color: LightColor.shadowColor,
-            blurRadius: 10,
-            offset: Offset(0, 2),
+      child: TextButton(
+        onPressed: enabled ? onTap : null,
+        style: TextButton.styleFrom(
+          minimumSize: Size(0, height),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          backgroundColor: outlined
+              ? BookingsColors.surface
+              : BookingsColors.greenFill,
+          disabledBackgroundColor: outlined
+              ? BookingsColors.surface
+              : busy
+              ? BookingsColors.greenFill
+              : BookingsColors.greenFill.withValues(alpha: 0.4),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: outlined
+                ? BorderSide(color: BookingsColors.fieldBorder)
+                : BorderSide.none,
           ),
-        ],
+        ),
+        child: busy
+            ? SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: ink),
+              )
+            : Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: bookingsText(
+                  context,
+                  size: 14,
+                  color: ink,
+                  weight: FontWeight.w600,
+                  height: 1.2,
+                ),
+              ),
       ),
-      child: child,
     );
   }
 }
 
-class OpponentGuidanceCard extends StatelessWidget {
-  const OpponentGuidanceCard({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.message,
-  });
+/// Holds a page's main action at the bottom, on the form's column.
+class OpponentBottomBar extends StatelessWidget {
+  const OpponentBottomBar({super.key, required this.child});
 
-  final IconData icon;
-  final String title;
-  final String message;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    return Container(
-      width: double.infinity,
-      padding: AppUtils().getPadding(all: AppDimens.paddingX12),
-      decoration: BoxDecoration(
-        color: LightColor.secondaryColor.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-        border: Border.all(
-          color: LightColor.secondaryColor.withValues(alpha: 0.20),
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: BookingsColors.surface,
+      border: Border(top: BorderSide(color: BookingsColors.cardBorder)),
+    ),
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+    child: SafeArea(
+      top: false,
+      // heightFactor 1: a bottom bar must not fill the height it is allowed.
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: context.isTabletOrWider ? 760 : double.infinity,
+          ),
+          child: child,
         ),
       ),
+    ),
+  );
+}
+
+/// A coloured dot and a word: how every status reads.
+class OpponentDotLabel extends StatelessWidget {
+  const OpponentDotLabel({super.key, required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Container(
+        width: 7,
+        height: 7,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
+      const SizedBox(width: 6),
+      Text(
+        label,
+        style: bookingsText(
+          context,
+          size: 13,
+          color: BookingsColors.ink,
+          weight: FontWeight.w500,
+        ),
+      ),
+    ],
+  );
+}
+
+/// The page's sections: words on a line, the current one underlined.
+class OpponentSectionTabs extends StatefulWidget {
+  const OpponentSectionTabs({
+    super.key,
+    required this.labels,
+    required this.counts,
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final List<String> labels;
+  final List<int> counts;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  State<OpponentSectionTabs> createState() => _OpponentSectionTabsState();
+}
+
+class _OpponentSectionTabsState extends State<OpponentSectionTabs> {
+  final Map<int, GlobalKey> _keys = <int, GlobalKey>{};
+
+  @override
+  void didUpdateWidget(covariant OpponentSectionTabs old) {
+    super.didUpdateWidget(old);
+    if (old.selectedIndex == widget.selectedIndex) return;
+    // A swipe can select a tab that is scrolled out of sight.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? tab = _keys[widget.selectedIndex]?.currentContext;
+      if (!mounted || tab == null) return;
+      Scrollable.ensureVisible(
+        tab,
+        alignment: 0.5,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: BookingsColors.cardBorder)),
+    ),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(
-            width: AppDimens.sizeX36,
-            height: AppDimens.sizeX36,
-            decoration: BoxDecoration(
-              color: LightColor.secondaryColor.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: LightColor.secondaryColor,
-              size: AppDimens.sizeX20,
-            ),
-          ),
-          const SizedBox(width: AppDimens.paddingX10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontWeight: FontWeight.w700,
+          for (int i = 0; i < widget.labels.length; i++)
+            Semantics(
+              key: _keys.putIfAbsent(i, GlobalKey.new),
+              button: true,
+              selected: i == widget.selectedIndex,
+              child: InkWell(
+                onTap: () => widget.onSelected(i),
+                child: Container(
+                  height: 44,
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        width: 2,
+                        color: i == widget.selectedIndex
+                            ? BookingsColors.green
+                            : Colors.transparent,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Text(
+                        widget.labels[i],
+                        style: bookingsText(
+                          context,
+                          size: 14,
+                          color: i == widget.selectedIndex
+                              ? BookingsColors.ink
+                              : BookingsColors.muted,
+                          weight: i == widget.selectedIndex
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                      if (widget.counts[i] > 0) ...<Widget>[
+                        const SizedBox(width: 6),
+                        Text(
+                          '${widget.counts[i]}',
+                          style: bookingsText(
+                            context,
+                            size: 13,
+                            color: i == widget.selectedIndex
+                                ? BookingsColors.green
+                                : BookingsColors.muted,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: AppDimens.paddingX4),
-                Text(
-                  message,
-                  style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
-                    height: 1.4,
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class OpponentSectionLabel extends StatelessWidget {
@@ -174,15 +276,14 @@ class OpponentSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: AppUtils().getPadding(
-        left: AppDimens.paddingX2,
-        bottom: AppDimens.paddingX8,
-      ),
+      padding: AppUtils().getPadding(bottom: AppDimens.paddingX8),
       child: Text(
         text,
-        style: FutsalTheme.getTextTheme(context).bodyTextMedium?.copyWith(
-          fontWeight: FontWeight.w600,
-          color: LightColor.primaryTextColor,
+        style: bookingsText(
+          context,
+          size: 16,
+          color: BookingsColors.ink,
+          weight: FontWeight.w600,
         ),
       ),
     );
@@ -201,7 +302,7 @@ class OpponentFieldLabel extends StatelessWidget {
         text,
         style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
           fontWeight: FontWeight.w500,
-          color: LightColor.secondaryTextColor,
+          color: BookingsColors.muted,
         ),
       ),
     );
@@ -238,12 +339,12 @@ class OpponentPillChip extends StatelessWidget {
           padding: padding,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: active ? LightColor.secondaryColor : LightColor.background,
+            color: active ? BookingsColors.greenFill : BookingsColors.surface,
             borderRadius: BorderRadius.circular(AppDimens.radiusX10),
             border: Border.all(
               color: active
-                  ? LightColor.secondaryColor
-                  : LightColor.dividerColor,
+                  ? BookingsColors.greenFill
+                  : BookingsColors.fieldBorder,
             ),
           ),
           child: Text(
@@ -253,108 +354,8 @@ class OpponentPillChip extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: active
                   ? LightColor.inverseTextColor
-                  : LightColor.secondaryTextColor,
+                  : BookingsColors.muted,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class OpponentCountChip extends StatelessWidget {
-  const OpponentCountChip({
-    super.key,
-    required this.label,
-    required this.count,
-    required this.isSelected,
-    required this.onTap,
-    this.filled = false,
-  });
-
-  final String label;
-  final int count;
-  final bool isSelected;
-  final bool filled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final Color fg = isSelected
-        ? (filled ? LightColor.inverseTextColor : LightColor.secondaryColor)
-        : LightColor.secondaryTextColor;
-    final Color bg = !isSelected
-        ? Colors.transparent
-        : filled
-        ? LightColor.secondaryColor
-        : LightColor.secondaryColor.withValues(alpha: 0.10);
-    final Color border = isSelected
-        ? (filled
-              ? LightColor.secondaryColor
-              : LightColor.secondaryColor.withValues(alpha: 0.35))
-        : LightColor.dividerColor;
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-            border: Border.all(color: border),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: textTheme.bodyTextSmall?.copyWith(
-                  color: fg,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  fontSize: AppDimens.fontBodySubTitle,
-                ),
-              ),
-              if (count > 0) ...[
-                const SizedBox(width: AppDimens.paddingX6),
-                // Mirrors the count badges in the segmented tab bar above.
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimens.paddingX6,
-                    vertical: 1,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? (filled
-                              ? LightColor.inverseTextColor.withValues(
-                                  alpha: 0.22,
-                                )
-                              : LightColor.secondaryColor.withValues(
-                                  alpha: 0.14,
-                                ))
-                        : LightColor.dividerColor.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-                  ),
-                  child: Text(
-                    count.toString(),
-                    style: textTheme.bodyTextSmall?.copyWith(
-                      color: fg,
-                      fontWeight: FontWeight.w700,
-                      fontSize: AppDimens.fontBodySubTitle,
-                    ),
-                  ),
-                ),
-              ],
-            ],
           ),
         ),
       ),
@@ -388,7 +389,7 @@ class OpponentPickerRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: LightColor.secondaryTextColor),
+            Icon(icon, size: 18, color: BookingsColors.muted),
             const SizedBox(width: AppDimens.paddingX12),
             Expanded(
               child: Column(
@@ -397,7 +398,7 @@ class OpponentPickerRow extends StatelessWidget {
                   Text(
                     label,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.hintTextColor,
+                      color: BookingsColors.muted,
                       fontSize: 11.5,
                     ),
                   ),
@@ -408,7 +409,7 @@ class OpponentPickerRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.bodyTextMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: LightColor.primaryTextColor,
+                      color: BookingsColors.ink,
                     ),
                   ),
                 ],
@@ -418,7 +419,7 @@ class OpponentPickerRow extends StatelessWidget {
             Icon(
               Icons.chevron_right_rounded,
               size: 20,
-              color: LightColor.hintTextColor,
+              color: BookingsColors.muted,
             ),
           ],
         ),
@@ -434,7 +435,7 @@ class OpponentRowDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingX14),
-      child: Divider(height: 1, color: LightColor.dividerColor),
+      child: Divider(height: 1, color: BookingsColors.cardBorder),
     );
   }
 }
@@ -449,71 +450,24 @@ class OpponentStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     // A request I sent stays "Pending" until the opponent replies; a timed
     // out request reads as "Closed".
-    final (Color fg, Color bg, String copy) = switch (status) {
-      RequestStatus.accepted => (
-        LightColor.successColor,
-        LightColor.secondaryColor.withValues(alpha: 0.10),
-        status.label,
-      ),
-      RequestStatus.rejected => (
-        LightColor.redColor,
-        LightColor.redLightColor,
-        status.label,
-      ),
-      RequestStatus.pending || RequestStatus.sent => (
-        LightColor.warningColor,
-        LightColor.warningLightColor,
-        StringConstants.pending,
-      ),
-      RequestStatus.fresh => (
-        LightColor.secondaryColor,
-        LightColor.secondaryColor.withValues(alpha: 0.10),
-        status.label,
-      ),
-      RequestStatus.invitationSent => (
-        LightColor.secondaryColor,
-        LightColor.secondaryColor.withValues(alpha: 0.10),
-        status.label,
-      ),
-      // Submitted and waiting on the admin review — same warning tone as a
-      // request waiting on an opponent, since both are "nothing to do yet".
-      RequestStatus.pendingApproval => (
-        LightColor.warningColor,
-        LightColor.warningLightColor,
-        status.label,
-      ),
-      // A draft is mine and unpublished — neutral, not an alarm.
-      RequestStatus.draft => (
-        LightColor.secondaryTextColor,
-        LightColor.dividerColor.withValues(alpha: 0.55),
-        status.label,
-      ),
-      RequestStatus.expired || RequestStatus.cancelled => (
-        LightColor.hintTextColor,
-        LightColor.dividerColor,
-        StringConstants.closed,
-      ),
+    final (Color dot, String copy) = switch (status) {
+      RequestStatus.accepted => (LightColor.successColor, status.label),
+      RequestStatus.rejected => (LightColor.redColor, status.label),
+      RequestStatus.pending ||
+      RequestStatus.sent => (LightColor.warningColor, StringConstants.pending),
+      RequestStatus.fresh ||
+      RequestStatus.invitationSent => (BookingsColors.green, status.label),
+      RequestStatus.pendingApproval => (LightColor.warningColor, status.label),
+      RequestStatus.draft => (BookingsColors.muted, status.label),
+      RequestStatus.expired ||
+      RequestStatus.cancelled => (BookingsColors.muted, StringConstants.closed),
     };
     // The server's word wins when the row carried one; the tone above still
     // comes from the lifecycle status.
     final String text = (label?.trim().isNotEmpty ?? false)
         ? label!.trim()
         : copy;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-      ),
-      child: Text(
-        text,
-        style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-          fontSize: AppDimens.fontBodySubTitle,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
-      ),
-    );
+    return OpponentDotLabel(label: text, color: dot);
   }
 }
 
@@ -571,5 +525,94 @@ class OpponentGridRow extends StatelessWidget {
       ],
     );
     return equalHeight ? IntrinsicHeight(child: row) : row;
+  }
+}
+
+/// One choice in a short list of choices: icon, title, one-line hint, radio.
+class OpponentOptionTile extends StatelessWidget {
+  const OpponentOptionTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = FutsalTheme.getTextTheme(context);
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: BookingsColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimens.radiusX12),
+          side: BorderSide(
+            color: selected
+                ? LightColor.secondaryColor
+                : BookingsColors.cardBorder,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppDimens.paddingX14),
+            child: Row(
+              children: <Widget>[
+                Icon(
+                  icon,
+                  size: 22,
+                  color: selected
+                      ? LightColor.secondaryColor
+                      : BookingsColors.muted,
+                ),
+                const SizedBox(width: AppDimens.paddingX12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: textTheme.bodyTextMedium?.copyWith(
+                          color: BookingsColors.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: AppDimens.sizeX2),
+                      Text(
+                        subtitle,
+                        style: textTheme.bodyTextSmall?.copyWith(
+                          color: BookingsColors.muted,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppDimens.paddingX8),
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
+                  color: selected
+                      ? LightColor.secondaryColor
+                      : BookingsColors.muted,
+                  size: AppDimens.sizeX20,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

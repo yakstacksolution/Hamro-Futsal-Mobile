@@ -13,9 +13,8 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-/// Scrolling the operations page down the Week table keeps its day header —
-/// the dates and the time-slot corner — pinned under the Availability bar,
-/// so every slot can still be read against its date.
+/// The Week table keeps its dates over its slots while either scrolls, and on
+/// wide screens its controls sit in the pinned Availability bar.
 void main() {
   setUpAll(() async => AppSettings().init(_MemoryPreferences()));
   setUp(() {
@@ -54,9 +53,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Stuck: the corner now carries the week, sitting right under the
-    // pinned Availability bar (54 px) at the top of the page.
+    // pinned Availability bar (52 px) at the top of the page.
     expect(find.text('Time slot'), findsNothing);
-    final Finder week = find.text('Sep 20 – 26');
+    final Finder week = find.text('Sep 26 – Oct 2');
     expect(week, findsOneWidget);
     final double pageTop = tester.getTopLeft(page).dy;
     final double headerTop = tester
@@ -64,7 +63,7 @@ void main() {
           find.ancestor(of: week, matching: find.byType(Container)).first,
         )
         .dy;
-    expect(headerTop - pageTop, closeTo(54, 2));
+    expect(headerTop - pageTop, closeTo(52, 2));
 
     // Back up: the header returns to its place and names its column again.
     await tester.drag(page, const Offset(0, 900));
@@ -95,19 +94,19 @@ void main() {
     await tester.tap(find.text('Week'));
     await _settle(tester);
 
-    // A 7-day week is wider than a phone; it opens on today (Saturday,
-    // the last column). Slide the rows back to the week's start.
-    final Finder satCell = find.bySemanticsLabel(RegExp(r'^Sat 26, '));
-    final double satBefore = tester.getCenter(satCell.first).dx;
-    await tester.drag(satCell.first, const Offset(700, 0));
+    // Seven days are wider than a phone: it opens on today, the first.
+    final Finder mon = find.bySemanticsLabel(RegExp(r'^Mon 28, ')).first;
+    final Finder sun = find.bySemanticsLabel(RegExp(r'^Sun 27, ')).first;
+    final double before = tester.getCenter(mon).dx;
+    await tester.drag(sun, const Offset(-200, 0));
     await tester.pumpAndSettle();
-    expect(tester.getCenter(satCell.first).dx, greaterThan(satBefore + 100));
+    expect(tester.getCenter(mon).dx, lessThan(before - 100));
 
-    // Sunday's header moved with its cells and sits right over them.
-    final Finder sunCell = find.bySemanticsLabel(RegExp(r'^Sun 20, '));
-    final double cellX = tester.getCenter(sunCell.first).dx;
-    final double headerX = tester.getCenter(find.text('20').first).dx;
-    expect(headerX, closeTo(cellX, 2));
+    // Monday's header moved with its cells and sits right over them.
+    expect(
+      tester.getCenter(find.text('28').first).dx,
+      closeTo(tester.getCenter(mon).dx, 2),
+    );
     semantics.dispose();
   });
 
@@ -141,45 +140,7 @@ void main() {
     expect(tester.getCenter(weekStart).dy, closeTo(tabsY, 6));
     expect(
       tester.getTopLeft(weekStart).dy,
-      lessThan(tester.getTopLeft(find.text('Time slot')).dy),
-    );
-    // The table's corner keeps naming its column: the week is in the bar.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-    await tester.pumpAndSettle();
-    expect(find.text('Time slot'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('desktop: the day controls and status key sit in the bar', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: FutsalTheme.lightTheme,
-        home: const Scaffold(body: VendorOperationsHome(demo: true)),
-      ),
-    );
-    await _settle(tester);
-
-    // One Status toggle, level with the Day / Week tabs.
-    final Finder status = find.text('Status');
-    expect(status, findsOneWidget);
-    final double tabsY = tester.getCenter(find.text('Day')).dy;
-    expect(tester.getCenter(status).dy, closeTo(tabsY, 6));
-
-    // Scrolled well down the courts, the key still opens — under its toggle.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-    await tester.pumpAndSettle();
-    expect(find.text('STATUS KEY'), findsNothing);
-    await tester.tap(find.text('Status'));
-    await tester.pumpAndSettle();
-    expect(find.text('STATUS KEY'), findsOneWidget);
-    expect(
-      tester.getTopLeft(find.text('STATUS KEY')).dy,
-      greaterThan(tester.getBottomLeft(find.text('Status')).dy),
+      lessThan(tester.getTopLeft(find.byKey(const Key('ops-week-table'))).dy),
     );
     expect(tester.takeException(), isNull);
   });

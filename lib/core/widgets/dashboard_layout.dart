@@ -118,9 +118,11 @@ class RenderDashboardEqualHeightRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EqualHeightParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EqualHeightParentData> {
-  RenderDashboardEqualHeightRow({required List<int> flexes, required double gap})
-    : _flexes = flexes,
-      _gap = gap;
+  RenderDashboardEqualHeightRow({
+    required List<int> flexes,
+    required double gap,
+  }) : _flexes = flexes,
+       _gap = gap;
 
   List<int> _flexes;
   set flexes(List<int> value) {

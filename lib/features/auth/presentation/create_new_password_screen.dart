@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,8 +8,10 @@ import 'package:hamro_futsal/core/utils/app_utils.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
+import 'package:hamro_futsal/features/auth/domain/otp_request_limit.dart';
 import 'package:hamro_futsal/features/auth/presentation/authentication_bloc/authentication_bloc.dart';
 import 'package:hamro_futsal/features/auth/presentation/widgets/auth_screen_frame.dart';
+import 'package:hamro_futsal/features/auth/presentation/widgets/otp_countdown.dart';
 import 'package:hamro_futsal/features/auth/presentation/widgets/otp_digit_field.dart';
 
 class CreateNewPasswordScreen extends StatefulWidget {
@@ -28,7 +28,6 @@ class CreateNewPasswordScreen extends StatefulWidget {
 
 class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   static const int _otpLength = 6;
-  static const int _resendDelay = 30;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -39,17 +38,13 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   late final FocusNode _passwordFocus;
   late final FocusNode _confirmPasswordFocus;
 
-  final ValueNotifier<int> _secondsLeftNotifier = ValueNotifier<int>(
-    _resendDelay,
-  );
+  final OtpCountdown _resendCountdown = OtpCountdown();
   final ValueNotifier<bool> _obscurePasswordNotifier = ValueNotifier<bool>(
     true,
   );
   final ValueNotifier<bool> _obscureConfirmNotifier = ValueNotifier<bool>(true);
   final ValueNotifier<AutovalidateMode> _autovalidateNotifier =
       ValueNotifier<AutovalidateMode>(AutovalidateMode.disabled);
-
-  Timer? _timer;
 
   String get _maskedEmail {
     final String email = widget.email.trim();
@@ -87,7 +82,6 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
 
   @override
   void dispose() {
-    _timer?.cancel();
     for (final TextEditingController controller in _otpControllers) {
       controller.dispose();
     }
@@ -98,7 +92,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
     _confirmPasswordController.dispose();
     _passwordFocus.dispose();
     _confirmPasswordFocus.dispose();
-    _secondsLeftNotifier.dispose();
+    _resendCountdown.dispose();
     _obscurePasswordNotifier.dispose();
     _obscureConfirmNotifier.dispose();
     _autovalidateNotifier.dispose();
@@ -106,17 +100,19 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   }
 
   void _startResendTimer() {
-    _timer?.cancel();
-    _secondsLeftNotifier.value = _resendDelay;
-    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
-      if (!mounted) return;
-      if (_secondsLeftNotifier.value <= 1) {
-        timer.cancel();
-        _secondsLeftNotifier.value = 0;
-        return;
-      }
-      _secondsLeftNotifier.value--;
-    });
+    _resendCountdown.startResendDelay(
+      email: widget.email,
+      purpose: OtpPurpose.passwordReset,
+    );
+  }
+
+  /// Moves the countdown out to the server's wait, if it asked for one.
+  void _extendWait() {
+    final DateTime? until = OtpRequestLimit.blockedUntil(
+      email: widget.email,
+      purpose: OtpPurpose.passwordReset,
+    );
+    if (until != null) _startResendTimer();
   }
 
   void _onOtpChanged(int index, String value) {
@@ -194,7 +190,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
   }
 
   void _resendOtp() {
-    if (_secondsLeftNotifier.value > 0) return;
+    if (_resendCountdown.value > 0) return;
     for (final TextEditingController controller in _otpControllers) {
       controller.clear();
     }
@@ -213,6 +209,8 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
           previous.resetPasswordStatus != current.resetPasswordStatus ||
           previous.forgotPasswordStatus != current.forgotPasswordStatus,
       listener: (BuildContext context, AuthenticationState state) {
+        if (state.forgotPasswordStatus == AuthStatus.failure) _extendWait();
+
         if (state.forgotPasswordStatus == AuthStatus.success) {
           AppUtils().showSnackBar(
             context,
@@ -250,7 +248,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
             state.resetPasswordStatus == AuthStatus.loading;
 
         return ValueListenableBuilder<int>(
-          valueListenable: _secondsLeftNotifier,
+          valueListenable: _resendCountdown,
           builder: (BuildContext context, int secondsLeft, _) {
             return AuthScreenFrame(
               isLoading: isSubmitting,
@@ -268,7 +266,7 @@ class _CreateNewPasswordScreenState extends State<CreateNewPasswordScreen> {
               secondaryPrefixText: _hasVerifiedOtp
                   ? StringConstants.rememberPassword
                   : secondsLeft > 0
-                  ? StringConstants.resendCodeIn(secondsLeft)
+                  ? OtpCountdown.resendLabel(secondsLeft)
                   : StringConstants.didntReceiveCode,
               secondaryActionText: _hasVerifiedOtp
                   ? StringConstants.backToSignIn

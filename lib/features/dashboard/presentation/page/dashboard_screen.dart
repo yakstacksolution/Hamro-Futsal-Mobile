@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hamro_futsal/core/helper/share_preferences.dart';
 import 'package:hamro_futsal/core/socket/reverb_connection.dart';
 import 'package:hamro_futsal/features/bookings/presentation/pages/bookings_page.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/page/futsal_home_page.dart';
 import 'package:hamro_futsal/features/message/presentation/pages/messages_page.dart';
 import 'package:hamro_futsal/features/mobile_banner/presentation/widgets/mobile_banner_dialog.dart';
@@ -23,13 +24,17 @@ import 'package:hamro_futsal/features/dashboard/presentation/widgets/category_fi
 import 'package:hamro_futsal/features/public/data/repositories/public_repository_impl.dart';
 import 'package:hamro_futsal/features/public/domain/usecase/get_category_filter_use_case.dart';
 import 'package:hamro_futsal/features/public/presentation/bloc/category_filter/category_filter_bloc.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_action_icon.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/search_bar_widget.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/sports_row.dart';
+import 'package:hamro_futsal/features/public/domain/usecase/get_court_options_use_case.dart';
+import 'package:hamro_futsal/features/public/presentation/bloc/venue_types/venue_types_cubit.dart';
 import 'package:hamro_futsal/features/public/presentation/models/venue_filter.dart';
 import 'package:hamro_futsal/features/profile/presentation/profile_bloc/profile_bloc.dart';
 import 'package:hamro_futsal/features/profile/presentation/pages/profile_page.dart';
 import 'package:hamro_futsal/core/helper/device_location_helper.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/pages/vendor_operations_home.dart';
-import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_toolbar.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -50,6 +55,7 @@ class _DashboardScreenState extends State<DashboardScreen>
       ValueNotifier<VenueFilter>(VenueFilter.empty);
   late final ValueNotifier<bool> _vendorOperationalHomeNotifier;
   late final CategoryFilterBloc _categoryFilterBloc;
+  late final VenueTypesCubit _venueTypesCubit;
   bool _hasHandledVendorOnboarding = false;
   bool _hasUnreadNotifications = false;
   int _notificationRefreshGeneration = 0;
@@ -80,9 +86,10 @@ class _DashboardScreenState extends State<DashboardScreen>
     _categoryFilterBloc = CategoryFilterBloc(
       GetCategoryFilterUseCase(PublicRepositoryImpl()),
     );
-    if (_selectedNavIndexNotifier.value == 0) {
-      _categoryFilterBloc.add(const FetchCategoryFilterEvent());
-    }
+    _venueTypesCubit = VenueTypesCubit(
+      GetCourtOptionsUseCase(PublicRepositoryImpl()),
+    );
+    if (_selectedNavIndexNotifier.value == 0) _fetchHomeFiltersIfNeeded();
     // The router keeps signed-out users off this screen, but a session can also
     // end while it is alive; neither the socket nor the badge has anything to
     // fetch without one.
@@ -104,7 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     _headerController.value = 1;
 
     if (selectedIndex == 0) {
-      _fetchCategoryFiltersIfNeeded();
+      _fetchHomeFiltersIfNeeded();
       return;
     }
 
@@ -152,7 +159,10 @@ class _DashboardScreenState extends State<DashboardScreen>
     return false;
   }
 
-  void _fetchCategoryFiltersIfNeeded() {
+  void _fetchHomeFiltersIfNeeded() {
+    if (_venueTypesCubit.state.status != VenueTypesStatus.success) {
+      _venueTypesCubit.load();
+    }
     if (_categoryFilterBloc.state.status == CategoryFilterStatus.loading ||
         _categoryFilterBloc.state.status == CategoryFilterStatus.success) {
       return;
@@ -181,17 +191,6 @@ class _DashboardScreenState extends State<DashboardScreen>
     await _refreshNotificationBadge();
   }
 
-  // a cached shadow keeps the brightness it was first built under and never
-  // follows a theme toggle.
-  static List<BoxShadow> get _cardShadow => <BoxShadow>[
-    BoxShadow(
-      color: LightColor.shadowColor,
-      blurRadius: AppDimens.radiusX18,
-      offset: const Offset(0, 8),
-      spreadRadius: 1,
-    ),
-  ];
-
   bool? get _isVendorHome {
     final ProfileState profile = context.watch<ProfileBloc>().state;
     final String? role = profile.profile?.data.role;
@@ -213,7 +212,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   void _setVendorOperationalHome(bool enabled) {
     AppSettings().vendorOperationalHome = enabled;
     _vendorOperationalHomeNotifier.value = enabled;
-    if (!enabled) _fetchCategoryFiltersIfNeeded();
+    if (!enabled) _fetchHomeFiltersIfNeeded();
   }
 
   void _onBottomIconPressed(int index) {
@@ -227,7 +226,12 @@ class _DashboardScreenState extends State<DashboardScreen>
     );
     if (result != null) {
       _venueFilterNotifier.value = _withCurrentLocation(
-        result.copyWith(search: _venueFilterNotifier.value.search),
+        // Search and categories live on the home page, not on the Filters page,
+        // so its result does not carry them.
+        result.copyWith(
+          search: _venueFilterNotifier.value.search,
+          categoryFilterIds: _venueFilterNotifier.value.categoryFilterIds,
+        ),
       );
     }
   }
@@ -238,6 +242,15 @@ class _DashboardScreenState extends State<DashboardScreen>
       _venueFilterNotifier.value.copyWith(
         search: trimmed.isEmpty ? null : trimmed,
         clearSearch: trimmed.isEmpty,
+      ),
+    );
+  }
+
+  void _onSportChanged(int? venueTypeId) {
+    _venueFilterNotifier.value = _withCurrentLocation(
+      _venueFilterNotifier.value.copyWith(
+        venueTypeId: venueTypeId,
+        clearVenueTypeId: venueTypeId == null,
       ),
     );
   }
@@ -257,33 +270,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       latitude: position.latitude,
       longitude: position.longitude,
       radius: filter.radius ?? 10,
-    );
-  }
-
-  Widget _tapable({
-    required Widget child,
-    required VoidCallback onTap,
-    required BorderRadius borderRadius,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(borderRadius: borderRadius, onTap: onTap, child: child),
-    );
-  }
-
-  Widget _buildActionIcon(IconData icon, {Color? color, VoidCallback? onTap}) {
-    return _tapable(
-      onTap: onTap ?? () {},
-      borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-      child: Container(
-        padding: const EdgeInsets.all(AppDimens.paddingX10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-          color: LightColor.whiteColor,
-          boxShadow: _cardShadow,
-        ),
-        child: Icon(icon, color: color ?? context.appColors.secondaryText),
-      ),
     );
   }
 
@@ -309,44 +295,24 @@ class _DashboardScreenState extends State<DashboardScreen>
       ),
       child: HomeGreeting(
         text: StringConstants.greetingWithName(appUtils.greeting(), firstName),
-        trailing: Stack(
-          clipBehavior: Clip.none,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (isVendorAccount) ...<Widget>[
-                  HomeModeSwitch(
-                    operational: _vendorOperationalHomeNotifier.value,
-                    onChanged: _setVendorOperationalHome,
-                    compact: true,
-                  ),
-                  const SizedBox(width: AppDimens.paddingX8),
-                ],
-                _buildActionIcon(
-                  Icons.notifications_outlined,
-                  color: LightColor.secondaryColor,
-                  onTap: _openNotifications,
-                ),
-              ],
-            ),
-            if (_hasUnreadNotifications)
-              Positioned(
-                top: -2,
-                right: -2,
-                child: Container(
-                  width: AppDimens.sizeX10,
-                  height: AppDimens.sizeX10,
-                  decoration: BoxDecoration(
-                    color: LightColor.redColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: LightColor.whiteColor,
-                      width: AppDimens.sizeX2,
-                    ),
-                  ),
-                ),
+            if (isVendorAccount) ...<Widget>[
+              // Where a tap goes, not where you are.
+              HomeActionIcon(
+                glyph: BookingsGlyph.dashboard,
+                tooltip: StringConstants.showOperationsHome,
+                onTap: () => _setVendorOperationalHome(true),
               ),
+              const SizedBox(width: AppDimens.paddingX8),
+            ],
+            HomeActionIcon(
+              glyph: BookingsGlyph.bell,
+              tooltip: StringConstants.notifications,
+              onTap: _openNotifications,
+              showDot: _hasUnreadNotifications,
+            ),
           ],
         ),
       ),
@@ -361,16 +327,20 @@ class _DashboardScreenState extends State<DashboardScreen>
     _homeHeaderHeight.dispose();
     _vendorOperationalHomeNotifier.dispose();
     _categoryFilterBloc.close();
+    _venueTypesCubit.close();
     _venueFilterNotifier.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    // Provided here, above both the header's category strip and the home
-    // tab's venue list, so the list's "Retry" can refetch the strip too.
-    return BlocProvider<CategoryFilterBloc>.value(
-      value: _categoryFilterBloc,
+    // Provided here, above both the header's filters and the home tab's venue
+    // list, so the list's "Retry" can refetch the filters too.
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<CategoryFilterBloc>.value(value: _categoryFilterBloc),
+        BlocProvider<VenueTypesCubit>.value(value: _venueTypesCubit),
+      ],
       child: _buildScaffold(context),
     );
   }
@@ -410,80 +380,110 @@ class _DashboardScreenState extends State<DashboardScreen>
             _hasHandledVendorOnboarding = false;
           }
         },
-        child: SafeArea(
-          bottom: context.isTabletOrWider,
-          child: AnimatedBuilder(
-            animation: Listenable.merge(<Listenable>[
-              _selectedNavIndexNotifier,
-              _venueFilterNotifier,
-              _vendorOperationalHomeNotifier,
-            ]),
-            builder: (BuildContext context, Widget? child) {
-              final int selectedNavIndex = _selectedNavIndexNotifier.value;
+        child: ListenableBuilder(
+          listenable: Listenable.merge(<Listenable>[
+            _selectedNavIndexNotifier,
+            _vendorOperationalHomeNotifier,
+          ]),
+          // Behind the status bar, in line with the page below it.
+          builder: (BuildContext context, Widget? child) =>
+              ColoredBox(color: _pageColor, child: child),
+          child: SafeArea(
+            bottom: context.isTabletOrWider,
+            child: AnimatedBuilder(
+              animation: Listenable.merge(<Listenable>[
+                _selectedNavIndexNotifier,
+                _venueFilterNotifier,
+                _vendorOperationalHomeNotifier,
+              ]),
+              builder: (BuildContext context, Widget? child) {
+                final int selectedNavIndex = _selectedNavIndexNotifier.value;
 
-              if (context.isTabletOrWider) {
-                return Row(
-                  // The rail runs the full height of the window; without this
-                  // it shrink-wraps its items and floats mid-screen.
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    DashboardSideNav(
-                      currentIndex: selectedNavIndex,
-                      extended: context.isDesktop,
-                      onTap: _onBottomIconPressed,
-                    ),
-                    Expanded(
-                      child: DecoratedBox(
-                        decoration: _shellGradient,
+                if (context.isTabletOrWider) {
+                  return Row(
+                    // The rail runs the full height of the window; without this
+                    // it shrink-wraps its items and floats mid-screen.
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      DashboardSideNav(
+                        currentIndex: selectedNavIndex,
+                        extended: context.isDesktop,
+                        onTap: _onBottomIconPressed,
+                      ),
+                      Expanded(
+                        child: DecoratedBox(
+                          decoration: _shellGradient,
 
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: AppDimens.dashboardContentMaxWidth,
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: AppDimens.dashboardContentMaxWidth,
+                              ),
+                              child: _buildContent(selectedNavIndex),
                             ),
-                            child: _buildContent(selectedNavIndex),
                           ),
                         ),
+                      ),
+                    ],
+                  );
+                }
+
+                // Phone: unchanged.
+                return Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    DecoratedBox(
+                      decoration: _shellGradient,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppDimens.paddingX10,
+                        ),
+                        child: _buildContent(selectedNavIndex),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      child: CustomBottomNavigationBar(
+                        currentIndex: selectedNavIndex,
+                        onTap: _onBottomIconPressed,
                       ),
                     ),
                   ],
                 );
-              }
-
-              // Phone: unchanged.
-              return Stack(
-                fit: StackFit.expand,
-                children: <Widget>[
-                  DecoratedBox(
-                    decoration: _shellGradient,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        bottom: AppDimens.paddingX10,
-                      ),
-                      child: _buildContent(selectedNavIndex),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: CustomBottomNavigationBar(
-                      currentIndex: selectedNavIndex,
-                      onTap: _onBottomIconPressed,
-                    ),
-                  ),
-                ],
-              );
-            },
+              },
+            ),
           ),
         ),
       ),
     );
   }
 
-  static BoxDecoration get _shellGradient => BoxDecoration(
+  /// Both home pages have their own background; everything else the app's.
+  Color get _pageColor => _selectedNavIndexNotifier.value == 0
+      ? HomeHeaderColors.page
+      : _isPhoneBookings
+      ? BookingsColors.surface
+      : LightColor.background;
+
+  /// White at the top on phones, like the header it runs into.
+  bool get _isPhoneBookings =>
+      _selectedNavIndexNotifier.value == 1 && !context.isTabletOrWider;
+
+  /// The home page is one flat colour, so its header, which floats over the
+  /// list, leaves no edge against it.
+  BoxDecoration get _shellGradient => BoxDecoration(
     gradient: LinearGradient(
-      colors: <Color>[LightColor.background, LightColor.cardColor],
+      colors: <Color>[
+        _pageColor,
+        if (_pageColor == HomeHeaderColors.page)
+          _pageColor
+        else if (_isPhoneBookings)
+          BookingsColors.page
+        else
+          LightColor.cardColor,
+      ],
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
     ),
@@ -525,9 +525,11 @@ class _DashboardScreenState extends State<DashboardScreen>
                       child: ValueListenableBuilder<double>(
                         valueListenable: _homeHeaderHeight,
                         builder: (BuildContext context, double height, _) =>
-                            FutsalHomePage(
-                              filter: _venueFilterNotifier.value,
-                              topInset: height,
+                            HomeHeaderTheme(
+                              child: FutsalHomePage(
+                                filter: _venueFilterNotifier.value,
+                                topInset: height,
+                              ),
                             ),
                       ),
                     ),
@@ -575,7 +577,7 @@ class _DashboardScreenState extends State<DashboardScreen>
                             _homeHeaderHeight.value = height,
                         // Opaque, since the cards now scroll underneath it.
                         child: ColoredBox(
-                          color: LightColor.background,
+                          color: HomeHeaderColors.page,
                           child: _homeHeader(),
                         ),
                       ),
@@ -605,32 +607,41 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _homeHeader() {
+    final double horizontal = context.responsive<double>(
+      mobile: AppDimens.paddingX20,
+      tablet: AppDimens.paddingX32,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         _appBar(),
         Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.responsive<double>(
-              mobile: AppDimens.paddingX20,
-              tablet: AppDimens.paddingX32,
-            ),
+          padding: EdgeInsets.symmetric(horizontal: horizontal),
+          child: ExpandableFocusSearchBar(
+            onSubmitted: _onSearchSubmitted,
+            onFilterTap: _openVenueFilter,
+            filterCount: _venueFilterNotifier.value.activeCount,
           ),
+        ),
+        const SizedBox(height: AppDimens.sizeX16),
+        HomeHeaderTheme(
           child: Column(
-            children: [
-              ExpandableFocusSearchBar(
-                onSubmitted: _onSearchSubmitted,
-                onFilterTap: _openVenueFilter,
-                filterCount: _venueFilterNotifier.value.activeCount,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              // Both rows run the full width and carry the page margin themselves.
+              SportsRow(
+                selectedId: _venueFilterNotifier.value.venueTypeId,
+                onChanged: _onSportChanged,
+                horizontalPadding: horizontal,
               ),
-              const SizedBox(height: AppDimens.sizeX22),
               CategoryFilterWidget(
                 selectedFilterIds: _venueFilterNotifier.value.categoryFilterIds,
                 onSelectionChanged: _onCategoryFilterChanged,
+                horizontalPadding: horizontal,
               ),
-              // Matches the gap above the chips. It is part of the opaque
-              // header, so the spacing holds while cards scroll underneath.
-              const SizedBox(height: AppDimens.sizeX22),
+              // Part of the opaque header, so the spacing holds while cards scroll
+              // underneath.
+              const SizedBox(height: AppDimens.sizeX16),
             ],
           ),
         ),

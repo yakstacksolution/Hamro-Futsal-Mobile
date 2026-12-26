@@ -16,6 +16,7 @@ import 'package:hamro_futsal/features/vendor/presentation/models/vendor_onboardi
 import 'package:hamro_futsal/features/vendor/presentation/utils/vendor_template_defaults.dart';
 import 'package:hamro_futsal/features/vendor/presentation/validation/vendor_onboarding_validator.dart';
 import 'package:hamro_futsal/features/vendor/presentation/widgets/vendor_onboarding/vendor_form_components.dart';
+import 'package:hamro_futsal/features/vendor/presentation/widgets/vendor_onboarding/venue_type_dropdown.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 class FutsalInformationSection extends StatefulWidget {
@@ -353,6 +354,18 @@ class _FutsalInformationSectionState extends State<FutsalInformationSection> {
           onSubmitted: (_) => _registrationFocus.requestFocus(),
           initialValue: widget.draft.title,
           onChanged: widget.cubit.updateFutsalBasicIdentity,
+        ),
+        const SizedBox(height: 20),
+        VenueTypeDropdown(
+          selectedId: widget.draft.venueTypeId,
+          selectedName: widget.draft.venueTypeName,
+          readOnly: widget.cubit.state.venueApproved,
+          onChanged: (int id, String name) => widget.cubit.updateFutsal(
+            widget.cubit.state.futsal.copyWith(
+              venueTypeId: id,
+              venueTypeName: name,
+            ),
+          ),
         ),
 
         const SizedBox(height: 20),

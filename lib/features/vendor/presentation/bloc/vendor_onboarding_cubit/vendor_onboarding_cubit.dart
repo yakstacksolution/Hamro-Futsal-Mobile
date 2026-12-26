@@ -346,6 +346,7 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
               futsal: data.toDraft(),
               remoteFutsalId: data.id ?? futsalId,
               onboardingCompleted: data.onboardingCompleted,
+              venueApproved: data.isApproved,
               futsalPointer: SectionPointer(
                 sectionIndex: sectionIndex,
                 subsectionIndex: subsectionIndex,
@@ -793,19 +794,61 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
     );
   }
 
+  /// Each court's advance as it was before its type was last switched, and as
+  /// it was right after.
+  final Map<String, ({CourtDraft before, CourtDraft after})> _advanceSwitches =
+      <String, ({CourtDraft before, CourtDraft after})>{};
+
+  /// Keeps the advance the court has, said the other way: 30% of 1,000 becomes
+  /// 300. The minimum is filled in only when there is nothing to keep.
   void setCourtAdvancePaymentType(AdvancePaymentType type) {
     final CourtDraft? court = state.activeCourt;
     if (court == null) return;
     if (court.advancePaymentType == type) return;
-    final double? defaultPrice = _defaultAdvancePrice(type, court.basePrice);
-    updateActiveCourt(
-      court.copyWith(
-        advancePaymentType: type,
-        advancePrice: defaultPrice,
-        advancePriceUserEdited: false,
-        clearAdvancePrice: defaultPrice == null,
-      ),
+    final double? price =
+        _advanceBeforeSwitch(court, type) ??
+        _convertedAdvancePrice(court, type) ??
+        _defaultAdvancePrice(type, court.basePrice);
+    final CourtDraft next = court.copyWith(
+      advancePaymentType: type,
+      advancePrice: price,
+      advancePriceUserEdited: false,
+      clearAdvancePrice: price == null,
     );
+    _advanceSwitches[court.id] = (before: court, after: next);
+    updateActiveCourt(next);
+  }
+
+  /// What the court had as [type], when switching back with nothing changed
+  /// since, so that rounding never alters it. Also when what it has now cannot
+  /// be converted.
+  double? _advanceBeforeSwitch(CourtDraft court, AdvancePaymentType type) {
+    final ({CourtDraft before, CourtDraft after})? last =
+        _advanceSwitches[court.id];
+    if (last == null || last.before.advancePaymentType != type) return null;
+    final bool unchanged =
+        last.after.advancePrice == court.advancePrice &&
+        last.after.basePrice == court.basePrice;
+    return unchanged || _convertedAdvancePrice(court, type) == null
+        ? last.before.advancePrice
+        : null;
+  }
+
+  double? _convertedAdvancePrice(CourtDraft court, AdvancePaymentType type) {
+    final double? price = court.advancePrice;
+    final double? base = court.basePrice;
+    if (court.advancePaymentType == null ||
+        price == null ||
+        price <= 0 ||
+        base == null ||
+        base <= 0) {
+      return null;
+    }
+    final double converted = switch (type) {
+      AdvancePaymentType.flat => base * price / 100,
+      AdvancePaymentType.percentage => price / base * 100,
+    };
+    return double.parse(converted.toStringAsFixed(2));
   }
 
   void setCourtAdvancePrice(double? price) {
@@ -826,7 +869,11 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
     final bool shouldAutoFillAdvance =
         court.advancePaymentRequired &&
         court.advancePaymentType == AdvancePaymentType.flat &&
-        !court.advancePriceUserEdited;
+        !court.advancePriceUserEdited &&
+        // A saved amount is the vendor's own; only the minimum follows along.
+        (court.advancePrice == null ||
+            court.advancePrice ==
+                _defaultAdvancePrice(AdvancePaymentType.flat, court.basePrice));
     final double? autoAdvance = shouldAutoFillAdvance
         ? _defaultAdvancePrice(AdvancePaymentType.flat, basePrice)
         : null;
@@ -2185,6 +2232,8 @@ class VendorOnboardingCubit extends Cubit<VendorOnboardingState> {
               // A save that finishes onboarding opens courts; never re-locks.
               onboardingCompleted:
                   state.onboardingCompleted || data.onboardingCompleted,
+              // A response without a status says nothing about approval.
+              venueApproved: data.status.isEmpty ? null : data.isApproved,
               clearErrorMessage: true,
             ),
           );

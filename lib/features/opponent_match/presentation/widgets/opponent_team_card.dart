@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
@@ -67,35 +68,6 @@ class _OpponentTeamCardState extends State<OpponentTeamCard> {
               padding: const EdgeInsets.all(AppDimens.paddingX14),
               child: Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          LightColor.secondaryColor.withValues(alpha: 0.18),
-                          LightColor.secondaryColor.withValues(alpha: 0.06),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-                      border: Border.all(
-                        color: LightColor.secondaryColor.withValues(
-                          alpha: 0.12,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      team.initials,
-                      style: textTheme.bodyTextMedium?.copyWith(
-                        color: LightColor.secondaryColor,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppDimens.paddingX12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +78,7 @@ class _OpponentTeamCardState extends State<OpponentTeamCard> {
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyTextMedium?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: LightColor.primaryTextColor,
+                            color: BookingsColors.ink,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -118,7 +90,7 @@ class _OpponentTeamCardState extends State<OpponentTeamCard> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: textTheme.bodyTextSmall?.copyWith(
-                            color: LightColor.hintTextColor,
+                            color: BookingsColors.muted,
                             fontSize: AppDimens.fontBodySubTitle,
                           ),
                         ),
@@ -156,7 +128,10 @@ class _OpponentTeamCardState extends State<OpponentTeamCard> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              if (i > 0) const _InsetDivider(indent: 58),
+                              if (i > 0)
+                                const _InsetDivider(
+                                  indent: AppDimens.paddingX14,
+                                ),
                               _PlayerRow(
                                 player: team.players[i],
                                 onEdit: () =>
@@ -179,25 +154,13 @@ class _OpponentTeamCardState extends State<OpponentTeamCard> {
             borderRadius: const BorderRadius.vertical(
               bottom: Radius.circular(AppDimens.radiusX14),
             ),
-            child: Ink(
-              decoration: BoxDecoration(
-                color: LightColor.secondaryColor.withValues(alpha: 0.05),
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(AppDimens.radiusX14),
-                ),
-              ),
+            child: Padding(
               padding: const EdgeInsets.symmetric(
                 vertical: AppDimens.paddingX12,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
-                    Icons.person_add_alt_1_rounded,
-                    size: AppDimens.sizeX16,
-                    color: LightColor.secondaryColor,
-                  ),
-                  const SizedBox(width: AppDimens.paddingX6),
                   Text(
                     team.players.isEmpty
                         ? StringConstants.addYourFirstPlayer
@@ -242,7 +205,7 @@ class _RosterChevron extends StatelessWidget {
         curve: Curves.easeOut,
         child: Icon(
           Icons.keyboard_arrow_down_rounded,
-          color: LightColor.iconGrey,
+          color: BookingsColors.muted,
           size: AppDimens.sizeX20,
         ),
       ),
@@ -281,7 +244,7 @@ class _CardOptionsMenu extends StatelessWidget {
             style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
               color: value == _TeamAction.delete
                   ? LightColor.redColor
-                  : LightColor.primaryTextColor,
+                  : BookingsColors.ink,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -296,20 +259,20 @@ class _CardOptionsMenu extends StatelessWidget {
       tooltip: tooltip,
       icon: Icon(
         Icons.more_vert_rounded,
-        color: LightColor.iconGrey,
+        color: BookingsColors.muted,
         size: AppDimens.sizeX18,
       ),
       padding: EdgeInsets.zero,
       // Plain card surface — avoids Material 3's tinted default so the menu
       // matches the app's white cards.
-      color: LightColor.cardColor,
+      color: BookingsColors.surface,
       surfaceTintColor: LightColor.transparentColor,
       elevation: 10,
       position: PopupMenuPosition.under,
       constraints: const BoxConstraints(minWidth: AppDimens.sizeX120),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-        side: BorderSide(color: LightColor.dividerColor),
+        side: BorderSide(color: BookingsColors.cardBorder),
       ),
       onSelected: (action) => switch (action) {
         _TeamAction.edit => onUpdate(),
@@ -356,25 +319,6 @@ class _PlayerRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: AppDimens.sizeX32,
-            height: AppDimens.sizeX32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: LightColor.background,
-              shape: BoxShape.circle,
-              border: Border.all(color: LightColor.dividerColor),
-            ),
-            child: Text(
-              player.position.abbr,
-              style: textTheme.bodyTextSmall?.copyWith(
-                fontSize: AppDimens.fontBodySubTitle,
-                color: LightColor.secondaryTextColor,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppDimens.sizeX12),
           Expanded(
             child: Text(
               player.name,
@@ -382,27 +326,13 @@ class _PlayerRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodyTextSmall?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: LightColor.primaryTextColor,
+                color: BookingsColors.ink,
               ),
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimens.paddingX6,
-              vertical: AppDimens.paddingX2,
-            ),
-            decoration: BoxDecoration(
-              color: LightColor.secondaryColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-            ),
-            child: Text(
-              player.position.label,
-              style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryColor,
-                fontSize: AppDimens.fontBodyMiniSubTitle,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          Text(
+            player.position.label,
+            style: bookingsText(context, size: 13, color: BookingsColors.muted),
           ),
           const SizedBox(width: AppDimens.paddingX4),
           _CardOptionsMenu(
@@ -433,7 +363,7 @@ class _EmptyRosterHint extends StatelessWidget {
         StringConstants
             .addPlayersWithTheirPositionGoalkeeperDefenderMid3034fc58,
         style: textTheme.bodyTextSmall?.copyWith(
-          color: LightColor.secondaryTextColor,
+          color: BookingsColors.muted,
           height: 1.4,
         ),
       ),
@@ -452,7 +382,7 @@ class _InsetDivider extends StatelessWidget {
       height: 1,
       thickness: 1,
       indent: indent,
-      color: LightColor.dividerColor.withValues(alpha: 0.7),
+      color: BookingsColors.cardBorder.withValues(alpha: 0.7),
     );
   }
 }

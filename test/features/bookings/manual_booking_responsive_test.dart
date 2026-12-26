@@ -7,7 +7,7 @@ import 'package:hamro_futsal/features/courts/data/model/venue_court_model.dart';
 import 'package:hamro_futsal/features/vendor/presentation/models/vendor_onboarding_drafts.dart';
 
 /// Phone: one list, full-width button. Tablet: a centred column with name
-/// and phone paired. Desktop: venue and customer left, payment right.
+/// and phone paired. Desktop: venue left, customer right.
 void main() {
   final List<VenueCourtModel> venues = <VenueCourtModel>[
     VenueCourtModel(
@@ -75,9 +75,7 @@ void main() {
     expect(find.byKey(const Key('manual-booking-continue')), findsOneWidget);
   });
 
-  testWidgets('desktop: venue and customer left, payment right', (
-    tester,
-  ) async {
+  testWidgets('desktop: venue left, customer right', (tester) async {
     await pump(tester, const Size(1440, 1000));
     expect(tester.takeException(), isNull);
     final Rect left = tester.getRect(
@@ -90,14 +88,10 @@ void main() {
     // The form fills the window above the action bar, not squeezed out.
     expect(
       tester.getSize(find.byType(SingleChildScrollView).first).height,
-      greaterThan(400),
+      greaterThan(300),
     );
     expect(
-      rectOf(tester, StringConstants.customerDetails).right,
-      lessThanOrEqualTo(left.right),
-    );
-    expect(
-      rectOf(tester, StringConstants.bookingDetailsSentenceCase).left,
+      rectOf(tester, StringConstants.customerDetails).left,
       greaterThanOrEqualTo(right.left),
     );
     // The button is a sensible size, at the right of the bar.

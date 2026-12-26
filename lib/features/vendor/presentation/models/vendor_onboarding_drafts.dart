@@ -435,6 +435,8 @@ class SlotCustomDatePriceDraft {
 class FutsalDraft {
   const FutsalDraft({
     this.title = '',
+    this.venueTypeId,
+    this.venueTypeName = '',
     this.slug = '',
     this.description = '',
     this.registrationNumber = '',
@@ -454,6 +456,10 @@ class FutsalDraft {
   });
 
   final String title;
+  final int? venueTypeId;
+
+  /// Shown for [venueTypeId] when the fetched list does not contain it.
+  final String venueTypeName;
   final String slug;
   final String description;
   final String registrationNumber;
@@ -473,6 +479,8 @@ class FutsalDraft {
 
   FutsalDraft copyWith({
     String? title,
+    int? venueTypeId,
+    String? venueTypeName,
     String? slug,
     String? description,
     String? registrationNumber,
@@ -494,6 +502,8 @@ class FutsalDraft {
   }) {
     return FutsalDraft(
       title: title ?? this.title,
+      venueTypeId: venueTypeId ?? this.venueTypeId,
+      venueTypeName: venueTypeName ?? this.venueTypeName,
       slug: slug ?? this.slug,
       description: description ?? this.description,
       registrationNumber: registrationNumber ?? this.registrationNumber,
@@ -519,6 +529,8 @@ class FutsalDraft {
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'title': title,
+      'venueTypeId': venueTypeId,
+      'venueTypeName': venueTypeName,
       'slug': slug,
       'description': description,
       'registrationNumber': registrationNumber,
@@ -549,6 +561,8 @@ class FutsalDraft {
         _selectedImagesFromJson(json['selectedGalleryImages']);
     return FutsalDraft(
       title: json['title'] as String? ?? '',
+      venueTypeId: int.tryParse('${json['venueTypeId']}'),
+      venueTypeName: json['venueTypeName'] as String? ?? '',
       slug: json['slug'] as String? ?? '',
       description: json['description'] as String? ?? '',
       registrationNumber: json['registrationNumber'] as String? ?? '',

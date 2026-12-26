@@ -10,11 +10,15 @@ class HomeBodyLoading extends StatelessWidget {
     super.key,
     this.itemCount = 4,
     this.topPadding = AppDimens.sizeX22,
+    this.phoneGrid = false,
   });
 
   final int itemCount;
 
   final double topPadding;
+
+  /// Two compact cards per row on phones, as the home feed shows them.
+  final bool phoneGrid;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,19 @@ class HomeBodyLoading extends StatelessWidget {
           return Shimmer.fromColors(
             baseColor: LightColor.skeletonBaseColor,
             highlightColor: LightColor.skeletonHighlightColor,
-            child: columns == 1
+            child: columns == 1 && phoneGrid
+                ? GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.only(top: topPadding),
+                    itemCount: kPhoneVenueColumns * 3,
+                    gridDelegate: phoneVenueGridDelegate(
+                      context,
+                      constraints.maxWidth,
+                    ),
+                    itemBuilder: (_, _) => const _VenueGridCardSkeleton(),
+                  )
+                : columns == 1
                 ? ListView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -114,6 +130,29 @@ class _CourtCardSkeleton extends StatelessWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _VenueGridCardSkeleton extends StatelessWidget {
+  const _VenueGridCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Expanded(
+          child: _Block(height: double.infinity, radius: AppDimens.radiusX16),
+        ),
+        SizedBox(height: AppDimens.sizeX10),
+        _Block(height: AppDimens.sizeX14),
+        SizedBox(height: AppDimens.sizeX8),
+        _Block(height: AppDimens.sizeX10, width: AppDimens.sizeX100),
+        SizedBox(height: AppDimens.sizeX8),
+        _Block(height: AppDimens.sizeX14, width: AppDimens.sizeX80),
+        SizedBox(height: AppDimens.sizeX10),
       ],
     );
   }

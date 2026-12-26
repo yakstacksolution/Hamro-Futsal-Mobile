@@ -478,7 +478,7 @@ class _BookingCheckoutPageState extends State<BookingCheckoutPage>
           customerName: manual?.customerName,
           customerPhone: manual?.customerPhone,
           totalAmount: manual?.totalAmount,
-          paymentType: manual?.paymentType,
+          paymentType: manual?.paymentMethod,
           paymentStatus: manual?.paymentStatus,
           bookingStatus: manual?.bookingStatus,
           paymentAmounts: manual?.paymentAmounts ?? const <String, double>{},

@@ -114,7 +114,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(Shimmer), findsNothing);
-    expect(find.text('Court 1'), findsWidgets);
+    expect(find.textContaining('Court 1 · '), findsWidgets);
     expect(find.text('No schedule set'), findsNothing);
 
     final Finder week = find.text('Week');
@@ -129,7 +129,7 @@ void main() {
     // Fetching: the skeleton, and no closed days drawn from the (empty)
     // schedule.
     expect(find.byType(Shimmer), findsOneWidget);
-    expect(find.text('Time slot'), findsNothing);
+    expect(find.byKey(const Key('ops-week-table')), findsNothing);
     expect(find.text('No schedule set'), findsNothing);
     expect(find.textContaining('Updated'), findsNothing);
 
@@ -138,7 +138,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.byType(Shimmer), findsNothing);
-    expect(find.text('Time slot'), findsOneWidget);
+    expect(find.byKey(const Key('ops-week-table')), findsOneWidget);
     expect(find.text('Available'), findsWidgets);
     expect(find.textContaining('Updated'), findsNothing);
 
@@ -147,7 +147,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(Shimmer), findsNothing);
     expect(find.text('No schedule set'), findsNothing);
-    expect(find.text('Court 1'), findsWidgets);
+    expect(find.textContaining('Court 1 · '), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

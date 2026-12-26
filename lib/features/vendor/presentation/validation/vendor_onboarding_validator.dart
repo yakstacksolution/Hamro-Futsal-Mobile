@@ -402,6 +402,7 @@ class VendorOnboardingValidator {
         switch (subsectionIndex) {
           case 0:
             return draft.title.trim().isNotEmpty ||
+                draft.venueTypeId != null ||
                 draft.slug.trim().isNotEmpty ||
                 draft.registrationNumber.trim().isNotEmpty ||
                 draft.phone.trim().isNotEmpty ||

@@ -10,21 +10,38 @@ import 'package:hamro_futsal/features/public/data/model/public_option_model.dart
 import 'package:hamro_futsal/features/public/data/repositories/public_repository_impl.dart';
 import 'package:hamro_futsal/features/public/domain/usecase/get_court_options_use_case.dart';
 import 'package:hamro_futsal/features/public/presentation/bloc/public_court_options/public_court_options_bloc.dart';
+import 'package:hamro_futsal/features/public/presentation/bloc/venue_types/venue_types_cubit.dart';
 import 'package:hamro_futsal/features/public/presentation/models/venue_filter.dart';
+import 'package:hamro_futsal/features/public/presentation/widgets/venue_type_icon.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 class VenueFilterPage extends StatelessWidget {
-  const VenueFilterPage({super.key, this.initialFilter = VenueFilter.empty});
+  const VenueFilterPage({
+    super.key,
+    this.initialFilter = VenueFilter.empty,
+    this.useCase,
+  });
 
   final VenueFilter initialFilter;
+  final GetCourtOptionsUseCase? useCase;
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<PublicCourtOptionsBloc>(
-      create: (_) =>
-          PublicCourtOptionsBloc(GetCourtOptionsUseCase(PublicRepositoryImpl()))
-            ..add(const FetchPublicCourtOptionsEvent()),
+    final GetCourtOptionsUseCase options =
+        useCase ?? GetCourtOptionsUseCase(PublicRepositoryImpl());
+    return MultiBlocProvider(
+      providers: <BlocProvider<dynamic>>[
+        BlocProvider<PublicCourtOptionsBloc>(
+          create: (_) =>
+              PublicCourtOptionsBloc(options)
+                ..add(const FetchPublicCourtOptionsEvent()),
+        ),
+        // On its own, so a venue-types failure leaves the other filters usable.
+        BlocProvider<VenueTypesCubit>(
+          create: (_) => VenueTypesCubit(options)..load(),
+        ),
+      ],
       child: _VenueFilterView(initialFilter: initialFilter),
     );
   }
@@ -68,6 +85,7 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
   late Set<String> _timeSlots;
   int? _matchTypeId;
   int? _courtTypeId;
+  int? _venueTypeId;
   double? _minRating;
 
   @override
@@ -81,6 +99,7 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
     _timeSlots = <String>{...f.timeSlots};
     _matchTypeId = f.matchTypeId;
     _courtTypeId = f.courtTypeId;
+    _venueTypeId = f.venueTypeId;
     _minRating = f.minRating;
   }
 
@@ -92,6 +111,7 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
     if (_isPriceConstrained) count += 1;
     if (_matchTypeId != null) count += 1;
     if (_courtTypeId != null) count += 1;
+    if (_venueTypeId != null) count += 1;
     if (_minRating != null) count += 1;
     if (_timeSlots.isNotEmpty) count += 1;
     return count;
@@ -103,6 +123,7 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
       _timeSlots = <String>{};
       _matchTypeId = null;
       _courtTypeId = null;
+      _venueTypeId = null;
       _minRating = null;
     });
   }
@@ -114,6 +135,7 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
         maxPrice: _isPriceConstrained ? _priceRange.end : null,
         matchTypeId: _matchTypeId,
         courtTypeId: _courtTypeId,
+        venueTypeId: _venueTypeId,
         timeSlots: _timeSlots,
         minRating: _minRating,
       ),
@@ -221,6 +243,11 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
           );
 
           final List<Widget> primary = <Widget>[
+            _VenueTypeSection(
+              selectedId: _venueTypeId,
+              onChanged: (int? id) => setState(() => _venueTypeId = id),
+            ),
+            const SizedBox(height: AppDimens.paddingX14),
             _FilterSectionCard(
               icon: Icons.payments_outlined,
               title: StringConstants.priceRange,
@@ -466,6 +493,69 @@ class _VenueFilterViewState extends State<_VenueFilterView> {
 
   String _priceLabel(double value) =>
       StringConstants.rsAmount(value.round().toString());
+}
+
+class _VenueTypeSection extends StatelessWidget {
+  const _VenueTypeSection({required this.selectedId, required this.onChanged});
+
+  final int? selectedId;
+
+  /// Called with null when the selected type is tapped again.
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return _FilterSectionCard(
+      icon: Icons.category_outlined,
+      title: StringConstants.venueType,
+      subtitle: StringConstants.chooseVenueTypeYouPrefer,
+      child: BlocBuilder<VenueTypesCubit, VenueTypesState>(
+        builder: (BuildContext context, VenueTypesState state) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _OptionStateView(
+                status: switch (state.status) {
+                  VenueTypesStatus.loading => PublicCourtOptionsStatus.loading,
+                  VenueTypesStatus.success => PublicCourtOptionsStatus.success,
+                  VenueTypesStatus.failure => PublicCourtOptionsStatus.failure,
+                },
+                isEmpty: state.types.isEmpty,
+                emptyMessage: StringConstants.noVenueTypesAvailable,
+                errorMessage: StringConstants.couldNotLoadVenueTypes,
+                loading: const _PillRowLoading(),
+                child: Wrap(
+                  spacing: AppDimens.paddingX8,
+                  runSpacing: AppDimens.paddingX8,
+                  children: <Widget>[
+                    for (final PublicOptionModel type in state.types)
+                      _PillChip(
+                        label: type.name,
+                        leading: (Color color) => VenueTypeIcon(
+                          type: type,
+                          size: AppDimens.sizeX16,
+                          color: color,
+                        ),
+                        isSelected: selectedId == type.idAsInt,
+                        onTap: () => onChanged(
+                          selectedId == type.idAsInt ? null : type.idAsInt,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (state.status == VenueTypesStatus.failure)
+                TextButton.icon(
+                  onPressed: context.read<VenueTypesCubit>().load,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(StringConstants.retry),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _TimeSlotOption {
@@ -901,11 +991,15 @@ class _PillChip extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.leading,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+
+  /// Replaces the check mark; the chip's colours still show the selection.
+  final Widget Function(Color color)? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -932,7 +1026,14 @@ class _PillChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (isSelected) ...<Widget>[
+              if (leading != null) ...<Widget>[
+                leading!(
+                  isSelected
+                      ? LightColor.brandTextColor
+                      : LightColor.secondaryTextColor,
+                ),
+                const SizedBox(width: AppDimens.sizeX6),
+              ] else if (isSelected) ...<Widget>[
                 Icon(
                   Icons.check_rounded,
                   size: AppDimens.sizeX14,

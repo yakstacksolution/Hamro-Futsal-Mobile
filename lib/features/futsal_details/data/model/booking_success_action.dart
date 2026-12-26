@@ -1,5 +1,1 @@
-enum BookingSuccessAction {
-  openBookingDetails,
-
-  returnDraft,
-}
+enum BookingSuccessAction { openBookingDetails, returnDraft }

@@ -17,6 +17,9 @@ import 'package:hamro_futsal/core/widgets/custom_button.dart';
 import 'package:hamro_futsal/core/widgets/custom_dropdown_field.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
 import 'package:hamro_futsal/features/bookings/data/model/candidate_model.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_details_widgets.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/data/manual_group_booking_service.dart';
 import 'package:hamro_futsal/features/vendor_operations/domain/ops_models.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/bloc/vendor_ops_bloc.dart';
@@ -434,6 +437,14 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
 
   @override
   Widget build(BuildContext context) {
+    // The bookings pages' typeface and colours. The Material hands the typeface
+    // on to plain text styles below it.
+    return HomeHeaderTheme(
+      child: Material(color: BookingsColors.page, child: _buildPanel()),
+    );
+  }
+
+  Widget _buildPanel() {
     return BlocBuilder<VendorOpsBloc, VendorOpsState>(
       buildWhen: (VendorOpsState a, VendorOpsState b) =>
           a.selection != b.selection || a.date != b.date,
@@ -456,7 +467,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                   controller: widget.scrollController,
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
                   // Its own layer: a scroll then only moves the painted form
                   // instead of repainting every field on every frame.
                   child: RepaintBoundary(
@@ -509,9 +520,10 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
     };
     final bool canGoBack = _step == _Step.details || _step == _Step.review;
     return Container(
-      padding: EdgeInsets.fromLTRB(8, widget.inSheet ? 12 : 8, 8, 10),
+      padding: EdgeInsets.fromLTRB(8, widget.inSheet ? 14 : 10, 8, 14),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: LightColor.dividerColor)),
+        color: BookingsColors.surface,
+        border: Border(bottom: BorderSide(color: BookingsColors.cardBorder)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -531,7 +543,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                   icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 18,
-                    color: LightColor.primaryTextColor,
+                    color: BookingsColors.ink,
                   ),
                 )
               else
@@ -546,9 +558,9 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyTextLarge?.copyWith(
-                        fontSize: 15,
+                        fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: LightColor.primaryTextColor,
+                        color: BookingsColors.ink,
                       ),
                     ),
                     if (subtitle != null)
@@ -557,9 +569,9 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                          color: LightColor.secondaryTextColor,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: BookingsColors.muted,
                         ),
                       ),
                   ],
@@ -572,14 +584,14 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                 icon: Icon(
                   Icons.close_rounded,
                   size: 20,
-                  color: LightColor.primaryTextColor,
+                  color: BookingsColors.ink,
                 ),
               ),
             ],
           ),
           if (_step != _Step.result)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
               child: _Stepper(step: _step.index),
             ),
         ],
@@ -603,7 +615,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
               onPressed: () =>
                   bloc.add(VendorOpsDateChanged(KathmanduClock.today())),
               style: OutlinedButton.styleFrom(
-                foregroundColor: LightColor.brandTextColor,
+                foregroundColor: BookingsColors.green,
                 minimumSize: const Size.fromHeight(42),
               ),
               icon: const Icon(Icons.today_rounded, size: 18),
@@ -646,7 +658,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
               Icon(
                 Icons.stadium_rounded,
                 size: 15,
-                color: LightColor.brandTextColor,
+                color: BookingsColors.green,
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -655,8 +667,8 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: LightColor.primaryTextColor,
+                    fontWeight: FontWeight.w700,
+                    color: BookingsColors.ink,
                   ),
                 ),
               ),
@@ -691,96 +703,105 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _SectionLabel(StringConstants.customer),
-          const SizedBox(height: AppDimens.paddingX6),
-          AutofillGroup(
+          _FieldsCard(
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  CustomTextField(
+                    controller: _name,
+                    labelText: StringConstants.customerName,
+                    hintText: StringConstants.fullNameSentenceCase,
+                    icon: Icons.person_outline_rounded,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const <String>[AutofillHints.name],
+                    onChanged: _onCandidateSearchChanged,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    ensureVisibleOnFocus: true,
+                    validator: (String? v) => (v?.trim().isEmpty ?? true)
+                        ? StringConstants.enterCustomerName
+                        : null,
+                  ),
+                  gap,
+                  CustomTextField(
+                    controller: _phone,
+                    labelText: StringConstants.phoneNumberSentenceCase,
+                    hintText: StringConstants.text98xxxxxxxx,
+                    icon: Icons.phone_outlined,
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const <String>[
+                      AutofillHints.telephoneNumber,
+                    ],
+                    onChanged: _onCandidateSearchChanged,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    ensureVisibleOnFocus: true,
+                    inputFormatters: <TextInputFormatter>[
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
+                      LengthLimitingTextInputFormatter(15),
+                    ],
+                    validator: (String? v) {
+                      final String t = v?.trim() ?? '';
+                      if (t.isEmpty) return StringConstants.enterCustomerPhone;
+                      final String digits = t.replaceAll('+', '');
+                      if (digits.length < 7) {
+                        return StringConstants.enterValidPhoneNumber;
+                      }
+                      return null;
+                    },
+                  ),
+                  _candidatePicker(context),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: BookingDetailsSpacing.sectionGap),
+          _SectionLabel(StringConstants.payment),
+          _FieldsCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                CustomTextField(
-                  controller: _name,
-                  labelText: StringConstants.customerName,
-                  hintText: StringConstants.fullNameSentenceCase,
-                  icon: Icons.person_rounded,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const <String>[AutofillHints.name],
-                  onChanged: _onCandidateSearchChanged,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
-                  ensureVisibleOnFocus: true,
-                  validator: (String? v) => (v?.trim().isEmpty ?? true)
-                      ? StringConstants.enterCustomerName
-                      : null,
+                ManualPaymentSection(
+                  payments: _paymentLines,
+                  total: estimate,
+                  unpriced: unpriced,
+                  onChanged: () => setState(() {}),
+                ),
+                gap,
+                CustomDropdownField<OpsBookingStatus>(
+                  key: const Key('ops-booking-status'),
+                  labelText: StringConstants.bookingStatus,
+                  icon: Icons.event_available_outlined,
+                  initialValue: _bookingStatus,
+                  isRequired: true,
+                  items: <DropdownMenuItem<OpsBookingStatus>>[
+                    for (final OpsBookingStatus b in OpsBookingStatus.values)
+                      DropdownMenuItem<OpsBookingStatus>(
+                        value: b,
+                        child: Text(b.label),
+                      ),
+                  ],
+                  onChanged: (OpsBookingStatus? v) {
+                    if (v != null) setState(() => _bookingStatus = v);
+                  },
                 ),
                 gap,
                 CustomTextField(
-                  controller: _phone,
-                  labelText: StringConstants.phoneNumberSentenceCase,
-                  hintText: StringConstants.text98xxxxxxxx,
-                  icon: Icons.phone_rounded,
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const <String>[AutofillHints.telephoneNumber],
-                  onChanged: _onCandidateSearchChanged,
-                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  controller: _note,
+                  labelText: StringConstants.paymentNote,
+                  hintText: StringConstants.addPaymentRemark,
+                  isRequired: false,
+                  icon: Icons.notes_rounded,
+                  textCapitalization: TextCapitalization.sentences,
                   ensureVisibleOnFocus: true,
-                  inputFormatters: <TextInputFormatter>[
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')),
-                    LengthLimitingTextInputFormatter(15),
-                  ],
-                  validator: (String? v) {
-                    final String t = v?.trim() ?? '';
-                    if (t.isEmpty) return StringConstants.enterCustomerPhone;
-                    final String digits = t.replaceAll('+', '');
-                    if (digits.length < 7) {
-                      return StringConstants.enterValidPhoneNumber;
-                    }
-                    return null;
-                  },
+                  minLines: 1,
+                  maxLines: 3,
                 ),
-                _candidatePicker(context),
               ],
             ),
           ),
-          const SizedBox(height: AppDimens.paddingX20),
-          _SectionLabel(StringConstants.payment),
-          const SizedBox(height: AppDimens.paddingX6),
-          ManualPaymentSection(
-            payments: _paymentLines,
-            total: estimate,
-            unpriced: unpriced,
-            onChanged: () => setState(() {}),
-          ),
-          gap,
-          CustomDropdownField<OpsBookingStatus>(
-            key: const Key('ops-booking-status'),
-            labelText: StringConstants.bookingStatus,
-            icon: Icons.event_available_outlined,
-            initialValue: _bookingStatus,
-            isRequired: true,
-            items: <DropdownMenuItem<OpsBookingStatus>>[
-              for (final OpsBookingStatus b in OpsBookingStatus.values)
-                DropdownMenuItem<OpsBookingStatus>(
-                  value: b,
-                  child: Text(b.label),
-                ),
-            ],
-            onChanged: (OpsBookingStatus? v) {
-              if (v != null) setState(() => _bookingStatus = v);
-            },
-          ),
-          gap,
-          CustomTextField(
-            controller: _note,
-            labelText: StringConstants.paymentNote,
-            hintText: StringConstants.addPaymentRemark,
-            isRequired: false,
-            icon: Icons.notes_rounded,
-            textCapitalization: TextCapitalization.sentences,
-            ensureVisibleOnFocus: true,
-            minLines: 1,
-            maxLines: 3,
-          ),
-          const SizedBox(height: AppDimens.paddingX16),
+          const SizedBox(height: AppDimens.paddingX12),
           PaymentMoneyBox(
             rows: <(String, String, bool)>[
               (
@@ -811,11 +832,11 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
       padding: const EdgeInsets.only(top: AppDimens.paddingX10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: LightColor.cardColor,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX12),
+          color: BookingsColors.page,
+          borderRadius: BorderRadius.circular(AppDimens.radiusX10),
           border: Border.all(
             color: _candidateError == null
-                ? LightColor.dividerColor
+                ? BookingsColors.divider
                 : LightColor.redColor.withValues(alpha: 0.7),
           ),
         ),
@@ -833,17 +854,17 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
               child: Row(
                 children: <Widget>[
                   Icon(
-                    Icons.person_search_rounded,
+                    Icons.person_search_outlined,
                     size: AppDimens.sizeX18,
-                    color: LightColor.brandTextColor,
+                    color: BookingsColors.green,
                   ),
                   const SizedBox(width: AppDimens.paddingX8),
                   Expanded(
                     child: Text(
                       StringConstants.existingCandidates,
                       style: textTheme.bodyTextSmall?.copyWith(
-                        color: LightColor.primaryTextColor,
-                        fontWeight: FontWeight.w800,
+                        color: BookingsColors.ink,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -855,7 +876,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                     icon: Icon(
                       Icons.close_rounded,
                       size: AppDimens.sizeX18,
-                      color: LightColor.secondaryTextColor,
+                      color: BookingsColors.muted,
                     ),
                   ),
                 ],
@@ -898,7 +919,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                 child: Text(
                   StringConstants.noMatchingCandidate,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.secondaryTextColor,
+                    color: BookingsColors.muted,
                     height: 1.3,
                   ),
                 ),
@@ -911,7 +932,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                   padding: EdgeInsets.zero,
                   itemCount: _candidates.length + (_candidateHasMore ? 1 : 0),
                   separatorBuilder: (_, __) =>
-                      Divider(height: 1, color: LightColor.dividerColor),
+                      Divider(height: 1, color: BookingsColors.divider),
                   itemBuilder: (BuildContext context, int index) {
                     if (index >= _candidates.length) {
                       return TextButton.icon(
@@ -919,7 +940,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                             ? null
                             : () => _loadCandidates(loadMore: true),
                         style: TextButton.styleFrom(
-                          foregroundColor: LightColor.brandTextColor,
+                          foregroundColor: BookingsColors.green,
                         ),
                         icon: _candidatesLoadingMore
                             ? const SizedBox.square(
@@ -937,11 +958,11 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                       dense: true,
                       leading: CircleAvatar(
                         radius: 17,
-                        backgroundColor: LightColor.secondaryLight,
+                        backgroundColor: BookingsColors.segment,
                         child: Icon(
-                          Icons.person_rounded,
+                          Icons.person_outline_rounded,
                           size: AppDimens.sizeX18,
-                          color: LightColor.brandTextColor,
+                          color: BookingsColors.muted,
                         ),
                       ),
                       title: Text(
@@ -951,8 +972,8 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodyTextSmall?.copyWith(
-                          color: LightColor.primaryTextColor,
-                          fontWeight: FontWeight.w800,
+                          color: BookingsColors.ink,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       subtitle: candidate.phone.isEmpty
@@ -962,7 +983,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodyTextSmall?.copyWith(
-                                color: LightColor.secondaryTextColor,
+                                color: BookingsColors.muted,
                               ),
                             ),
                       onTap: () => _selectCandidate(candidate),
@@ -1027,7 +1048,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: BookingDetailsSpacing.sectionGap),
         _SectionLabel(StringConstants.customer),
         _InfoCard(
           lines: <(IconData, String, bool)>[
@@ -1035,7 +1056,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
             (Icons.phone_rounded, _phone.text.trim(), false),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: BookingDetailsSpacing.sectionGap),
         _SectionLabel(StringConstants.payment),
         _InfoCard(
           lines: <(IconData, String, bool)>[
@@ -1058,7 +1079,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
               (Icons.notes_rounded, _note.text.trim(), false),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: AppDimens.paddingX12),
         PaymentMoneyBox(
           rows: <(String, String, bool)>[
             (StringConstants.payable, Money.npr(payable), true),
@@ -1119,9 +1140,9 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
               : StringConstants.bookingsFor(_tickets.length, _name.text.trim()),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            color: LightColor.primaryTextColor,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: BookingsColors.ink,
           ),
         ),
         const SizedBox(height: 4),
@@ -1136,9 +1157,9 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
                 ),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: LightColor.secondaryTextColor,
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: BookingsColors.muted,
           ),
         ),
         const SizedBox(height: 16),
@@ -1179,7 +1200,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontWeight: FontWeight.w700,
-        color: LightColor.primaryTextColor,
+        color: BookingsColors.ink,
         fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
       ),
     );
@@ -1192,7 +1213,6 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
         // as the close button does. The selection is kept on the board.
         secondary = _SecondaryButton(
           label: StringConstants.back,
-          icon: Icons.arrow_back_ios,
           onPressed: _busy ? null : _requestClose,
         );
         primary = _PrimaryButton(
@@ -1207,7 +1227,6 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
       case _Step.details:
         secondary = _SecondaryButton(
           label: StringConstants.back,
-          icon: Icons.arrow_back_ios,
           onPressed: _busy
               ? null
               : () => setState(() {
@@ -1228,7 +1247,6 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
         // going back is always safe.
         secondary = _SecondaryButton(
           label: StringConstants.back,
-          icon: Icons.arrow_back_ios,
           onPressed: _busy ? null : _backToDetails,
         );
         primary = _PrimaryButton(
@@ -1253,14 +1271,14 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
     final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Container(
       padding: EdgeInsets.fromLTRB(
-        16,
-        keyboardOpen ? 8 : 10,
-        16,
+        20,
+        keyboardOpen ? 8 : 12,
+        20,
         keyboardOpen ? 8 : 12 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        border: Border(top: BorderSide(color: LightColor.dividerColor)),
+        color: BookingsColors.surface,
+        border: Border(top: BorderSide(color: BookingsColors.cardBorder)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1289,7 +1307,7 @@ class _OpsBookingPanelState extends State<OpsBookingPanel> {
           Row(
             children: <Widget>[
               Expanded(child: secondary),
-              const SizedBox(width: AppDimens.sizeX12),
+              const SizedBox(width: 10),
               Expanded(child: primary),
             ],
           ),
@@ -1310,20 +1328,20 @@ class _EmptySelection extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 28),
       child: Column(
         children: <Widget>[
-          Icon(Icons.touch_app_rounded, size: 36, color: LightColor.iconGrey),
+          Icon(Icons.touch_app_rounded, size: 36, color: BookingsColors.muted),
           const SizedBox(height: 10),
           Text(
             StringConstants.tapFreeSlotsOnBoard,
             style: TextStyle(
-              fontWeight: FontWeight.w800,
-              color: LightColor.primaryTextColor,
+              fontWeight: FontWeight.w700,
+              color: BookingsColors.ink,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             StringConstants.pickAnyMixOfSlots,
             textAlign: TextAlign.center,
-            style: TextStyle(color: LightColor.secondaryTextColor),
+            style: TextStyle(color: BookingsColors.muted),
           ),
         ],
       ),
@@ -1345,14 +1363,13 @@ class _SelectionLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+      padding: EdgeInsets.fromLTRB(conflict ? 10 : 0, 8, conflict ? 10 : 0, 8),
       decoration: BoxDecoration(
-        color: conflict ? LightColor.redLightColor : LightColor.cardColor,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: conflict ? LightColor.redColor : LightColor.dividerColor,
-        ),
+        color: conflict ? LightColor.redLightColor : null,
+        borderRadius: conflict ? BorderRadius.circular(10) : null,
+        border: conflict
+            ? Border.all(color: LightColor.redColor)
+            : Border(top: BorderSide(color: BookingsColors.divider)),
       ),
       child: Row(
         children: <Widget>[
@@ -1364,18 +1381,15 @@ class _SelectionLine extends StatelessWidget {
                   '${formatMinuteOfDay(item.start)} – '
                   '${formatMinuteOfDay(item.end)}',
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: LightColor.primaryTextColor,
+                    fontWeight: FontWeight.w700,
+                    color: BookingsColors.ink,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${formatDuration(item.minutes)} · '
                   '${item.price == null ? StringConstants.pricedOnHold : Money.npr(item.price!)}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: LightColor.secondaryTextColor,
-                  ),
+                  style: TextStyle(fontSize: 13, color: BookingsColors.muted),
                 ),
               ],
             ),
@@ -1384,6 +1398,9 @@ class _SelectionLine extends StatelessWidget {
             tooltip: StringConstants.removeSlotAt(
               formatMinuteOfDay(item.start),
             ),
+            // Lined up with the amounts above it.
+            padding: EdgeInsets.zero,
+            alignment: Alignment.centerRight,
             onPressed: onRemove,
             icon: Icon(
               Icons.remove_circle_outline_rounded,
@@ -1408,15 +1425,11 @@ class _TicketLine extends StatelessWidget {
     final bool failed = !ticket.isCreated && ticket.error != null;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: ticket.isCreated
-            ? LightColor.greenLightColor
-            : failed
-            ? LightColor.redLightColor
-            : LightColor.background,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: LightColor.dividerColor),
+        color: failed ? LightColor.redLightColor : BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1432,7 +1445,7 @@ class _TicketLine extends StatelessWidget {
                 ? LightColor.successColor
                 : failed
                 ? LightColor.redColor
-                : LightColor.brandTextColor,
+                : BookingsColors.green,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -1442,8 +1455,8 @@ class _TicketLine extends StatelessWidget {
                 Text(
                   '${r.venueName} · ${r.courtName}',
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: LightColor.primaryTextColor,
+                    fontWeight: FontWeight.w700,
+                    color: BookingsColors.ink,
                   ),
                 ),
                 Text(
@@ -1454,16 +1467,13 @@ class _TicketLine extends StatelessWidget {
                     formatDuration(r.minutes),
                     r.items.length,
                   ),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: LightColor.secondaryTextColor,
-                  ),
+                  style: TextStyle(fontSize: 13, color: BookingsColors.muted),
                 ),
                 if (ticket.isCreated && (ticket.bookingId ?? -1) > 0)
                   Text(
                     StringConstants.bookingNumber(ticket.bookingId),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: LightColor.successColor,
                     ),
@@ -1471,7 +1481,7 @@ class _TicketLine extends StatelessWidget {
                 if (ticket.error != null)
                   Text(
                     ticket.error!,
-                    style: TextStyle(fontSize: 12, color: LightColor.redColor),
+                    style: TextStyle(fontSize: 13, color: LightColor.redColor),
                   ),
               ],
             ),
@@ -1485,8 +1495,8 @@ class _TicketLine extends StatelessWidget {
                     ? '—'
                     : Money.npr(ticket.effectiveTotal!),
                 style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: LightColor.primaryTextColor,
+                  fontWeight: FontWeight.w700,
+                  color: BookingsColors.ink,
                 ),
               ),
               if (ticket.priceChanged && r.estimate != null)
@@ -1522,12 +1532,10 @@ class _HoldCountdown extends StatelessWidget {
             (left.inSeconds % 60).toString().padLeft(2, '0'),
           );
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: expired
-            ? LightColor.warningLightColor
-            : LightColor.secondaryColor.withValues(alpha: 0.08),
+        color: expired ? LightColor.warningLightColor : BookingsColors.segment,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -1535,20 +1543,18 @@ class _HoldCountdown extends StatelessWidget {
           Icon(
             Icons.lock_clock_rounded,
             size: 16,
-            color: expired
-                ? LightColor.warningColor
-                : LightColor.brandTextColor,
+            color: expired ? LightColor.warningColor : BookingsColors.green,
           ),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: expired
                     ? LightColor.onWarningLightColor
-                    : LightColor.brandTextColor,
+                    : BookingsColors.green,
               ),
             ),
           ),
@@ -1568,7 +1574,7 @@ class _ErrorBanner extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+        margin: const EdgeInsets.fromLTRB(20, 12, 20, 0),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: LightColor.redLightColor,
@@ -1587,7 +1593,7 @@ class _ErrorBanner extends StatelessWidget {
               child: Text(
                 message,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: LightColor.onRedLightColor,
                 ),
@@ -1606,19 +1612,24 @@ class _SectionLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimens.paddingX8),
-      child: Text(
-        text.toUpperCase(),
-        style: FutsalTheme.getTextTheme(context).bodySubTitle?.copyWith(
-          letterSpacing: 0.6,
-          fontWeight: FontWeight.w800,
-          color: LightColor.hintTextColor,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: BookingDetailsSpacing.headerGap),
+    child: BookingSectionHeader(title: text),
+  );
+}
+
+/// The card a group of fields sits in, as on the New booking page.
+class _FieldsCard extends StatelessWidget {
+  const _FieldsCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => BookingDetailCard(
+    // Room for the first field's floating label.
+    padding: const EdgeInsets.fromLTRB(17, 21, 17, 17),
+    child: child,
+  );
 }
 
 class _PrimaryButton extends StatelessWidget {
@@ -1635,9 +1646,13 @@ class _PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppDimens.sizeX46,
+      height: 48,
       child: CustomButton(
         text: label,
+        backgroundColor: BookingsColors.greenFill,
+        borderRadius: 10,
+        minHeight: 48,
+        fontSize: 14,
         isLoading: busy,
         onPressed: onPressed,
         minWidth: 0,
@@ -1670,12 +1685,12 @@ class _Stepper extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: done || current
-              ? LightColor.secondaryColor
-              : LightColor.cardColor,
+              ? BookingsColors.greenFill
+              : BookingsColors.surface,
           border: Border.all(
             color: done || current
-                ? LightColor.secondaryColor
-                : LightColor.dividerColor,
+                ? BookingsColors.greenFill
+                : BookingsColors.divider,
             width: 1.5,
           ),
         ),
@@ -1689,10 +1704,10 @@ class _Stepper extends StatelessWidget {
                 '${i + 1}',
                 style: TextStyle(
                   fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: current
                       ? LightColor.onBrandSurface
-                      : LightColor.secondaryTextColor,
+                      : BookingsColors.muted,
                 ),
               ),
       );
@@ -1710,11 +1725,9 @@ class _Stepper extends StatelessWidget {
               Text(
                 _labels[i],
                 style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: i == step ? FontWeight.w800 : FontWeight.w600,
-                  color: i <= step
-                      ? LightColor.primaryTextColor
-                      : LightColor.hintTextColor,
+                  fontSize: 13,
+                  fontWeight: i == step ? FontWeight.w600 : FontWeight.w400,
+                  color: i <= step ? BookingsColors.ink : BookingsColors.muted,
                 ),
               ),
               if (i < _labels.length - 1)
@@ -1723,8 +1736,8 @@ class _Stepper extends StatelessWidget {
                     height: 1.5,
                     margin: const EdgeInsets.symmetric(horizontal: 8),
                     color: i < step
-                        ? LightColor.secondaryColor
-                        : LightColor.dividerColor,
+                        ? BookingsColors.greenFill
+                        : BookingsColors.divider,
                   ),
                 ),
             ],
@@ -1779,9 +1792,9 @@ class _CourtGroup extends StatelessWidget {
                   ? StringConstants.todayWithDate(DateFmt.date(d))
                   : DateFmt.date(d),
               style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: LightColor.secondaryTextColor,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: BookingsColors.muted,
               ),
             ),
           ),
@@ -1799,20 +1812,20 @@ class _CourtGroup extends StatelessWidget {
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 6),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.fromLTRB(17, 15, 17, 8),
       decoration: BoxDecoration(
-        color: LightColor.background,
-        borderRadius: BorderRadius.circular(12),
+        color: BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
         border: Border.all(
-          color: conflict ? LightColor.redColor : LightColor.dividerColor,
+          color: conflict ? LightColor.redColor : BookingsColors.cardBorder,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.only(right: 4, bottom: 8),
+            padding: const EdgeInsets.only(bottom: 4),
             child: Row(
               children: <Widget>[
                 Expanded(
@@ -1821,18 +1834,18 @@ class _CourtGroup extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: LightColor.primaryTextColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: BookingsColors.ink,
                     ),
                   ),
                 ),
                 Text(
                   StringConstants.slotsCountWithTotal(items.length, total),
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: LightColor.brandTextColor,
+                    color: BookingsColors.green,
                     fontFeatures: const <FontFeature>[
                       FontFeature.tabularFigures(),
                     ],
@@ -1857,11 +1870,11 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = FutsalTheme.getTextTheme(context);
     return Container(
-      padding: const EdgeInsets.all(AppDimens.paddingX12),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
       decoration: BoxDecoration(
-        color: LightColor.background,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-        border: Border.all(color: LightColor.dividerColor),
+        color: BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1875,7 +1888,7 @@ class _InfoCard extends StatelessWidget {
                   Icon(
                     icon,
                     size: AppDimens.sizeX16,
-                    color: LightColor.iconGrey,
+                    color: BookingsColors.muted,
                   ),
                   const SizedBox(width: AppDimens.paddingX8),
                   Expanded(
@@ -1890,8 +1903,8 @@ class _InfoCard extends StatelessWidget {
                                     ? FontWeight.w700
                                     : FontWeight.w500,
                                 color: strong
-                                    ? LightColor.primaryTextColor
-                                    : LightColor.secondaryTextColor,
+                                    ? BookingsColors.ink
+                                    : BookingsColors.muted,
                               ),
                     ),
                   ),
@@ -1905,53 +1918,25 @@ class _InfoCard extends StatelessWidget {
 }
 
 class _SecondaryButton extends StatelessWidget {
-  const _SecondaryButton({
-    required this.label,
-    required this.onPressed,
-    this.icon,
-  });
+  const _SecondaryButton({required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final Color fg = onPressed == null
-        ? LightColor.greyBorderColor
-        : LightColor.primaryTextColor;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-        child: Ink(
-          height: AppDimens.sizeX46,
-          padding: const EdgeInsets.symmetric(horizontal: AppDimens.paddingX12),
-          decoration: BoxDecoration(
-            color: LightColor.whiteColor,
-            borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-            border: Border.all(color: LightColor.greyBorderColor),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              if (icon != null) ...<Widget>[
-                Icon(icon, size: AppDimens.sizeX16, color: fg),
-                const SizedBox(width: AppDimens.sizeX8),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: FutsalTheme.getTextTheme(context).bodyTextSmall
-                      ?.copyWith(fontWeight: FontWeight.w600, color: fg),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return SizedBox(
+      height: 48,
+      child: CustomButton(
+        text: label,
+        isOutlined: true,
+        foregroundColor: BookingsColors.ink,
+        borderColor: BookingsColors.fieldBorder,
+        borderRadius: 10,
+        minWidth: 0,
+        minHeight: 48,
+        fontSize: 14,
+        onPressed: onPressed,
       ),
     );
   }

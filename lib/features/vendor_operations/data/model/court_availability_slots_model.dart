@@ -40,6 +40,7 @@ abstract final class CourtAvailabilitySlotsModel {
       courtId: courtId,
       weekStart: anchor,
       fetchedAt: fetchedAt,
+      channels: _channels(payload),
       days: <String, List<OpsServerSlot>>{
         for (final MapEntry<String, List<OpsServerSlot>> e in days.entries)
           e.key: List<OpsServerSlot>.unmodifiable(e.value),
@@ -53,6 +54,7 @@ abstract final class CourtAvailabilitySlotsModel {
     DateTime? fetchedAt,
   }) {
     final String dayKey = isoDate(date);
+    final List<String> channels = _channels(payload);
     final List<OpsCourt> courts = <OpsCourt>[];
     final Map<int, OpsCourtWeekAvailability> out =
         <int, OpsCourtWeekAvailability>{};
@@ -97,6 +99,7 @@ abstract final class CourtAvailabilitySlotsModel {
         weekStart: DateTime(date.year, date.month, date.day),
         fetchedAt: fetchedAt,
         type: OpsAvailabilityResponseType.day,
+        channels: channels,
         days: <String, List<OpsServerSlot>>{
           for (final MapEntry<String, List<OpsServerSlot>> e in days.entries)
             e.key: List<OpsServerSlot>.unmodifiable(
@@ -114,6 +117,25 @@ abstract final class CourtAvailabilitySlotsModel {
       slots: Map<int, OpsCourtWeekAvailability>.unmodifiable(out),
       bookings: List<BookingModel>.unmodifiable(bookings.values),
     );
+  }
+
+  /// The names are the server's to choose: its week runs from Sunday whichever
+  /// day the table starts on, so one made up here can be joined and stay
+  /// silent. A channel for each date covers all that is shown.
+  static List<String> _channels(dynamic payload) {
+    dynamic data = payload;
+    while (data is Map &&
+        !data.containsKey('socket_channels') &&
+        !data.containsKey('week_socket_channel')) {
+      data = data['data'];
+    }
+    if (data is! Map) return const <String>[];
+    final dynamic days = data['socket_channels'];
+    return List<String>.unmodifiable(<String>{
+      if (days is List)
+        for (final dynamic day in days) ?_string(day),
+      ?_string(data['week_socket_channel']),
+    });
   }
 
   static Iterable<Map<String, dynamic>> _dayCourts(dynamic payload) sync* {

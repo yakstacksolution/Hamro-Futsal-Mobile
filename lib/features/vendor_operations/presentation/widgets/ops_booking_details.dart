@@ -164,6 +164,7 @@ class _BookingDetails extends StatelessWidget {
             b.bookingRef.isEmpty ? '#${b.id}' : b.bookingRef,
           ),
           _Row(StringConstants.venue, b.futsalName),
+          _Row(StringConstants.venueType, b.displayVenueType),
           _Row(StringConstants.court, b.courtName),
           _Row(StringConstants.date, DateFmt.date(b.date)),
           _Row(

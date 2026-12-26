@@ -13,6 +13,10 @@ import 'package:hamro_futsal/features/public/presentation/models/venue_filter.da
 abstract class PublicRepository {
   Future<Either<AppException, List<PublicServiceModel>>> getServices();
   Future<Either<AppException, List<PublicOptionModel>>> getCourtTypes();
+  Future<Either<AppException, List<PublicOptionModel>>> getVenueTypes();
+
+  /// The types of the signed-in vendor's own venues.
+  Future<Either<AppException, List<PublicOptionModel>>> getMyVenueTypes();
   Future<Either<AppException, List<PublicOptionModel>>> getMatchFormats();
   Future<Either<AppException, List<PublicOptionModel>>> getAmenities();
   Future<Either<AppException, List<PublicOptionModel>>> getFacilities();

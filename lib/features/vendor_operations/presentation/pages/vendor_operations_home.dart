@@ -1,15 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/core/utils/dimens.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hamro_futsal/core/theme/app_colors.dart';
-import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/currency.dart';
-import 'package:hamro_futsal/core/utils/date_format.dart';
 import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/core/widgets/app_message_view.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/page/dashboard_screen.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/bottom_navigation_bar.dart';
 import 'package:hamro_futsal/features/vendor_operations/data/demo/vendor_ops_demo.dart';
 import 'package:hamro_futsal/features/vendor_operations/data/manual_group_booking_service.dart';
@@ -22,23 +23,25 @@ import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_booking_details.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_booking_panel.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_day_overview.dart';
+import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_day_strip.dart';
+import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_home_style.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_toolbar.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_week_table.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
-const double _kGutter = 16;
-
+/// The page margin of the player's home.
 double _opsGutter(BuildContext context) => context.responsive<double>(
-  mobile: _kGutter,
-  tablet: 20,
-  desktop: 24,
-  large: 32,
+  mobile: AppDimens.paddingX20,
+  tablet: AppDimens.paddingX32,
 );
 
+/// Nothing on phones: the first card sits right under the header, where the
+/// player's home has its search.
 double _opsHeaderTopGap(BuildContext context) =>
-    context.responsive<double>(mobile: 14, tablet: 18, desktop: 22, large: 24);
+    context.responsive<double>(mobile: 0, tablet: 8);
 
 class VendorOperationsHome extends StatefulWidget {
   const VendorOperationsHome({
@@ -140,6 +143,28 @@ class _OperationsView extends StatefulWidget {
 }
 
 class _OperationsViewState extends State<_OperationsView> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Kept alive behind the other tabs, and while the app is away.
+    DashboardScreen.selectedNavIndex.addListener(_onShown);
+    _lifecycle = AppLifecycleListener(onResume: _onShown);
+  }
+
+  void _onShown() {
+    if (!mounted || DashboardScreen.selectedNavIndex.value != 0) return;
+    context.read<VendorOpsBloc>().add(const VendorOpsShown());
+  }
+
+  @override
+  void dispose() {
+    DashboardScreen.selectedNavIndex.removeListener(_onShown);
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   static const double _panelWidth = 380;
   static const double _wideBreakpoint = 900;
 
@@ -235,7 +260,7 @@ class _OperationsViewState extends State<_OperationsView> {
         if (wide && !_panelOpen) setState(() => _panelOpen = true);
       },
       child: ColoredBox(
-        color: LightColor.background,
+        color: BookingsColors.page,
         child: Column(
           children: <Widget>[
             SizedBox(height: widget.topInset),
@@ -252,25 +277,27 @@ class _OperationsViewState extends State<_OperationsView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Expanded(
-                    child: Stack(
-                      children: <Widget>[
-                        _Content(
-                          demo: widget.demo,
-                          onDemoChanged: widget.onDemoChanged,
-                          bottomInset: navInset + (wide ? 16 : 96),
-                          onBookingTap: (BookingModel b) =>
-                              _openDetails(context, b),
-                        ),
-                        if (!wide)
-                          Positioned(
-                            left: 12,
-                            right: 12,
-                            bottom: navInset + 10,
-                            child: _SelectionBar(
-                              onReview: () => _openBookingSheet(context),
-                            ),
+                    child: _PlayerHomeText(
+                      child: Stack(
+                        children: <Widget>[
+                          _Content(
+                            demo: widget.demo,
+                            onDemoChanged: widget.onDemoChanged,
+                            bottomInset: navInset + (wide ? 16 : 96),
+                            onBookingTap: (BookingModel b) =>
+                                _openDetails(context, b),
                           ),
-                      ],
+                          if (!wide)
+                            Positioned(
+                              left: 12,
+                              right: 12,
+                              bottom: navInset + 10,
+                              child: _SelectionBar(
+                                onReview: () => _openBookingSheet(context),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                   AnimatedSize(
@@ -302,6 +329,23 @@ class _OperationsViewState extends State<_OperationsView> {
       ),
     );
   }
+}
+
+/// The player home's typeface, also for text that names no style of its own.
+class _PlayerHomeText extends StatelessWidget {
+  const _PlayerHomeText({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => HomeHeaderTheme(
+    child: Builder(
+      builder: (BuildContext context) => DefaultTextStyle(
+        style: Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        child: child,
+      ),
+    ),
+  );
 }
 
 /// Pads [child] by the keyboard's height.
@@ -400,11 +444,6 @@ class _Content extends StatelessWidget {
                       // _DemoBanner(demo: demo, onChanged: onDemoChanged),
                       // const SizedBox(height: 12),
                       // ],
-                      // Shown in both views, but always the Day board's: on the
-                      // Week table it keeps the last day's values while weeks
-                      // are browsed.
-                      const _ActiveContext(),
-                      const SizedBox(height: 12),
                       if (state.bookingsError)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
@@ -431,36 +470,6 @@ class _Content extends StatelessWidget {
               _AvailabilitySection(onBookingTap: onBookingTap),
               SliverToBoxAdapter(child: SizedBox(height: bottomInset)),
             ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ActiveContext extends StatelessWidget {
-  const _ActiveContext();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<VendorOpsBloc, VendorOpsState>(
-      // Follows the Day board only: browsing weeks on the Week table moves
-      // the date, but this keeps the day last shown.
-      buildWhen: (VendorOpsState a, VendorOpsState b) =>
-          b.view == OpsAvailabilityView.day &&
-          (a.view != b.view || a.date != b.date),
-      builder: (BuildContext context, VendorOpsState state) {
-        return Semantics(
-          liveRegion: true,
-          child: Text(
-            state.isToday
-                ? StringConstants.todayWithDate(DateFmt.date(state.date))
-                : DateFmt.date(state.date),
-            style: FutsalTheme.getTextTheme(context).bodyTextMedium?.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: LightColor.primaryTextColor,
-            ),
           ),
         );
       },
@@ -685,34 +694,21 @@ class _LoadingSkeleton extends StatelessWidget {
           highlightColor: LightColor.skeletonHighlightColor,
           child: ListView(
             physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.symmetric(
+              horizontal: _opsGutter(context),
+              vertical: _opsHeaderTopGap(context),
+            ),
+            // The summary card, the title, the days and the first court.
             children: <Widget>[
-              bone(20, w: 200, r: 6),
-              const SizedBox(height: 8),
-              bone(12, w: 160, r: 6),
-              const SizedBox(height: 16),
-              Row(
-                children: <Widget>[
-                  Expanded(child: bone(84)),
-                  const SizedBox(width: 10),
-                  Expanded(child: bone(84)),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: <Widget>[
-                  Expanded(child: bone(84)),
-                  const SizedBox(width: 10),
-                  Expanded(child: bone(84)),
-                ],
-              ),
-              const SizedBox(height: 20),
-              bone(16, w: 120, r: 6),
-              const SizedBox(height: 10),
-              for (int i = 0; i < 3; i++) ...<Widget>[
-                bone(130),
-                const SizedBox(height: 10),
-              ],
+              bone(166, r: 8),
+              const SizedBox(height: 28),
+              bone(24, w: 130, r: 6),
+              const SizedBox(height: 28),
+              bone(16, w: 160, r: 6),
+              const SizedBox(height: 18),
+              bone(50, r: 10),
+              const SizedBox(height: 12),
+              bone(300, r: 14),
             ],
           ),
         ),
@@ -731,14 +727,6 @@ class _AvailabilitySection extends StatefulWidget {
 }
 
 class _AvailabilitySectionState extends State<_AvailabilitySection> {
-  final ValueNotifier<bool> _showStatus = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    _showStatus.dispose();
-    super.dispose();
-  }
-
   OpsBookingTap get onBookingTap => widget.onBookingTap;
 
   @override
@@ -770,11 +758,9 @@ class _AvailabilitySectionState extends State<_AvailabilitySection> {
 
   Widget _sections(VendorOpsState state, double gutter, bool wide) {
     final bool week = state.view == OpsAvailabilityView.week;
-    // Tablet and desktop, given the room: the view's own controls ride in
-    // the pinned bar, between the title and the Day / Week tabs, always
-    // in reach — the week's dates, or the day's date and status key.
+    // Tablet and desktop, given the room: the week's dates ride in the pinned
+    // bar, between the title and the Day / Week tabs, always in reach.
     final bool weekInBar = week && wide;
-    final bool dayInBar = !week && wide;
     return SliverMainAxisGroup(
       slivers: <Widget>[
         SliverPersistentHeader(
@@ -783,7 +769,7 @@ class _AvailabilitySectionState extends State<_AvailabilitySection> {
             view: state.view,
             gutter: gutter,
             weekControls: weekInBar,
-            dayControls: dayInBar,
+            background: BookingsColors.page,
             onChanged: _onViewChanged,
           ),
         ),
@@ -804,10 +790,8 @@ class _AvailabilitySectionState extends State<_AvailabilitySection> {
           SliverPadding(
             padding: EdgeInsets.symmetric(horizontal: gutter),
             sliver: _DayAvailability(
-              state: state,
+              date: state.date,
               onBookingTap: onBookingTap,
-              showStatus: _showStatus,
-              controlsInBar: dayInBar,
             ),
           ),
       ],
@@ -819,20 +803,21 @@ class _AvailabilityHeaderDelegate extends SliverPersistentHeaderDelegate {
   const _AvailabilityHeaderDelegate({
     required this.view,
     required this.gutter,
+    required this.background,
     required this.onChanged,
     this.weekControls = false,
-    this.dayControls = false,
   });
 
   final OpsAvailabilityView view;
   final double gutter;
 
-  final bool weekControls;
+  /// Handed in, so that the bar is drawn again when light and dark change.
+  final Color background;
 
-  final bool dayControls;
+  final bool weekControls;
   final ValueChanged<OpsAvailabilityView> onChanged;
 
-  static const double _height = 54;
+  static const double _height = 52;
 
   @override
   double get minExtent => _height;
@@ -847,47 +832,42 @@ class _AvailabilityHeaderDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Material(
-      color: LightColor.background,
+      color: background,
       elevation: overlapsContent ? 2 : 0,
       shadowColor: LightColor.shadowColor,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(gutter, 6, gutter, 12),
+        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 8),
         child: Row(
           children: <Widget>[
             Expanded(
-              flex: weekControls || dayControls ? 0 : 1,
+              flex: weekControls ? 0 : 1,
               child: Text(
                 StringConstants.availability,
-                style: FutsalTheme.getTextTheme(context).bodyTextMedium
-                    ?.copyWith(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: LightColor.primaryTextColor,
-                    ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: OpsHomeStyle.text(
+                  size: OpsHomeStyle.large,
+                  weight: FontWeight.w700,
+                ),
               ),
             ),
-            if (weekControls || dayControls) ...<Widget>[
+            if (weekControls) ...<Widget>[
               const SizedBox(width: 16),
-              // The view's own controls — the week's dates and arrows, or
-              // the day's date and status key — right-aligned against the
-              // tabs, then a hairline before the tabs themselves.
-              Expanded(
+              const Expanded(
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: weekControls
-                      ? const OpsWeekControls()
-                      : const _DayBarControls(),
+                  child: OpsWeekControls(),
                 ),
               ),
               Container(
                 width: 1,
                 height: 24,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                color: LightColor.dividerColor,
+                margin: const EdgeInsets.only(left: 4, right: 16),
+                color: BookingsColors.cardBorder,
               ),
             ],
             SizedBox(
-              width: 168,
+              width: 124,
               child: _ViewTabs(value: view, onChanged: onChanged),
             ),
           ],
@@ -900,215 +880,36 @@ class _AvailabilityHeaderDelegate extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_AvailabilityHeaderDelegate oldDelegate) =>
       oldDelegate.view != view ||
       oldDelegate.gutter != gutter ||
+      oldDelegate.background != background ||
       oldDelegate.weekControls != weekControls ||
-      oldDelegate.dayControls != dayControls ||
       oldDelegate.onChanged != onChanged;
 }
 
 class _DayAvailability extends StatelessWidget {
-  const _DayAvailability({
-    required this.state,
-    required this.onBookingTap,
-    required this.showStatus,
-    this.controlsInBar = false,
-  });
+  const _DayAvailability({required this.date, required this.onBookingTap});
 
-  final VendorOpsState state;
+  final DateTime date;
   final OpsBookingTap onBookingTap;
 
-  final ValueNotifier<bool> showStatus;
-
-  final bool controlsInBar;
+  /// Wider than this the seven days would drift apart.
+  static const double _stripMaxWidth = 560;
 
   @override
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
       slivers: <Widget>[
-        if (!controlsInBar)
-          // The same `‹ date › [Today]` as the top bar; the status key's
-          // toggle sits at the right.
-          SliverToBoxAdapter(
-            child: Row(
-              children: <Widget>[
-                // Left-aligned, taking whatever the toggle leaves.
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: OpsDateControls(
-                      state: state,
-                      showDayLabel: false,
-                      alignStart: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ValueListenableBuilder<bool>(
-                  valueListenable: showStatus,
-                  builder: (BuildContext context, bool open, Widget? _) =>
-                      _StatusToggle(
-                        open: open,
-                        onPressed: () => showStatus.value = !open,
-                      ),
-                ),
-              ],
+        SliverToBoxAdapter(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: _stripMaxWidth),
+              child: OpsDayStrip(date: date),
             ),
           ),
-        // In the bar, the key opens as a panel under its toggle instead.
-        if (!controlsInBar)
-          SliverToBoxAdapter(
-            child: ValueListenableBuilder<bool>(
-              valueListenable: showStatus,
-              builder: (BuildContext context, bool open, Widget? _) =>
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOut,
-                    alignment: Alignment.topCenter,
-                    child: open
-                        ? const Padding(
-                            padding: EdgeInsets.only(top: 10),
-                            child: OpsLegend(),
-                          )
-                        : const SizedBox(width: double.infinity),
-                  ),
-            ),
-          ),
+        ),
         const SliverToBoxAdapter(child: SizedBox(height: 12)),
         OpsCourtCardsSliver(onBookingTap: onBookingTap),
       ],
-    );
-  }
-}
-
-class _DayBarControls extends StatelessWidget {
-  const _DayBarControls();
-
-  static const double _statusPanelWidth = 4 * 104 + 32;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Flexible(
-          child: BlocBuilder<VendorOpsBloc, VendorOpsState>(
-            buildWhen: (VendorOpsState a, VendorOpsState b) => a.date != b.date,
-            builder: (BuildContext context, VendorOpsState state) =>
-                OpsDateControls(state: state, showDayLabel: false),
-          ),
-        ),
-        const SizedBox(width: 8),
-        MenuAnchor(
-          // Right edges aligned: the panel opens leftwards from the toggle,
-          // inside the window, under the bar.
-          alignmentOffset: const Offset(-_statusPanelWidth, 6),
-          style: MenuStyle(
-            alignment: AlignmentDirectional.bottomEnd,
-            fixedSize: const WidgetStatePropertyAll<Size>(
-              Size.fromWidth(_statusPanelWidth),
-            ),
-            backgroundColor: WidgetStatePropertyAll<Color>(
-              LightColor.cardColor,
-            ),
-            surfaceTintColor: const WidgetStatePropertyAll<Color>(
-              Colors.transparent,
-            ),
-            elevation: const WidgetStatePropertyAll<double>(6),
-            padding: const WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.zero),
-            shape: WidgetStatePropertyAll<OutlinedBorder>(
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: LightColor.dividerColor),
-              ),
-            ),
-          ),
-          menuChildren: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    StringConstants.statusKey,
-                    style: TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 0.8,
-                      fontWeight: FontWeight.w800,
-                      color: LightColor.hintTextColor,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const OpsLegend(),
-                ],
-              ),
-            ),
-          ],
-          builder:
-              (BuildContext context, MenuController controller, Widget? _) =>
-                  _StatusToggle(
-                    open: controller.isOpen,
-                    onPressed: () => controller.isOpen
-                        ? controller.close()
-                        : controller.open(),
-                  ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatusToggle extends StatelessWidget {
-  const _StatusToggle({required this.open, required this.onPressed});
-
-  final bool open;
-  final VoidCallback onPressed;
-
-  static const Duration _motion = Duration(milliseconds: 180);
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = open
-        ? LightColor.brandTextColor
-        : LightColor.secondaryTextColor;
-    return Semantics(
-      button: true,
-      expanded: open,
-      label: open ? StringConstants.hideStatuses : StringConstants.viewStatuses,
-      child: ExcludeSemantics(
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(8),
-          child: ConstrainedBox(
-            // A full-size tap target around a small-looking control.
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    StringConstants.status,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: color,
-                    ),
-                  ),
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: _motion,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: color,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1135,22 +936,19 @@ class _ViewTabs extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOut,
-                height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: selected
-                      ? LightColor.secondaryColor
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
+                  color: selected ? BookingsColors.surface : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  style: OpsHomeStyle.text(
+                    size: OpsHomeStyle.label,
                     color: selected
-                        ? LightColor.onBrandSurface
-                        : LightColor.secondaryTextColor,
+                        ? HomeHeaderColors.ink
+                        : HomeHeaderColors.inkMuted,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ),
@@ -1161,20 +959,19 @@ class _ViewTabs extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: LightColor.dividerColor),
+        color: OpsHomeStyle.track,
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           tab(
             OpsAvailabilityView.day,
             StringConstants.day,
             StringConstants.everyCourtToday,
           ),
-          const SizedBox(width: 3),
           tab(
             OpsAvailabilityView.week,
             StringConstants.week,

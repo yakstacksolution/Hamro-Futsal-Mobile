@@ -19,6 +19,8 @@ class BookingHoldRequest {
     'venue_id': venueId,
     'court_id': courtId,
     'booking_date': bookingDate,
+    // Always a list of this hold's own date: left out, the server reads null.
+    'booking_dates': <String>[bookingDate],
     'start_time': apiHourMinute(startTime),
     'end_time': apiHourMinute(endTime),
   };

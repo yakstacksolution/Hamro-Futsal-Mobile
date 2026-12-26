@@ -25,13 +25,19 @@ TeamModel _team(String id, String name) => TeamModel(
 );
 
 /// Phone, tablet and desktop windows.
-const List<Size> _sizes = <Size>[Size(400, 900), Size(800, 1000), Size(1300, 900)];
+const List<Size> _sizes = <Size>[
+  Size(400, 900),
+  Size(800, 1000),
+  Size(1300, 900),
+];
 
 void main() {
   // The New Team bottom bar once wrapped its button in a plain Center, which
   // filled the whole height a bottom bar is allowed and covered the list.
   for (final Size size in _sizes) {
-    testWidgets('My Teams lists every team at $size', (WidgetTester tester) async {
+    testWidgets('My Teams lists every team at $size', (
+      WidgetTester tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       addTearDown(tester.view.reset);
@@ -58,16 +64,24 @@ void main() {
       );
       await tester.pump();
       tester.takeException();
+      // Last of the sections, which scroll sideways on a phone.
+      await tester.ensureVisible(find.text(StringConstants.myTeams));
       await tester.tap(find.text(StringConstants.myTeams));
       await tester.pumpAndSettle();
 
-      expect(find.byType(OpponentTeamCard, skipOffstage: false), findsNWidgets(3));
+      expect(
+        find.byType(OpponentTeamCard, skipOffstage: false),
+        findsNWidgets(3),
+      );
       // Visible, not merely built behind the bar.
       expect(find.text('Velox FC').hitTestable(), findsOneWidget);
       expect(
-        tester.getSize(find.byType(BottomAppBar).evaluate().isEmpty
-                ? find.text(StringConstants.newTeam).first
-                : find.byType(BottomAppBar))
+        tester
+            .getSize(
+              find.byType(BottomAppBar).evaluate().isEmpty
+                  ? find.text(StringConstants.newTeam).first
+                  : find.byType(BottomAppBar),
+            )
             .height,
         lessThan(120),
       );

@@ -21,9 +21,6 @@ class FetchMyBookingsEvent extends BookingEvent {
     bool force = false,
   }) : this(filter: filter, select: true, force: force, silent: true);
 
-  const FetchMyBookingsEvent.refresh(BookingStatusFilter filter)
-    : this(filter: filter, select: true, force: true, silent: true);
-
   final bool silent;
   final bool loadMore;
   final BookingStatusFilter? filter;
@@ -49,9 +46,6 @@ class FetchFutsalBookingsEvent extends BookingEvent {
     BookingStatusFilter filter, {
     bool force = false,
   }) : this(filter: filter, select: true, force: force, silent: true);
-
-  const FetchFutsalBookingsEvent.refresh(BookingStatusFilter filter)
-    : this(filter: filter, select: true, force: true, silent: true);
 
   final bool silent;
   final bool loadMore;
@@ -80,13 +74,53 @@ class ApplyFutsalBookingsFiltersEvent extends BookingEvent {
   const ApplyFutsalBookingsFiltersEvent({
     required this.dateFilter,
     required this.order,
+    this.venueTypeId,
   });
 
   final BookingDateFilter dateFilter;
   final BookingDateOrder order;
 
+  /// The whole filter is replaced, so null means every venue type.
+  final int? venueTypeId;
+
   @override
-  List<Object?> get props => <Object?>[dateFilter, order];
+  List<Object?> get props => <Object?>[dateFilter, order, venueTypeId];
+}
+
+/// The user asked for the latest, or something new is known to be there: reads
+/// [filter] again and lets every other status of the list be read again too.
+class ReloadBookingsEvent extends BookingEvent {
+  const ReloadBookingsEvent({required this.mine, this.filter});
+
+  final bool mine;
+
+  /// Null for the selected one.
+  final BookingStatusFilter? filter;
+
+  @override
+  List<Object?> get props => <Object?>[mine, filter];
+}
+
+/// What is being looked for in a list; empty when the search is over. The
+/// server is asked only when nothing already here matches.
+class SearchBookingsEvent extends BookingEvent {
+  const SearchBookingsEvent({required this.mine, required this.query});
+
+  final bool mine;
+  final String query;
+
+  @override
+  List<Object?> get props => <Object?>[mine, query];
+}
+
+/// The next page of what the server finds for the search, or the first one.
+class SearchOlderBookingsEvent extends BookingEvent {
+  const SearchOlderBookingsEvent({required this.mine});
+
+  final bool mine;
+
+  @override
+  List<Object?> get props => <Object?>[mine];
 }
 
 class FutsalBookingUpdatedEvent extends BookingEvent {
@@ -96,4 +130,20 @@ class FutsalBookingUpdatedEvent extends BookingEvent {
 
   @override
   List<Object?> get props => <Object?>[booking];
+}
+
+/// The vendor accepts or declines a pending booking from the list.
+class DecideFutsalBookingEvent extends BookingEvent {
+  const DecideFutsalBookingEvent(
+    this.booking, {
+    required this.accept,
+    this.note,
+  });
+
+  final BookingModel booking;
+  final bool accept;
+  final String? note;
+
+  @override
+  List<Object?> get props => <Object?>[booking, accept, note];
 }

@@ -7,14 +7,15 @@ import 'package:hamro_futsal/core/theme/futsal_text.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
-import 'package:hamro_futsal/core/widgets/data_card.dart';
+import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 
 class BookingDetailsSpacing {
   const BookingDetailsSpacing._();
 
-  static const double headerGap = 10;
+  static const double headerGap = 11;
 
-  static const double sectionGap = 22;
+  static const double sectionGap = 24;
 
   static const double rowGap = 10;
 
@@ -25,7 +26,7 @@ class BookingDetailCard extends StatelessWidget {
   const BookingDetailCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(AppDimens.paddingX14),
+    this.padding = const EdgeInsets.all(17),
   });
 
   final Widget child;
@@ -37,9 +38,9 @@ class BookingDetailCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: LightColor.whiteColor,
+        color: BookingsColors.surface,
         borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-        border: Border.all(color: LightColor.dividerColor),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: child,
     );
@@ -54,26 +55,18 @@ class BookingSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
     return Row(
       children: <Widget>[
-        Text(
-          title,
-          style: textTheme.bodyTextSmall?.copyWith(
-            color: LightColor.hintTextColor,
-            fontSize: DataCardDensity.detail.labelSize,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.7,
-          ),
-        ),
-        const SizedBox(width: AppDimens.paddingX10),
-        // A rule running to the edge, as the statement's day headings have:
-        // it separates the sections without another boxed band of colour.
         Expanded(
-          child: Divider(
-            height: 1,
-            thickness: 1,
-            color: LightColor.dividerColor,
+          // The headings of the bookings list.
+          child: Text(
+            title,
+            style: bookingsText(
+              context,
+              size: 15,
+              color: BookingsColors.ink,
+              weight: FontWeight.w700,
+            ),
           ),
         ),
         if (trailing != null) ...<Widget>[
@@ -101,34 +94,33 @@ class BookingDetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.paddingX14,
-        vertical: AppDimens.paddingX12,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          SizedBox(
-            width: kDataCardLabelWidth,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 130),
             child: Text(
               label,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.hintTextColor,
-                fontSize: DataCardDensity.detail.labelSize,
+                color: BookingsColors.muted,
+                fontSize: 13,
                 fontWeight: FontWeight.w500,
                 height: 1.3,
               ),
             ),
           ),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
                 Text(
                   value,
+                  textAlign: TextAlign.end,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.primaryTextColor,
-                    fontSize: DataCardDensity.detail.valueSize,
+                    color: BookingsColors.ink,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     height: 1.3,
                   ),
@@ -137,9 +129,10 @@ class BookingDetailRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle!,
+                    textAlign: TextAlign.end,
                     style: textTheme.bodyTextSmall?.copyWith(
-                      color: LightColor.hintTextColor,
-                      fontSize: DataCardDensity.detail.labelSize,
+                      color: BookingsColors.muted,
+                      fontSize: 13,
                       height: 1.3,
                     ),
                   ),
@@ -175,9 +168,7 @@ class BookingAmountRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
-    final double size = emphasised
-        ? DataCardDensity.detail.titleSize
-        : DataCardDensity.detail.valueSize;
+    final double size = emphasised ? 15 : 14;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -185,9 +176,7 @@ class BookingAmountRow extends StatelessWidget {
           child: Text(
             label,
             style: textTheme.bodyTextSmall?.copyWith(
-              color: emphasised
-                  ? LightColor.primaryTextColor
-                  : LightColor.hintTextColor,
+              color: emphasised ? BookingsColors.ink : BookingsColors.muted,
               fontSize: size,
               fontWeight: labelWeight ?? FontWeight.w500,
               height: 1.3,
@@ -199,7 +188,7 @@ class BookingAmountRow extends StatelessWidget {
           value,
           textAlign: TextAlign.right,
           style: textTheme.bodyTextSmall?.copyWith(
-            color: valueColor ?? LightColor.primaryTextColor,
+            color: valueColor ?? BookingsColors.ink,
             fontSize: size,
             fontWeight: valueWeight,
             height: 1.3,
@@ -239,8 +228,8 @@ class BookingTotalHighlight extends StatelessWidget {
               Text(
                 label,
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.primaryTextColor,
-                  fontSize: DataCardDensity.detail.titleSize,
+                  color: BookingsColors.ink,
+                  fontSize: 15,
                   fontWeight: FontWeight.w700,
                   height: 1.3,
                 ),
@@ -250,8 +239,8 @@ class BookingTotalHighlight extends StatelessWidget {
                 Text(
                   caption!,
                   style: textTheme.bodyTextSmall?.copyWith(
-                    color: LightColor.hintTextColor,
-                    fontSize: DataCardDensity.detail.labelSize,
+                    color: BookingsColors.muted,
+                    fontSize: 13,
                     height: 1.3,
                   ),
                 ),
@@ -264,8 +253,8 @@ class BookingTotalHighlight extends StatelessWidget {
           value,
           textAlign: TextAlign.right,
           style: textTheme.bodyTextSmall?.copyWith(
-            color: color ?? LightColor.primaryTextColor,
-            fontSize: DataCardDensity.detail.titleSize,
+            color: color ?? BookingsColors.ink,
+            fontSize: 15,
             fontWeight: FontWeight.w700,
             height: 1.3,
             fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
@@ -276,6 +265,7 @@ class BookingTotalHighlight extends StatelessWidget {
   }
 }
 
+/// A dot and a word, as the status on the bookings list.
 class BookingStatusPill extends StatelessWidget {
   const BookingStatusPill({
     super.key,
@@ -288,23 +278,25 @@ class BookingStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimens.paddingX8,
-        vertical: 3,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-      ),
-      child: Text(
-        label,
-        style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-          color: color,
-          fontSize: AppDimens.fontBodySubTitle,
-          fontWeight: FontWeight.w700,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Container(
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-      ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: bookingsText(
+            context,
+            size: 13,
+            color: color,
+            weight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -347,7 +339,7 @@ class BookingErrorBanner extends StatelessWidget {
               message,
               style: FutsalTheme.getTextTheme(
                 context,
-              ).bodyTextSmall?.copyWith(color: LightColor.primaryTextColor),
+              ).bodyTextSmall?.copyWith(color: BookingsColors.ink),
             ),
           ),
           TextButton(
@@ -377,7 +369,7 @@ class BookingActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: LightColor.cardColor,
+      color: BookingsColors.surface,
       elevation: 12,
       shadowColor: LightColor.shadowColor,
       child: SafeArea(
@@ -392,7 +384,7 @@ class BookingActionBar extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(
-                color: LightColor.dividerColor.withValues(alpha: 0.8),
+                color: BookingsColors.divider.withValues(alpha: 0.8),
               ),
             ),
           ),
@@ -438,8 +430,8 @@ List<Widget> bookingRowsWithDividers(List<Widget> rows) {
     if (index < rows.length - 1) {
       children.add(
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppDimens.paddingX14),
-          child: Divider(height: 1, color: LightColor.dividerColor),
+          padding: EdgeInsets.symmetric(horizontal: 17),
+          child: Divider(height: 1, color: BookingsColors.divider),
         ),
       );
     }
@@ -457,9 +449,19 @@ String? bookingTypeLabel(String? type) {
     'walk_in' ||
     'walkin' ||
     'offline' => StringConstants.bookingTypeManual,
+    'regular' => StringConstants.bookingTypeRegular,
     'online' || 'app' || 'web' => StringConstants.bookingTypeOnline,
     _ => bookingTitleCase(normalized),
   };
+}
+
+/// "Weekly" and the like, or just "Recurring": the API says "custom" for days
+/// picked by hand, which tells the reader nothing.
+String bookingRecurrenceLabel(BookingModel booking) {
+  final String type = booking.recurrenceType?.trim() ?? '';
+  return type.isEmpty || type.toLowerCase() == 'custom'
+      ? StringConstants.recurring
+      : bookingTitleCase(type);
 }
 
 String bookingCurrency(double value) => Money.npr(value);
@@ -487,12 +489,12 @@ String bookingFormatShortDate(DateTime date) {
 Color bookingPaymentStatusColor(String status) {
   final String normalized = status.trim().toLowerCase();
   if (normalized == 'paid' || normalized == 'completed') {
-    return LightColor.secondaryColor;
+    return BookingsColors.status(BookingStatus.confirmed).$2;
   }
   if (normalized == 'failed' || normalized == 'refunded') {
-    return LightColor.redColor;
+    return BookingsColors.status(BookingStatus.cancelled).$2;
   }
-  return LightColor.warningColor;
+  return BookingsColors.status(BookingStatus.pending).$2;
 }
 
 Color bookingVerificationColor(String status) {
@@ -500,10 +502,10 @@ Color bookingVerificationColor(String status) {
   if (normalized == 'verified' ||
       normalized == 'approved' ||
       normalized == 'accepted') {
-    return LightColor.secondaryColor;
+    return BookingsColors.status(BookingStatus.confirmed).$2;
   }
   if (normalized == 'rejected' || normalized == 'declined') {
-    return LightColor.redColor;
+    return BookingsColors.status(BookingStatus.cancelled).$2;
   }
-  return LightColor.warningColor;
+  return BookingsColors.status(BookingStatus.pending).$2;
 }

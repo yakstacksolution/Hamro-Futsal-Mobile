@@ -11,6 +11,7 @@ import 'package:hamro_futsal/features/bookings/data/model/booking_review_model.d
 import 'package:hamro_futsal/features/bookings/domain/repository/booking_repository.dart';
 import 'package:hamro_futsal/features/bookings/domain/model/paginated_bookings.dart';
 import 'package:hamro_futsal/features/bookings/presentation/pages/booking_details_page.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/booking_list_card.dart';
 
 void main() {
   testWidgets('renders booking and payment values from the API model', (
@@ -66,16 +67,16 @@ void main() {
     expect(find.byKey(const Key('cancel-booking-button')), findsOneWidget);
     expect(find.text('Dhananjay sports'), findsWidgets);
     expect(find.text('Shidartha'), findsWidgets);
-    // The summary opens with the same grid the list card shows.
-    expect(find.text('DATE'), findsOneWidget);
-    expect(find.text('Aug 12, 2026'), findsOneWidget);
-    expect(find.text('TIME'), findsOneWidget);
-    expect(find.text('6:00 PM – 7:00 PM'), findsOneWidget);
-    expect(find.text('REFERENCE'), findsOneWidget);
+    // The page opens with the card of the bookings list.
+    expect(find.byType(BookingListCard), findsOneWidget);
+    expect(find.textContaining('Aug 12, 2026'), findsOneWidget);
+    expect(find.text('6:00 – 7:00 PM'), findsOneWidget);
     expect(find.text('BK-9BSUCLB3'), findsOneWidget);
-    expect(find.text('TYPE'), findsOneWidget);
+    expect(find.text('Type'), findsOneWidget);
     expect(find.text('Online'), findsOneWidget);
     expect(find.text('Weekly'), findsOneWidget);
+    expect(find.text('Jul 01, 2026 – Aug 19, 2026'), findsOneWidget);
+    expect(find.text('Online · Recurring'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Payment summary'),
@@ -85,7 +86,15 @@ void main() {
     expect(find.text('Vendor'), findsOneWidget);
     expect(find.byKey(const Key('chat-venue-button')), findsOneWidget);
     expect(find.text('Discount (FIRSTBOOK)'), findsOneWidget);
-    expect(find.text('NPR 1,080'), findsOneWidget);
+    // The card at the top names the total too, and may still be on screen.
+    final Finder onCard = find.descendant(
+      of: find.byType(BookingListCard),
+      matching: find.text('NPR 1,080'),
+    );
+    expect(
+      find.text('NPR 1,080').evaluate().length - onCard.evaluate().length,
+      1,
+    );
     expect(find.text('Partial'), findsOneWidget);
     expect(find.text('Balance due later'), findsOneWidget);
     // How it was paid: the type, and the payment itself.
@@ -138,6 +147,11 @@ void main() {
     // A manual (walk-in) booking: the customer shows, with no chat button —
     // they have no app account to message.
     expect(booking.isManual, isTrue);
+    await tester.scrollUntilVisible(
+      find.text('9856325355'),
+      260,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('9856325355'), findsOneWidget);
     expect(find.byKey(const Key('chat-customer-button')), findsNothing);
     await tester.scrollUntilVisible(

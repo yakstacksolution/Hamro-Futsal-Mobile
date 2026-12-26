@@ -138,6 +138,7 @@ void main() {
       'venue_id': 1,
       'court_id': 1,
       'booking_date': '2026-09-26',
+      'booking_dates': <String>['2026-09-26'],
       'start_time': '18:00',
       'end_time': '19:00',
     });

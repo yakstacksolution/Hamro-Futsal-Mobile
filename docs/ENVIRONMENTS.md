@@ -21,9 +21,8 @@ Precedence, highest first:
    which is what every CI workflow relies on.
 3. The build mode — debug → staging, release/profile → production.
 
-> **Set `kAppFlavor` back to `null` before pushing.** Left at `production` it
-> overrides the `ENV=staging` in `dev.yml` and `ios_dev.yml`, and your staging
-> builds would ship pointing at the production API.
+> CI ignores `kAppFlavor`: `tool/prepare_app_config.dart` sets it to `null` on the
+> build machine, so each workflow's `ENV` decides whatever was pushed.
 
 `AppEnvironment` (`lib/core/config/app_environment.dart`) turns that into a
 flavor, and `main.dart` loads the matching asset file:
@@ -125,7 +124,7 @@ in the console answers "which server am I on?":
 
 ## CI
 
-Each workflow pins its own environment; nothing is inferred from the branch.
+Each mobile workflow pins its own environment; Windows picks it from the branch.
 
 | Workflow                        | Ships to                     | Defines             |
 | ------------------------------- | ---------------------------- | ------------------- |
@@ -133,6 +132,7 @@ Each workflow pins its own environment; nothing is inferred from the branch.
 | `.github/workflows/production.yml` | Google Play               | `ENV=production`    |
 | `.github/workflows/ios_dev.yml` | TestFlight (staging)         | `ENV=staging`       |
 | `.github/workflows/ios.yml`     | TestFlight (production)      | `ENV=production`    |
+| `.github/workflows/windows.yml` | Installer (artifact/release) | by branch or tag    |
 
 To move a workflow between environments, change that one `--dart-define` in its
 `flutter build` step.
@@ -144,7 +144,7 @@ To move a workflow between environments, change that one `--dart-define` in its
   `API_URL`, `REVERB_HOST`, `REVERB_AUTH_URL`.
 * Every workflow passes `ENV` explicitly, so no shipped build depends on the
   default.
-* `env_staging.env` and `env_production.env` are **committed** and listed as
+* `env_staging.env` and `env_production.env` are git-ignored and listed as
   assets in `pubspec.yaml`. There is no `.env` fallback: if the flavour file is
   missing or a required key is blank, `AppEnvironment.load()` throws
   `EnvLoadException` — debug builds stop at start-up, release builds report it
@@ -166,6 +166,6 @@ To move a workflow between environments, change that one `--dart-define` in its
    be separated, add Android product flavors (`android/app/src/staging/` and
    `src/production/`) and an Xcode configuration-scoped plist, then move the
    files into them.
-3. **Secrets are in git.** Both env files are committed, so anyone with repo
-   access has the production API token. Moving them to CI secrets and writing
-   them at build time is the usual fix.
+3. **Secrets were in git.** Both env files used to be committed; CI now writes
+   them from secrets, but old commits still hold the values. See
+   `SECRET_LEAK_REMEDIATION.md`.

@@ -7,9 +7,10 @@ import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/widgets/custom_text_field.dart';
+import 'package:hamro_futsal/features/auth/domain/otp_request_limit.dart';
 import 'package:hamro_futsal/features/auth/presentation/authentication_bloc/authentication_bloc.dart';
-import 'package:hamro_futsal/features/auth/presentation/otp_verification_screen.dart';
 import 'package:hamro_futsal/features/auth/presentation/widgets/auth_screen_frame.dart';
+import 'package:hamro_futsal/features/auth/presentation/widgets/otp_countdown.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -26,10 +27,24 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   String _email = '';
 
+  /// Runs only while the server refuses to send this email another code.
+  final OtpCountdown _limitCountdown = OtpCountdown();
+
+  @override
+  void dispose() {
+    _limitCountdown.dispose();
+    super.dispose();
+  }
+
+  void _followLimit() => _limitCountdown.followLimit(
+    email: _email,
+    purpose: OtpPurpose.passwordReset,
+  );
+
   bool get _isEmailValid => _emailRegex.hasMatch(_email.trim());
 
   void _submit() {
-    if (!_isEmailValid) return;
+    if (!_isEmailValid || _limitCountdown.value > 0) return;
     context.read<AuthenticationBloc>().add(
       ForgotPasswordEvent(email: _email.trim()),
     );
@@ -45,6 +60,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           previous.forgotPasswordStatus != current.forgotPasswordStatus,
       listener: (BuildContext context, AuthenticationState state) {
         if (state.forgotPasswordStatus == AuthStatus.failure) {
+          _followLimit();
           AppUtils().showSnackBar(
             context,
             MsgType.error,
@@ -72,18 +88,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           );
         }
       },
-      child: _buildForm(isSending: isSending),
+      child: ValueListenableBuilder<int>(
+        valueListenable: _limitCountdown,
+        builder: (BuildContext context, int secondsLeft, _) =>
+            _buildForm(isSending: isSending, secondsLeft: secondsLeft),
+      ),
     );
   }
 
-  Widget _buildForm({required bool isSending}) {
+  Widget _buildForm({required bool isSending, required int secondsLeft}) {
+    final bool isLimited = secondsLeft > 0;
     return AuthScreenFrame(
       isLoading: isSending,
       title: StringConstants.forgotPassword,
       subtitle: StringConstants.enterYourEmailAndWeWillSendYouAnOtpCode,
       headerIcon: Icons.lock_reset_rounded,
-      primaryButtonLabel: StringConstants.sendOtp,
-      primaryButtonEnabled: _isEmailValid && !isSending,
+      primaryButtonLabel: isLimited
+          ? StringConstants.tryAgainInTime(OtpCountdown.clock(secondsLeft))
+          : StringConstants.sendOtp,
+      primaryButtonEnabled: _isEmailValid && !isSending && !isLimited,
       onPrimaryTap: _submit,
       secondaryPrefixText: StringConstants.rememberPassword,
       secondaryActionText: StringConstants.backToSignIn,
@@ -99,6 +122,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             setState(() {
               _email = value;
             });
+            _followLimit();
           },
         ),
         const SizedBox(height: AppDimens.sizeX14),
@@ -121,7 +145,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const SizedBox(width: AppDimens.sizeX8),
               Expanded(
                 child: Text(
-                  StringConstants.weWillSendAVerificationCodeToThisEmail,
+                  isLimited
+                      ? StringConstants.tooManyCodesForThisEmail
+                      : StringConstants.weWillSendAVerificationCodeToThisEmail,
                   style: FutsalTheme.getTextTheme(context).bodyTextSmall
                       ?.copyWith(color: LightColor.secondaryTextColor),
                 ),

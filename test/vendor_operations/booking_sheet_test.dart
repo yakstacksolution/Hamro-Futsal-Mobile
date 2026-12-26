@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hamro_futsal/core/helper/share_preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hamro_futsal/features/vendor_operations/presentation/widgets/ops_booking_panel.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
@@ -59,6 +61,12 @@ Future<void> fillCustomer(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await AppSettings().init(
+      SharedPreferencesWrapper(await SharedPreferences.getInstance()),
+    );
+  });
   setUp(() {
     // Saturday 26 Sep 2026, 10:00 in Kathmandu.
     KathmanduClock.debugSetUtcNow(() => DateTime.utc(2026, 9, 26, 4, 15));
@@ -145,7 +153,7 @@ void main() {
 
     // Half online…
     await tester.tap(find.text('Online'));
-    await tester.tap(find.text('50%'));
+    await tester.tap(find.text('50%').last);
     await tester.pumpAndSettle();
     expect(status(), 'Partly paid · Online');
     expect(find.textContaining('Remaining'), findsOneWidget);

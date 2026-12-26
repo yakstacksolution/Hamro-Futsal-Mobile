@@ -5,6 +5,8 @@ import 'package:hamro_futsal/core/theme/app_colors.dart';
 import 'package:hamro_futsal/core/theme/futsal_theme.dart';
 import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_search_field.dart';
 
 class ExpandableFocusSearchBar extends StatefulWidget {
   final ValueChanged<String>? onChanged;
@@ -30,8 +32,9 @@ class _ExpandableFocusSearchBarState extends State<ExpandableFocusSearchBar>
     with SingleTickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
-  bool _isFocused = false;
-  bool _hasText = false;
+
+  /// The term the venue list is currently searched by.
+  String _applied = '';
 
   late final AnimationController _expandController;
   late final Animation<double> _expandAnimation;
@@ -53,7 +56,6 @@ class _ExpandableFocusSearchBarState extends State<ExpandableFocusSearchBar>
     );
 
     _focusNode.addListener(() {
-      setState(() => _isFocused = _focusNode.hasFocus);
       if (_focusNode.hasFocus) {
         _expandController.forward();
       } else {
@@ -63,7 +65,9 @@ class _ExpandableFocusSearchBarState extends State<ExpandableFocusSearchBar>
 
     _controller.addListener(() {
       final hasText = _controller.text.isNotEmpty;
-      if (hasText != _hasText) setState(() => _hasText = hasText);
+      // Emptying the field ends the search, whether by the clear button or by
+      // deleting the text.
+      if (!hasText && _applied.isNotEmpty) _apply('');
       widget.onChanged?.call(_controller.text);
     });
   }
@@ -74,6 +78,11 @@ class _ExpandableFocusSearchBarState extends State<ExpandableFocusSearchBar>
     _focusNode.dispose();
     _expandController.dispose();
     super.dispose();
+  }
+
+  void _apply(String term) {
+    _applied = term;
+    widget.onSubmitted?.call(term);
   }
 
   void _submit(String raw) {
@@ -88,218 +97,89 @@ class _ExpandableFocusSearchBarState extends State<ExpandableFocusSearchBar>
       }
     }
     _focusNode.unfocus();
-    widget.onSubmitted?.call(term);
+    _apply(term);
   }
 
   void _clear() {
     HapticFeedback.lightImpact();
     _controller.clear();
-    widget.onSubmitted?.call('');
   }
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          height: AppDimens.sizeX50,
-          decoration: BoxDecoration(
-            color: LightColor.cardColor,
-            borderRadius: BorderRadius.circular(
-              _isFocused ? AppDimens.radiusX10 : AppDimens.radiusX10,
-            ),
-            border: Border.all(
-              color: _isFocused
-                  ? LightColor.secondaryColor.withValues(alpha: 0.4)
-                  : LightColor.greyBorderColor,
-              width: _isFocused ? 1 : 0.8,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _isFocused
-                    ? LightColor.secondaryColor.withValues(alpha: 0.1)
-                    : LightColor.shadowColor.withValues(alpha: 0.05),
-                blurRadius: _isFocused
-                    ? AppDimens.radiusX20
-                    : AppDimens.radiusX12,
-                offset: const Offset(0, AppDimens.sizeX4),
-              ),
-            ],
+    // Groups the field with its buttons and recent searches, so that only a tap
+    // outside all of them closes the keyboard.
+    return TextFieldTapRegion(
+      child: Column(
+        children: [
+          HomeSearchField(
+            controller: _controller,
+            focusNode: _focusNode,
+            hintText: StringConstants.whereDoYouWantToPlay,
+            onSubmitted: _submit,
+            onClear: _clear,
+            onFilterTap: widget.onFilterTap,
+            filterCount: widget.filterCount,
           ),
-          child: Row(
-            children: [
-              const SizedBox(width: AppDimens.sizeX16),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                transitionBuilder: (child, animation) {
-                  return ScaleTransition(scale: animation, child: child);
-                },
-                child: Icon(
-                  _isFocused ? Icons.search_rounded : Icons.search_rounded,
-                  key: ValueKey(_isFocused),
-                  color: _isFocused
-                      ? LightColor.secondaryColor
-                      : LightColor.hintTextColor,
-                  size: AppDimens.sizeX22,
-                ),
-              ),
-              const SizedBox(width: AppDimens.sizeX12),
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: _submit,
-                  cursorColor: LightColor.primaryTextColor,
-                  cursorHeight: AppDimens.sizeX20,
-                  cursorWidth: 1.5,
-                  style: FutsalTheme.getTextTheme(context).bodyTextMedium
-                      ?.copyWith(color: LightColor.primaryTextColor),
-                  decoration: InputDecoration(
-                    filled: false,
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.transparent),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.transparent),
-                    ),
-                    disabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.transparent),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.transparent),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.transparent),
-                    ),
-                    hintText: StringConstants.whereDoYouWantToPlay,
 
-                    hintStyle: FutsalTheme.getTextTheme(context).bodyTextMedium
-                        ?.copyWith(
-                          color: LightColor.hintTextColor,
-                          fontWeight: FontWeight.w400,
+          SizeTransition(
+            sizeFactor: _expandAnimation,
+            child: FadeTransition(
+              opacity: _expandAnimation,
+              child: ValueListenableBuilder<List<String>>(
+                valueListenable: _recentStore.searches,
+                builder: (context, recents, _) {
+                  if (recents.isEmpty) return const SizedBox.shrink();
+                  return Container(
+                    margin: const EdgeInsets.only(top: AppDimens.sizeX8),
+                    padding: const EdgeInsets.all(AppDimens.paddingX16),
+                    decoration: BoxDecoration(
+                      color: HomeHeaderColors.surface,
+                      borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: LightColor.shadowOf(0.04),
+                          blurRadius: AppDimens.radiusX6,
+                          offset: const Offset(0, 6),
                         ),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    isDense: true,
-                  ),
-                ),
-              ),
-              if (_hasText)
-                _buildIconButton(
-                  Icons.close_rounded,
-                  onTap: _clear,
-                  color: LightColor.primaryTextColor,
-                  bg: LightColor.greyBorderColor,
-                ),
-              SizedBox(width: AppDimens.sizeX2),
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _buildIconButton(
-                    Icons.tune_rounded,
-                    onTap: widget.onFilterTap,
-                    color: LightColor.inverseTextColor,
-                    isGradient: true,
-                  ),
-                  if (widget.filterCount > 0)
-                    Positioned(
-                      right: -2,
-                      top: -4,
-                      child: Container(
-                        padding: const EdgeInsets.all(AppDimens.sizeX4),
-                        constraints: const BoxConstraints(
-                          minWidth: AppDimens.sizeX16,
-                          minHeight: AppDimens.sizeX16,
-                        ),
-                        decoration: BoxDecoration(
-                          color: LightColor.redColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: LightColor.cardColor,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Text(
-                          '${widget.filterCount}',
-                          textAlign: TextAlign.center,
-                          style: FutsalTheme.getTextTheme(context)
-                              .bodyMiniSubTitle
-                              ?.copyWith(
-                                color: LightColor.inverseTextColor,
-                                fontWeight: FontWeight.w800,
-                                fontSize: AppDimens.sizeX10,
-                                height: 1,
-                              ),
-                        ),
-                      ),
+                      ],
                     ),
-                ],
-              ),
-              SizedBox(width: AppDimens.sizeX8),
-            ],
-          ),
-        ),
-
-        SizeTransition(
-          sizeFactor: _expandAnimation,
-          child: FadeTransition(
-            opacity: _expandAnimation,
-            child: ValueListenableBuilder<List<String>>(
-              valueListenable: _recentStore.searches,
-              builder: (context, recents, _) {
-                if (recents.isEmpty) return const SizedBox.shrink();
-                return Container(
-                  margin: const EdgeInsets.only(top: AppDimens.sizeX8),
-                  padding: const EdgeInsets.all(AppDimens.paddingX16),
-                  decoration: BoxDecoration(
-                    color: LightColor.cardColor,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusX14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: LightColor.shadowOf(0.04),
-                        blurRadius: AppDimens.radiusX6,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            StringConstants.recentSearches,
-                            style: FutsalTheme.getTextTheme(context)
-                                .bodyTextMedium
-                                ?.copyWith(
-                                  color: LightColor.secondaryTextColor,
-                                ),
-                          ),
-                          GestureDetector(
-                            onTap: _recentStore.clear,
-                            child: Text(
-                              StringConstants.clearAll,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              StringConstants.recentSearches,
                               style: FutsalTheme.getTextTheme(context)
-                                  .bodyTextSmall
-                                  ?.copyWith(color: LightColor.redColor),
+                                  .bodyTextMedium
+                                  ?.copyWith(
+                                    color: LightColor.secondaryTextColor,
+                                  ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppDimens.sizeX12),
-                      ...recents.map((s) => _buildRecentItem(s)),
-                    ],
-                  ),
-                );
-              },
+                            GestureDetector(
+                              onTap: _recentStore.clear,
+                              child: Text(
+                                StringConstants.clearAll,
+                                style: FutsalTheme.getTextTheme(context)
+                                    .bodyTextSmall
+                                    ?.copyWith(color: LightColor.redColor),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppDimens.sizeX12),
+                        ...recents.map((s) => _buildRecentItem(s)),
+                      ],
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -339,32 +219,6 @@ class _ExpandableFocusSearchBarState extends State<ExpandableFocusSearchBar>
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIconButton(
-    IconData icon, {
-    VoidCallback? onTap,
-    Color? color,
-    Color bg = LightColor.transparentColor,
-    bool isGradient = false,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: AppDimens.sizeX36,
-        height: AppDimens.sizeX36,
-        margin: const EdgeInsets.only(left: AppDimens.sizeX2),
-        decoration: BoxDecoration(
-          color: LightColor.secondaryColor,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX6),
-        ),
-        child: Icon(
-          icon,
-          color: color ?? context.appColors.iconMuted,
-          size: AppDimens.sizeX20,
         ),
       ),
     );

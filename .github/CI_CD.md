@@ -1,5 +1,25 @@
 # CI/CD
 
+## Windows
+
+`windows.yml` runs on every push (docs-only pushes excepted):
+
+| Push to                | Backend    | Result                                                  |
+| ---------------------- | ---------- | ------------------------------------------------------- |
+| any branch             | staging    | installer `.exe` and portable `.zip` under **Artifacts** |
+| `production`           | production | the same                                                |
+| a tag such as `v1.0.7` | production | the same, also published as a **GitHub Release**        |
+
+Artifacts stay 14 days. The tag must match `version:` in `pubspec.yaml`.
+The installer is not code-signed, so Windows SmartScreen warns on first run.
+
+Secrets: `ENV_STAGING_BASE64`, and `ENV_PRODUCTION_BASE64` for production.
+Whatever is in an env file is inside the built app, for anyone who downloads it.
+
+`ci.yml` analyzes and tests other branches with placeholder config, no secrets.
+
+## Mobile
+
 Two long-lived deployment branches drive four workflows:
 
 | Branch       | Workflow                  | Platform | Destination                 |
@@ -16,6 +36,17 @@ Bump `version:` in `pubspec.yaml` before merging into `production` — Google Pl
 rejects an AAB whose build number it has already seen.
 
 ## Required repository secrets
+
+The env files and `lib/firebase_options.dart` are git-ignored;
+`tool/prepare_app_config.dart` writes them from these:
+
+| Secret                         | Contents                               | Needed by                          |
+| ------------------------------ | -------------------------------------- | ---------------------------------- |
+| `ENV_STAGING_BASE64`           | `base64 -i env_staging.env`            | Windows, `dev.yml`, `ios_dev.yml`  |
+| `ENV_PRODUCTION_BASE64`        | `base64 -i env_production.env`         | Windows, `production.yml`, `ios.yml` |
+| `FIREBASE_OPTIONS_DART_BASE64` | `base64 -i lib/firebase_options.dart`  | Android and iOS                    |
+
+Update the secret whenever the local file changes.
 
 Android production:
 

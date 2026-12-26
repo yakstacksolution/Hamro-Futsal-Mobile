@@ -2,6 +2,7 @@ import 'package:dio/dio.dart' show ResponseType;
 import 'package:hamro_futsal/core/api/api_client/api_constants.dart';
 import 'package:hamro_futsal/core/api/api_client/booking_type_payload.dart';
 import 'package:hamro_futsal/core/api/api_client/result.dart';
+import 'package:hamro_futsal/core/helper/bookings_changed_signal.dart';
 import 'package:hamro_futsal/core/helper/share_preferences.dart';
 import 'package:hamro_futsal/core/api/api_client/api_call_wrapper.dart';
 import 'package:hamro_futsal/core/utils/app_utils.dart';
@@ -178,6 +179,15 @@ class ApiClient {
     return _get(url: '$_baseUrl/feedback/$feedbackId');
   }
 
+  Future<Result> getVenueTypes() {
+    return _get(url: '$_baseUrl/venue-types');
+  }
+
+  /// Only the types of the signed-in vendor's own venues.
+  Future<Result> getMyVenueTypes() {
+    return _get(url: '$_baseUrl/auth/my-venue-types');
+  }
+
   Future<Result> getMatchFormats() {
     return _get(url: '$_baseUrl/match-formate');
   }
@@ -229,10 +239,18 @@ class ApiClient {
     return _get(url: '$_baseUrl/auth/expenses', query: query);
   }
 
-  Future<Result> getProducts({required int venueId, int perPage = 15}) {
+  Future<Result> getProducts({
+    required int venueId,
+    int perPage = 15,
+    int page = 1,
+  }) {
     return _get(
       url: '$_baseUrl/products',
-      query: <String, dynamic>{'venue_id': venueId, 'per_page': perPage},
+      query: <String, dynamic>{
+        'venue_id': venueId,
+        'per_page': perPage,
+        if (page > 1) 'page': page,
+      },
     );
   }
 
@@ -251,18 +269,14 @@ class ApiClient {
     return _delete(url: '$_baseUrl/products/$productId');
   }
 
-  // Products available for sale at a given venue — used to add products to a
-  // confirmed/completed booking as a cart.
-  Future<Result> getVenueProducts({required int venueId}) {
-    return _get(url: '$_baseUrl/venues/$venueId/products');
-  }
-
   // Submits the selected products (cart) against a booking.
   Future<Result> addBookingProducts({
     required int bookingId,
     required Map<String, dynamic> data,
   }) {
-    return _post(url: '$_baseUrl/bookings/$bookingId/extra-items', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/bookings/$bookingId/extra-items', data: data),
+    );
   }
 
   // Marks a confirmed booking as completed.
@@ -286,14 +300,18 @@ class ApiClient {
       if (extraItems != null && extraItems.isNotEmpty)
         'extra_items': extraItems,
     };
-    return _post(url: '$_baseUrl/bookings/$bookingId/complete', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/bookings/$bookingId/complete', data: data),
+    );
   }
 
   Future<Result> collectBookingDue({
     required int bookingId,
     required Map<String, dynamic> data,
   }) {
-    return _post(url: '$_baseUrl/bookings/$bookingId/collect-due', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/bookings/$bookingId/collect-due', data: data),
+    );
   }
 
   // Vendor service plans, paid per venue (Services screen).
@@ -596,11 +614,13 @@ class ApiClient {
   }
 
   Future<Result> createBooking({required dynamic data}) {
-    return _post(url: '$_baseUrl/bookings', data: data);
+    return _changesBookings(_post(url: '$_baseUrl/bookings', data: data));
   }
 
   Future<Result> createManualBooking({required Map<String, dynamic> data}) {
-    return _post(url: '$_baseUrl/futsal-bookings/manual', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/futsal-bookings/manual', data: data),
+    );
   }
 
   Future<Result> getRecurringAvailability({required dynamic data}) {
@@ -792,7 +812,7 @@ class ApiClient {
   }
 
   Future<Result> cancelBooking({required int bookingId}) {
-    return _delete(url: '$_baseUrl/bookings/$bookingId');
+    return _changesBookings(_delete(url: '$_baseUrl/bookings/$bookingId'));
   }
 
   Future<Result> getBookingCancelBoundary({required int bookingId}) {
@@ -807,7 +827,9 @@ class ApiClient {
     required int bookingId,
     required Map<String, dynamic> data,
   }) {
-    return _post(url: '$_baseUrl/bookings/$bookingId/review', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/bookings/$bookingId/review', data: data),
+    );
   }
 
   // ── Payment proof verification ──
@@ -817,9 +839,11 @@ class ApiClient {
     required int paymentId,
     required Map<String, dynamic> data,
   }) {
-    return _patch(
-      url: '$_baseUrl/bookings/$bookingId/payments/$paymentId/verify',
-      data: data,
+    return _changesBookings(
+      _patch(
+        url: '$_baseUrl/bookings/$bookingId/payments/$paymentId/verify',
+        data: data,
+      ),
     );
   }
 
@@ -828,9 +852,11 @@ class ApiClient {
     required int paymentId,
     required Map<String, dynamic> data,
   }) {
-    return _patch(
-      url: '$_baseUrl/bookings/$bookingId/payments/$paymentId/reject',
-      data: data,
+    return _changesBookings(
+      _patch(
+        url: '$_baseUrl/bookings/$bookingId/payments/$paymentId/reject',
+        data: data,
+      ),
     );
   }
 
@@ -840,14 +866,18 @@ class ApiClient {
     required int bookingId,
     required Map<String, dynamic> data,
   }) {
-    return _post(url: '$_baseUrl/bookings/$bookingId/accept', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/bookings/$bookingId/accept', data: data),
+    );
   }
 
   Future<Result> rejectBooking({
     required int bookingId,
     required Map<String, dynamic> data,
   }) {
-    return _post(url: '$_baseUrl/bookings/$bookingId/reject', data: data);
+    return _changesBookings(
+      _post(url: '$_baseUrl/bookings/$bookingId/reject', data: data),
+    );
   }
 
   // ── Opponent-match teams ──
@@ -1058,6 +1088,10 @@ class ApiClient {
     return _delete(url: '$_baseUrl/auth/opponent-requests/$requestId');
   }
 
+  /// For every request that makes or changes a booking.
+  Future<Result> _changesBookings(Future<Result> request) =>
+      BookingsChangedSignal.instance.after(request);
+
   Future<Result> _get({
     required String url,
     Map<String, dynamic>? query,
@@ -1070,7 +1104,7 @@ class ApiClient {
       method: HttpVerb.get,
       query: query,
       data: data,
-      responseType: responseType, 
+      responseType: responseType,
     );
   }
 

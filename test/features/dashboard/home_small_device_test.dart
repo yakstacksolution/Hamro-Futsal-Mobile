@@ -5,6 +5,7 @@ import 'package:hamro_futsal/core/helper/share_preferences.dart';
 import 'package:hamro_futsal/core/utils/text_scaling.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/page/dashboard_screen.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/page/futsal_home_page.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/dashboard_layout.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/loading/home_body_loading.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/search_bar_widget.dart';
 import 'package:hamro_futsal/features/public/data/model/public_venue_model.dart';
@@ -51,9 +52,9 @@ Future<void> _pumpHome(
           );
           if (userTextScale != null) {
             wrapped = MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(userTextScale),
-              ),
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(userTextScale)),
               child: wrapped,
             );
           }
@@ -123,6 +124,94 @@ void main() {
     });
   });
 
+  group('Two-column home feed', () {
+    for (final (String label, Size size, double? scale)
+        in <(String, Size, double?)>[
+          ('320pt', _tiny, null),
+          ('320pt, largest text', _tiny, 2),
+          ('360pt', _small, null),
+          ('360pt, largest text', _small, 2),
+          ('411pt', Size(411, 891), null),
+        ]) {
+      testWidgets('$label shows two cards per row without overflow', (
+        WidgetTester tester,
+      ) async {
+        await _pumpHome(
+          tester,
+          size,
+          Builder(
+            builder: (BuildContext context) => GridView.builder(
+              itemCount: 4,
+              gridDelegate: phoneVenueGridDelegate(context, size.width - 40),
+              itemBuilder: (_, _) => const VenueGridCard(venue: _venue),
+            ),
+          ),
+          userTextScale: scale,
+        );
+
+        expect(tester.takeException(), isNull);
+        final Finder cards = find.byType(VenueGridCard);
+        final Rect first = tester.getRect(cards.at(0));
+        final Rect second = tester.getRect(cards.at(1));
+        expect(second.top, first.top);
+        expect(second.left, greaterThan(first.right));
+        expect(second.right, lessThanOrEqualTo(size.width - 20 + 0.01));
+
+        // The whole price is painted inside its card.
+        final Rect price = tester.getRect(find.textContaining('1500').first);
+        expect(price.right, lessThanOrEqualTo(first.right));
+        expect(price.bottom, lessThanOrEqualTo(first.bottom));
+      });
+
+      testWidgets('$label skeleton lays out without overflow', (
+        WidgetTester tester,
+      ) async {
+        await _pumpHome(
+          tester,
+          size,
+          const HomeBodyLoading(phoneGrid: true),
+          userTextScale: scale,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(GridView), findsOneWidget);
+      });
+    }
+  });
+
+  testWidgets('a venue without photo or price still fills its card', (
+    WidgetTester tester,
+  ) async {
+    await _pumpHome(
+      tester,
+      _small,
+      Builder(
+        builder: (BuildContext context) => GridView.builder(
+          itemCount: 1,
+          gridDelegate: phoneVenueGridDelegate(context, _small.width - 40),
+          itemBuilder: (_, _) => const VenueGridCard(
+            venue: PublicListingVenueModel(id: 2, name: 'Goal Zone'),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(Icons.stadium_outlined), findsOneWidget);
+    // The cover runs edge to edge: no gap at the top or sides.
+    final Rect card = tester.getRect(find.byType(VenueGridCard));
+    final Rect cover = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(VenueGridCard),
+            matching: find.byType(ClipRRect),
+          )
+          .first,
+    );
+    expect(cover.topLeft, card.topLeft);
+    expect(cover.right, card.right);
+    expect(find.text('Rs. --'), findsOneWidget);
+  });
+
   group('Home feed on a small device', () {
     for (final (String label, Size size) in <(String, Size)>[
       ('320pt', _tiny),
@@ -135,7 +224,9 @@ void main() {
           tester,
           size,
           ListView(
-            children: const <Widget>[CourtCard(publicListingVenueModel: _venue)],
+            children: const <Widget>[
+              CourtCard(publicListingVenueModel: _venue),
+            ],
           ),
         );
 
@@ -156,7 +247,9 @@ void main() {
           tester,
           size,
           ListView(
-            children: const <Widget>[CourtCard(publicListingVenueModel: _venue)],
+            children: const <Widget>[
+              CourtCard(publicListingVenueModel: _venue),
+            ],
           ),
           userTextScale: 2,
         );

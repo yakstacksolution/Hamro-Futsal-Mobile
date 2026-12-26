@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hamro_futsal/features/vendor_operations/domain/ops_models.dart';
 import 'package:hamro_futsal/core/helper/exception_helper.dart';
 import 'package:hamro_futsal/core/api/api_client/result.dart';
 import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
@@ -22,6 +23,20 @@ class _NoBookings implements BookingRepository {
   dynamic noSuchMethod(Invocation invocation) =>
       throw StateError('Unexpected bookings call: ${invocation.memberName}');
 }
+
+List<String> daysOf(String start) {
+  final DateTime first = DateTime.parse(start);
+  return <String>[
+    for (int i = 0; i < 7; i++)
+      'private-vendor.4.booking.'
+          '${isoDate(DateTime(first.year, first.month, first.day + i))}',
+  ];
+}
+
+String weekOf(DateTime sunday, int venueId, int courtId) =>
+    'private-vendor.start_date.${isoDate(sunday)}.end_date.'
+    '${isoDate(DateTime(sunday.year, sunday.month, sunday.day + 6))}'
+    '.venue-id.$venueId.court-id.$courtId';
 
 /// Records every `GET /court-availability-slots` and answers with the staging
 /// `type=day` sample for the asked date.
@@ -43,13 +58,25 @@ class _Remote implements VendorOpsRemoteDataSource {
       'end_date': endDate,
       'type': type,
     });
-    return Result<dynamic, dynamic>.success(
-      jsonDecode(
-        File(
-          'test/vendor_operations/fixtures/court_availability_slots_day.json',
-        ).readAsStringSync().replaceAll('2026-09-28', startDate),
-      ),
-    );
+    final Map<String, dynamic> body =
+        jsonDecode(
+              File(
+                'test/vendor_operations/fixtures/court_availability_slots_day.json',
+              ).readAsStringSync().replaceAll('2026-09-28', startDate),
+            )
+            as Map<String, dynamic>;
+    if (type == 'week') {
+      // As staging answers: a channel a date, and one for its own week.
+      final DateTime start = DateTime.parse(startDate);
+      (body['data'] as Map<String, dynamic>)
+        ..['socket_channels'] = daysOf(startDate)
+        ..['week_socket_channel'] = weekOf(
+          DateTime(start.year, start.month, start.day - start.weekday % 7),
+          venueId!,
+          courtId!,
+        );
+    }
+    return Result<dynamic, dynamic>.success(body);
   }
 }
 
@@ -64,6 +91,7 @@ void main() {
   test('the Day board is one request for every venue and court', () async {
     final _Remote remote = _Remote();
     final VendorOpsBloc bloc = VendorOpsBloc(
+      weekStartMode: OpsWeekStart.sunday,
       repository: VendorOpsRepository(
         bookingRepository: _NoBookings(),
         remoteDataSource: remote,
@@ -113,6 +141,7 @@ void main() {
     final _Remote remote = _Remote();
     final _Socket socket = _Socket();
     final VendorOpsBloc bloc = VendorOpsBloc(
+      weekStartMode: OpsWeekStart.sunday,
       repository: VendorOpsRepository(
         bookingRepository: _EmptyWeekBookings(),
         remoteDataSource: remote,
@@ -122,7 +151,9 @@ void main() {
     await pumpEventQueue();
 
     // Day board: the date's channel.
-    expect(socket.watched.last, <String>['private-vendor.booking.2026-09-28']);
+    expect(socket.watched.last, <String>[
+      'private-vendor.4.booking.2026-09-28',
+    ]);
     // The day, and the Week table's week prefetched behind it.
     expect(remote.calls, hasLength(2));
 
@@ -140,26 +171,34 @@ void main() {
     // Another date: its own channel.
     bloc.add(VendorOpsDateChanged(DateTime(2026, 9, 29)));
     await pumpEventQueue();
-    expect(socket.watched.last, <String>['private-vendor.booking.2026-09-29']);
+    expect(socket.watched.last, <String>[
+      'private-vendor.4.booking.2026-09-29',
+    ]);
 
     // Week table: the shown court's week, Sunday to Saturday.
     bloc.add(const VendorOpsViewChanged(OpsAvailabilityView.week));
     await pumpEventQueue();
     expect(socket.watched.last, <String>[
+      ...daysOf('2026-09-27'),
       'private-vendor.start_date.2026-09-27.end_date.2026-10-03'
           '.venue-id.1.court-id.6',
     ]);
 
+    final int joins = socket.watched.length;
     // Another court, then the next week: each its own channel.
     bloc.add(const VendorOpsWeekCourtChanged(14));
     await pumpEventQueue();
     expect(socket.watched.last, <String>[
+      ...daysOf('2026-09-27'),
       'private-vendor.start_date.2026-09-27.end_date.2026-10-03'
           '.venue-id.2.court-id.14',
     ]);
+    // Straight over, without leaving the days they share.
+    expect(socket.watched, hasLength(joins + 1));
     bloc.add(VendorOpsDateChanged(DateTime(2026, 10, 6)));
     await pumpEventQueue();
     expect(socket.watched.last, <String>[
+      ...daysOf('2026-10-04'),
       'private-vendor.start_date.2026-10-04.end_date.2026-10-10'
           '.venue-id.2.court-id.14',
     ]);
@@ -177,15 +216,40 @@ void main() {
     // Back to the Day board: the date's channel again.
     bloc.add(const VendorOpsViewChanged(OpsAvailabilityView.day));
     await pumpEventQueue();
-    expect(socket.watched.last, <String>['private-vendor.booking.2026-10-06']);
+    expect(socket.watched.last, <String>[
+      'private-vendor.4.booking.2026-10-06',
+    ]);
 
     await bloc.close();
     expect(socket.disposed, isTrue);
   });
 
+  test('a week from today watches the channels the server names', () async {
+    final _Socket socket = _Socket();
+    final VendorOpsBloc bloc =
+        VendorOpsBloc(
+            repository: VendorOpsRepository(
+              bookingRepository: _EmptyWeekBookings(),
+              remoteDataSource: _Remote(),
+            ),
+            socket: socket,
+          )
+          ..add(const VendorOpsStarted())
+          ..add(const VendorOpsViewChanged(OpsAvailabilityView.week));
+    await pumpEventQueue();
+    // Monday to Sunday is shown; the server's week began the day before.
+    expect(socket.watched.last, <String>[
+      ...daysOf('2026-09-28'),
+      'private-vendor.start_date.2026-09-27.end_date.2026-10-03'
+          '.venue-id.1.court-id.6',
+    ]);
+    await bloc.close();
+  });
+
   test('the Week table always has a court selected', () async {
     final _Remote remote = _Remote();
     final VendorOpsBloc bloc = VendorOpsBloc(
+      weekStartMode: OpsWeekStart.sunday,
       repository: VendorOpsRepository(
         bookingRepository: _EmptyWeekBookings(),
         remoteDataSource: remote,

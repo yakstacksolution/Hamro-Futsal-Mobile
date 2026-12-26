@@ -27,7 +27,9 @@ class AppMessageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = FutsalTheme.getTextTheme(context);
     return Center(
-      child: Padding(
+      // The keyboard can leave less height than this needs.
+      child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(AppDimens.paddingX32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

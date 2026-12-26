@@ -18,6 +18,7 @@ import 'package:hamro_futsal/core/utils/image_constants.dart';
 import 'package:hamro_futsal/core/widgets/loading_widget.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/page/dashboard_screen.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/dashboard_layout.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/loading/home_body_loading.dart';
 import 'package:hamro_futsal/features/dashboard/presentation/widgets/venue_status_widget.dart';
 import 'package:hamro_futsal/features/public/data/model/public_venue_model.dart';
@@ -26,6 +27,7 @@ import 'package:hamro_futsal/features/public/domain/usecase/get_public_venues_us
 import 'package:hamro_futsal/features/public/presentation/bloc/category_filter/category_filter_bloc.dart';
 import 'package:hamro_futsal/features/public/presentation/bloc/public_venue/public_venue_bloc.dart';
 import 'package:hamro_futsal/features/profile/presentation/profile_bloc/profile_bloc.dart';
+import 'package:hamro_futsal/features/public/presentation/bloc/venue_types/venue_types_cubit.dart';
 import 'package:hamro_futsal/features/public/presentation/models/venue_filter.dart';
 import 'package:hamro_futsal/core/helper/wishlist_store.dart';
 import 'package:hamro_futsal/features/wishlist/domain/usecase/toggle_wishlist_use_case.dart';
@@ -125,6 +127,11 @@ class _CourtsListScreenState extends State<CourtsListScreen>
   void didUpdateWidget(covariant CourtsListScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.filter != widget.filter) {
+      // New results start from the top, not from where the old ones were left.
+      if (_scrollController.hasClients &&
+          !widget.filter.isSameSearchAs(oldWidget.filter)) {
+        _scrollController.jumpTo(0);
+      }
       _publicVenueBloc.add(FetchPublicVenuesEvent(filter: widget.filter));
     }
   }
@@ -176,6 +183,7 @@ class _CourtsListScreenState extends State<CourtsListScreen>
     );
     if (!mounted) return;
     context.read<CategoryFilterBloc>().add(const FetchCategoryFilterEvent());
+    context.read<VenueTypesCubit>().load();
   }
 
   static const Duration _refreshTimeout = Duration(seconds: 20);
@@ -217,7 +225,7 @@ class _CourtsListScreenState extends State<CourtsListScreen>
                 MediaQuery.sizeOf(context).width - (horizontal * 2);
 
             return showSkeleton
-                ? HomeBodyLoading(topPadding: widget.topInset)
+                ? HomeBodyLoading(topPadding: widget.topInset, phoneGrid: true)
                 : Padding(
                     padding: EdgeInsets.symmetric(horizontal: horizontal),
                     child: RefreshIndicator(
@@ -279,6 +287,9 @@ class _CourtsListScreenState extends State<CourtsListScreen>
     }
 
     if (venues.isEmpty) {
+      final bool isFiltered =
+          widget.filter.activeCount > 0 ||
+          (widget.filter.search ?? '').isNotEmpty;
       return <Widget>[
         SliverFillRemaining(
           hasScrollBody: false,
@@ -287,9 +298,15 @@ class _CourtsListScreenState extends State<CourtsListScreen>
             child: Padding(
               padding: const EdgeInsets.only(top: AppDimens.sizeX80),
               child: _VenueMessageView(
-                icon: Icons.stadium_outlined,
-                title: StringConstants.noVenuesFound,
-                message: StringConstants.thereAreNoFutsalVenuesToShowRightNow,
+                icon: isFiltered
+                    ? Icons.filter_alt_off_rounded
+                    : Icons.stadium_outlined,
+                title: isFiltered
+                    ? StringConstants.noMatchingVenues
+                    : StringConstants.noVenuesFound,
+                message: isFiltered
+                    ? StringConstants.tryAdjustingOrClearingYourFilters
+                    : StringConstants.thereAreNoFutsalVenuesToShowRightNow,
               ),
             ),
           ),
@@ -324,7 +341,7 @@ class _CourtsListScreenState extends State<CourtsListScreen>
       ];
     }
 
-    // One column on phone (unchanged), a grid from tablet up.
+    // Two compact cards per row on phones, full cards in a grid from tablet up.
     //
     // Rows deliberately have no per-item entry animation: a staggered
     // Transform+Opacity per row repainted every frame (with a saveLayer per
@@ -342,14 +359,14 @@ class _CourtsListScreenState extends State<CourtsListScreen>
       SliverPadding(
         padding: const EdgeInsets.only(bottom: AppDimens.sizeX20),
         sliver: columns == 1
-            ? SliverList.builder(
+            ? SliverGrid.builder(
                 itemCount: filtered.length,
+                gridDelegate: phoneVenueGridDelegate(context, availableWidth),
                 itemBuilder: (BuildContext context, int index) {
                   final PublicListingVenueModel venue = filtered[index];
-                  return Padding(
+                  return VenueGridCard(
                     key: ValueKey<Object>(venue.id ?? index),
-                    padding: const EdgeInsets.only(bottom: AppDimens.sizeX20),
-                    child: CourtCard(publicListingVenueModel: venue),
+                    venue: venue,
                   );
                 },
               )
@@ -528,6 +545,294 @@ class _VenueMessageView extends StatelessWidget {
   }
 }
 
+Future<void> _toggleVenueWishlist(
+  BuildContext context,
+  PublicListingVenueModel venue,
+) async {
+  final int? venueId = venue.id;
+  if (venueId == null) return;
+  HapticFeedback.selectionClick();
+  final String? error = await ToggleWishlistUseCase(PublicRepositoryImpl())(
+    venueId,
+  );
+  if (error != null && context.mounted) {
+    AppUtils().showSnackBar(context, MsgType.error, error);
+  }
+}
+
+/// Compact venue card for the phone's two-column home feed.
+///
+/// Only the open status and the wishlist heart sit on the photo; everything
+/// else reads top to bottom below it: name, where, price. Fills its grid cell.
+class VenueGridCard extends StatefulWidget {
+  const VenueGridCard({super.key, required this.venue});
+
+  final PublicListingVenueModel venue;
+
+  @override
+  State<VenueGridCard> createState() => _VenueGridCardState();
+}
+
+class _VenueGridCardState extends State<VenueGridCard> {
+  static const double _radius = AppDimens.radiusX14;
+
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final PublicListingVenueModel venue = widget.venue;
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _isPressed = true),
+        onTapCancel: () => setState(() => _isPressed = false),
+        onTapUp: (_) {
+          setState(() => _isPressed = false);
+          HapticFeedback.selectionClick();
+          context.pushNamed(AppRouterParams.courtDetails.name, extra: venue);
+        },
+        child: AnimatedScale(
+          scale: _isPressed ? 0.97 : 1,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutCubic,
+          child: Container(
+            decoration: BoxDecoration(
+              color: HomeHeaderColors.surface,
+              borderRadius: BorderRadius.circular(_radius),
+            ),
+            // Drawn over the content: as part of [decoration] the outline would
+            // inset the photo and leave a sliver of card around it.
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_radius),
+              border: Border.all(color: HomeHeaderColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(child: _cover(venue)),
+                Padding(
+                  padding: const EdgeInsets.all(AppDimens.sizeX10),
+                  child: _details(context, venue),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cover(PublicListingVenueModel venue) {
+    const double inset = AppDimens.sizeX8;
+    const double heartSize = AppDimens.sizeX30;
+
+    return ClipRRect(
+      // Edge to edge, following the card's own top corners.
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(_radius)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          if ((venue.featureImage ?? '').trim().isEmpty)
+            const _NoVenuePhoto()
+          else
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) =>
+                  CustomImageView(
+                    url: venue.featureImage,
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: double.infinity,
+                    cacheWidth: constraints.maxWidth,
+                  ),
+            ),
+          PositionedDirectional(
+            top: inset,
+            start: inset,
+            // Stops short of the heart.
+            end: inset * 2 + heartSize,
+            // As tall as the heart, so the two are centred on one line.
+            height: heartSize,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _OpenStatusPill(isOpen: venue.isOpen ?? false),
+            ),
+          ),
+          PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: _WishlistButton(
+              venueId: venue.id,
+              size: heartSize,
+              radius: heartSize / 2,
+              hitPadding: inset,
+              onTap: () => _toggleVenueWishlist(context, venue),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _details(BuildContext context, PublicListingVenueModel venue) {
+    final FutsalTextTheme textTheme = FutsalTheme.getTextTheme(context);
+    final String? distance = _DistanceLabel._formatHomeDistanceKm(
+      venue.distanceKm,
+    );
+    final String address = venue.address?.trim() ?? '';
+    final TextStyle? muted = textTheme.bodyTextSmall?.copyWith(
+      color: HomeHeaderColors.hint,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Flexible(
+              child: Text(
+                venue.name ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyTextMedium?.copyWith(
+                  color: HomeHeaderColors.ink,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (venue.isVerified) ...<Widget>[
+              const SizedBox(width: AppDimens.sizeX4),
+              const _VerifiedBadge(wide: false),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppDimens.sizeX4),
+        Row(
+          children: <Widget>[
+            Icon(
+              Icons.location_on_outlined,
+              size: AppDimens.sizeX14,
+              color: HomeHeaderColors.hint,
+            ),
+            const SizedBox(width: AppDimens.sizeX2),
+            Expanded(
+              // Distance first: when the line is cut, it is the address that
+              // gives way.
+              child: Text(
+                <String>[
+                  ?distance,
+                  if (address.isNotEmpty) address,
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: muted,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppDimens.sizeX8),
+        // Shrinks rather than ellipsizes: the price must always be readable.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text.rich(
+            venue.price == null
+                ? TextSpan(
+                    text: StringConstants.rsPriceUnavailable,
+                    style: textTheme.bodyTextLarge?.copyWith(
+                      color: HomeHeaderColors.hint,
+                    ),
+                  )
+                : TextSpan(
+                    children: <InlineSpan>[
+                      TextSpan(
+                        text: StringConstants.rsDotAmount(
+                          venue.price!.toStringAsFixed(0),
+                        ),
+                        style: textTheme.bodyTextLarge?.copyWith(
+                          color: LightColor.brandTextColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' ${StringConstants.perHourSuffix}',
+                        style: muted,
+                      ),
+                    ],
+                  ),
+            maxLines: 1,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Stands in for the cover of a venue that has not uploaded a photo.
+class _NoVenuePhoto extends StatelessWidget {
+  const _NoVenuePhoto();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: LightColor.skeletonBaseColor,
+      child: Icon(
+        Icons.stadium_outlined,
+        size: AppDimens.sizeX36,
+        color: LightColor.secondaryTextColor.withValues(alpha: 0.45),
+      ),
+    );
+  }
+}
+
+/// Open/closed label on a venue photo. The dot carries the colour and the text
+/// stays neutral, so it reads over any photo without shouting.
+class _OpenStatusPill extends StatelessWidget {
+  const _OpenStatusPill({required this.isOpen});
+
+  final bool isOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimens.paddingX6,
+        vertical: AppDimens.paddingX4,
+      ),
+      decoration: BoxDecoration(
+        color: LightColor.elevatedCardColor.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(AppDimens.sizeX30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(
+              color: isOpen ? LightColor.successColor : LightColor.redColor,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: AppDimens.sizeX4),
+          Flexible(
+            child: Text(
+              isOpen ? StringConstants.openNow : StringConstants.closedNow,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FutsalTheme.getTextTheme(context).bodySubTitle?.copyWith(
+                fontSize: 9,
+                color: LightColor.primaryTextColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class CourtCard extends StatefulWidget {
   final PublicListingVenueModel publicListingVenueModel;
 
@@ -549,17 +854,8 @@ class _CourtCardState extends State<CourtCard> {
 
   bool get _wide => context.isTabletOrWider;
 
-  Future<void> _toggleWishlist() async {
-    final int? venueId = widget.publicListingVenueModel.id;
-    if (venueId == null) return;
-    HapticFeedback.selectionClick();
-    final String? error = await ToggleWishlistUseCase(PublicRepositoryImpl())(
-      venueId,
-    );
-    if (error != null && mounted) {
-      AppUtils().showSnackBar(context, MsgType.error, error);
-    }
-  }
+  Future<void> _toggleWishlist() =>
+      _toggleVenueWishlist(context, widget.publicListingVenueModel);
 
   Widget _cover() {
     // Only the decode *width* is hinted: passing both width and height makes the
@@ -807,7 +1103,7 @@ class _VerifiedBadge extends StatelessWidget {
       child: Icon(
         Icons.verified_rounded,
         size: wide ? AppDimens.sizeX18 : AppDimens.sizeX16,
-        color: LightColor.secondaryColor,
+        color: LightColor.brandTextColor,
         semanticLabel: StringConstants.verifiedVenue,
       ),
     );
@@ -815,10 +1111,21 @@ class _VerifiedBadge extends StatelessWidget {
 }
 
 class _WishlistButton extends StatelessWidget {
-  const _WishlistButton({required this.venueId, required this.onTap});
+  const _WishlistButton({
+    required this.venueId,
+    required this.onTap,
+    this.size = AppDimens.sizeX36,
+    this.radius = AppDimens.radiusX12,
+    this.hitPadding = 0,
+  });
 
   final int? venueId;
   final VoidCallback onTap;
+  final double size;
+  final double radius;
+
+  /// Invisible tappable margin, for when the chip itself is small.
+  final double hitPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -828,18 +1135,20 @@ class _WishlistButton extends StatelessWidget {
         final bool saved = venueId != null && ids.contains(venueId);
         return GestureDetector(
           onTap: onTap,
+          behavior: HitTestBehavior.opaque,
           // A solid translucent chip rather than a BackdropFilter: the blur
           // forced a saveLayer for every card on screen, which is expensive on
           // every scroll frame for no visible gain here.
           child: Container(
-            height: AppDimens.sizeX36,
-            width: AppDimens.sizeX36,
+            height: size,
+            width: size,
+            margin: EdgeInsets.all(hitPadding),
             decoration: BoxDecoration(
               // The chip follows the card surface rather than being pinned to
               // white: a white chip forced the heart to stay dark, and the
               // unsaved grey then vanished against it in dark mode.
               color: LightColor.elevatedCardColor.withValues(alpha: 0.92),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(radius),
               border: Border.all(
                 color: LightColor.elevatedCardColor.withValues(alpha: 0.6),
               ),
@@ -849,7 +1158,7 @@ class _WishlistButton extends StatelessWidget {
               color: saved
                   ? LightColor.successColor
                   : LightColor.secondaryTextColor,
-              size: AppDimens.sizeX22,
+              size: size * 0.61,
             ),
           ),
         );

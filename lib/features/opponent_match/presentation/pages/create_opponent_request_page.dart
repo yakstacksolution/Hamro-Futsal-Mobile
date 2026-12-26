@@ -1,3 +1,4 @@
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/bloc_safe_add.dart';
 import 'dart:async';
 
@@ -24,17 +25,21 @@ import 'package:hamro_futsal/features/courts_details/presentation/page/court_det
 import 'package:hamro_futsal/features/futsal_details/data/model/booking_draft.dart';
 import 'package:hamro_futsal/features/futsal_details/data/model/booking_success_action.dart';
 import 'package:hamro_futsal/features/futsal_details/data/model/slots_selection_route_args.dart';
+import 'package:hamro_futsal/features/opponent_match/data/model/individual_game_model.dart';
 import 'package:hamro_futsal/features/opponent_match/data/model/opponent_match_model.dart';
+import 'package:hamro_futsal/features/opponent_match/presentation/bloc/individual_games_cubit/individual_games_cubit.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/bloc/opponent_match_bloc/opponent_match_bloc.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/models/opponent_cost_split.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/utils/opponent_ui_utils.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/existing_booking_sheet.dart';
+import 'package:hamro_futsal/features/opponent_match/presentation/widgets/individual_game_widgets.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_common.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_cost_split_card.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_sheets.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 import 'package:hamro_futsal/features/public/data/model/public_venue_model.dart';
 import 'package:hamro_futsal/features/public/data/repositories/public_repository_impl.dart';
+import 'package:hamro_futsal/features/public/domain/repository/public_repository.dart';
 import 'package:hamro_futsal/features/public/domain/usecase/get_public_venues_use_case.dart';
 import 'package:hamro_futsal/features/public/data/model/public_option_model.dart';
 import 'package:hamro_futsal/features/opponent_match/data/model/opponent_match_step_request.dart';
@@ -52,7 +57,7 @@ enum _Step { match, venue, cost, publish }
 extension _StepX on _Step {
   String get title => switch (this) {
     _Step.match => StringConstants.teamAndMatch,
-    _Step.venue => StringConstants.venue,
+    _Step.venue => StringConstants.court,
     _Step.cost => StringConstants.costSplit,
     _Step.publish => StringConstants.publish,
   };
@@ -71,9 +76,26 @@ const double _kWizardTwoColumnMaxWidth = 1120;
 const double _kWizardStepListWidth = 280;
 
 class CreateOpponentRequestPage extends StatefulWidget {
-  const CreateOpponentRequestPage({super.key, this.draft});
+  const CreateOpponentRequestPage({super.key, this.draft})
+    : individualGames = null,
+      optionsRepository = null;
+
+  /// The same steps for a game people join one by one: players instead of a
+  /// team, the same court step, and a price per player.
+  const CreateOpponentRequestPage.individual({
+    super.key,
+    required IndividualGamesCubit games,
+    @visibleForTesting this.optionsRepository,
+  }) : draft = null,
+       individualGames = games;
 
   final OpponentRequestModel? draft;
+
+  /// Set only for a game people join one by one.
+  final IndividualGamesCubit? individualGames;
+
+  /// Where the match types come from; the server unless a test says otherwise.
+  final PublicRepository? optionsRepository;
 
   @override
   State<CreateOpponentRequestPage> createState() =>
@@ -101,6 +123,13 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
 
   TeamModel? _team;
 
+  /// Name of the team being created here, until the reloaded list has it.
+  String? _pendingTeamName;
+
+  /// Teams that existed before that, so the new one is told apart by id even
+  /// when it shares a name.
+  Set<String> _teamIdsBeforeCreate = const <String>{};
+
   PublicOptionModel? _format;
 
   OpponentLevelModel? _level;
@@ -123,6 +152,27 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   int _loserPercent = 70;
   bool _submitted = false;
 
+  bool get _individual => widget.individualGames != null;
+
+  /// Null until the host changes it: everyone but the host.
+  int? _openSpots;
+  final Set<PlayerPosition> _wantedPositions = <PlayerPosition>{};
+  IndividualCostRule _costRule = IndividualCostRule.everyone;
+  bool _posting = false;
+
+  /// Both sides of the match type: "5v5" is ten players.
+  int get _totalPlayers {
+    final PublicOptionModel? format = _resolveFormat(
+      _optionsBloc.state.matchFormats,
+    );
+    final RegExpMatch? size = RegExp(r'\d+').firstMatch(format?.name ?? '');
+    final int side = int.tryParse(size?.group(0) ?? '') ?? 5;
+    return side.clamp(1, 11) * 2;
+  }
+
+  int get _spotsToFill =>
+      (_openSpots ?? _totalPlayers - 1).clamp(1, _totalPlayers - 1);
+
   bool _draftApplied = false;
 
   int? _serverCourtFee;
@@ -136,12 +186,15 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   @override
   void initState() {
     super.initState();
+    if (_individual) _messageCtrl.clear();
     _publicVenueBloc = PublicVenueBloc(
       GetPublicVenuesUseCase(PublicRepositoryImpl()),
       perPage: 100,
     );
     _optionsBloc = PublicCourtOptionsBloc(
-      GetCourtOptionsUseCase(PublicRepositoryImpl()),
+      GetCourtOptionsUseCase(
+        widget.optionsRepository ?? PublicRepositoryImpl(),
+      ),
     )..add(const FetchPublicMatchFormatsEvent());
     if (widget.draft != null) {
       _optionsSub = _optionsBloc.stream.listen((_) {
@@ -458,10 +511,18 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     return _preferredVenue?.id != null && _confirmedSlot != null;
   }
 
+  String _stepTitle(_Step step) => !_individual
+      ? step.title
+      : switch (step) {
+          _Step.match => StringConstants.soloGameAndPlayers,
+          _Step.cost => StringConstants.soloWhoPays,
+          _ => step.title,
+        };
+
   bool _stepComplete(_Step step) => switch (step) {
     // The format needs a server id to be submittable, so a step whose lookup
     // has not landed yet is not complete even though a pill looks selected.
-    _Step.match => _team != null && _selectedFormatId != null,
+    _Step.match => (_individual || _team != null) && _selectedFormatId != null,
     _Step.venue => _venueSettled,
     _Step.cost => true,
     _Step.publish => true,
@@ -512,6 +573,8 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   }
 
   Future<bool> _saveMatchStep() async {
+    // An individual game is sent whole when it is posted.
+    if (_individual) return true;
     final OpponentMatchBloc bloc = context.read<OpponentMatchBloc>();
     final int? teamId = int.tryParse(_team?.id ?? '');
     final int? formatId = _selectedFormatId;
@@ -558,6 +621,8 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   }
 
   Future<bool> _saveVenueStep() async {
+    // An individual game is sent whole when it is posted.
+    if (_individual) return true;
     final OpponentVenueStepRequest? request = _venueStepRequest();
     if (request == null) return false;
 
@@ -644,6 +709,8 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   }
 
   Future<bool> _saveCostStep() async {
+    // An individual game is sent whole when it is posted.
+    if (_individual) return true;
     final OpponentMatchBloc bloc = context.read<OpponentMatchBloc>();
     bloc.add(SaveOpponentCostStepEvent(_costStepRequest()));
 
@@ -719,7 +786,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
 
   String _stepHint(_Step step) => switch (step) {
     _Step.match =>
-      _team == null
+      !_individual && _team == null
           ? StringConstants.selectTheTeamThatWillPlay
           : StringConstants.pickAMatchTypeToContinue,
     _Step.venue =>
@@ -757,7 +824,13 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     }
   }
 
+  void _selectBooked(_BookedSource source) {
+    _selectVenuePlan(_VenuePlan.alreadyBooked);
+    setState(() => _bookedSource = source);
+  }
+
   void _openCreateTeamSheet() {
+    if (_pendingTeamName != null) return;
     final bloc = context.read<OpponentMatchBloc>();
     showModalBottomSheet<void>(
       context: context,
@@ -767,12 +840,52 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: CreateTeamSheet(
           onCreate: (name) {
-            bloc.addIfOpen(CreateTeamEvent(name));
             Navigator.pop(ctx);
+            if (!mounted) return;
+            setState(() {
+              _pendingTeamName = name;
+              _teamIdsBeforeCreate = <String>{
+                for (final TeamModel team in bloc.state.teams) team.id,
+              };
+            });
+            // An older error must not read as this team failing.
+            bloc.addIfOpen(const ClearOpponentMessagesEvent());
+            bloc.addIfOpen(CreateTeamEvent(name));
           },
         ),
       ),
     );
+  }
+
+  /// Selects the team created from this page as soon as the list has it.
+  void _onTeamCreated(OpponentMatchState state) {
+    final String? name = _pendingTeamName;
+    if (name == null) return;
+    final String? error = state.errorMessage;
+    if (error != null) {
+      setState(() => _pendingTeamName = null);
+      // Default key on purpose: the screen underneath reports the same error,
+      // and sharing its key keeps that to one message.
+      AppUtils().showSnackBar(context, MsgType.error, error);
+      context.read<OpponentMatchBloc>().add(const ClearOpponentMessagesEvent());
+      return;
+    }
+    final List<TeamModel> added = <TeamModel>[
+      for (final TeamModel team in state.teams)
+        if (!_teamIdsBeforeCreate.contains(team.id)) team,
+    ];
+    if (added.isEmpty) return;
+    final TeamModel created =
+        _firstOrNull<TeamModel>(
+          added,
+          (TeamModel t) =>
+              t.name.trim().toLowerCase() == name.trim().toLowerCase(),
+        ) ??
+        added.first;
+    setState(() {
+      _pendingTeamName = null;
+      _team = created;
+    });
   }
 
   Future<void> _pickExistingBooking() async {
@@ -895,7 +1008,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LightColor.cardColor,
+      backgroundColor: BookingsColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppDimens.radiusX20),
@@ -958,7 +1071,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
 
   Future<void> _publish() async {
     setState(() => _submitted = true);
-    if (_team == null) {
+    if (!_individual && _team == null) {
       AppUtils().showSnackBar(context, MsgType.info, _stepHint(_Step.match));
       _goTo(_Step.match);
       return;
@@ -966,6 +1079,11 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     if (!_venueSettled) {
       AppUtils().showSnackBar(context, MsgType.info, _stepHint(_Step.venue));
       _goTo(_Step.venue);
+      return;
+    }
+
+    if (_individual) {
+      await _postIndividualGame();
       return;
     }
 
@@ -989,6 +1107,43 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     }
     Navigator.of(context).pop(true);
   }
+
+  Future<void> _postIndividualGame() async {
+    if (_posting) return;
+    HapticFeedback.mediumImpact();
+    setState(() => _posting = true);
+    final String? error = await widget.individualGames!.post(
+      IndividualGameDraft(
+        startsAt: _kickoff,
+        slot: _slotLabel,
+        venue: _venueLabelText,
+        format:
+            _resolveFormat(_optionsBloc.state.matchFormats)?.name ??
+            _formatLabel,
+        level: _resolveLevel(
+          _levelOptions(context.read<OpponentMatchBloc>().state),
+        ).name,
+        totalPlayers: _totalPlayers,
+        openSpots: _spotsToFill,
+        wantedPositions: _sortedWantedPositions,
+        courtFee: _resolvedCourtFee ?? 0,
+        costRule: _costRule,
+        note: _messageCtrl.text.trim(),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _posting = false);
+    if (error != null) {
+      AppUtils().showSnackBar(context, MsgType.error, error);
+      return;
+    }
+    Navigator.of(context).pop(true);
+  }
+
+  List<PlayerPosition> get _sortedWantedPositions => <PlayerPosition>[
+    for (final PlayerPosition position in PlayerPosition.values)
+      if (_wantedPositions.contains(position)) position,
+  ];
 
   // ───────────────────────────── helpers ─────────────────────────────
 
@@ -1115,9 +1270,12 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
         _handleSystemBack();
       },
       child: Scaffold(
-        backgroundColor: LightColor.background,
+        backgroundColor: BookingsColors.page,
         appBar: CustomAppBar(
-          title: widget.draft == null
+          backgroundColor: BookingsColors.page,
+          title: _individual
+              ? StringConstants.soloHostGame
+              : widget.draft == null
               ? StringConstants.newRequest
               : StringConstants.completeRequest,
           // The visible arrow steps back through the wizard too, instead of
@@ -1131,6 +1289,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
             // re-selects itself as soon as they do.
             listener: (context, state) {
               _syncServerCourtFee(state);
+              _onTeamCreated(state);
               _applyDraftSelections(state);
               if (state.draftStatus == OpponentMatchStatus.failure) {
                 AppUtils().showSnackBar(
@@ -1160,10 +1319,12 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
               }
 
               final List<Widget> fields = switch (_step) {
-                _Step.match => _matchStep(state),
+                _Step.match =>
+                  _individual ? _playersStep(state) : _matchStep(state),
                 _Step.venue => _venueStep(),
-                _Step.cost => _costStep(),
-                _Step.publish => _publishStep(state),
+                _Step.cost => _individual ? _priceSection() : _costStep(),
+                _Step.publish =>
+                  _individual ? _postStep(state) : _publishStep(state),
               };
               final bool wide = context.isTabletOrWider;
               final Widget form = Form(
@@ -1173,10 +1334,11 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
                   child: ListView(
                     key: ValueKey<_Step>(_step),
                     physics: const BouncingScrollPhysics(),
-                    padding: AppUtils().getPadding(
-                      symmetricHorizontal: AppDimens.paddingX20,
-                      top: wide ? AppDimens.paddingX16 : AppDimens.paddingX6,
-                      bottom: AppDimens.paddingX28,
+                    padding: EdgeInsets.fromLTRB(
+                      AppDimens.paddingX20,
+                      AppDimens.paddingX16,
+                      AppDimens.paddingX20,
+                      AppDimens.paddingX28,
                     ),
                     // Tablet / desktop: each row at the column width, its
                     // content left-aligned; the list still builds lazily.
@@ -1215,6 +1377,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
                         SizedBox(
                           width: _kWizardStepListWidth,
                           child: _VerticalStepList(
+                            titleOf: _stepTitle,
                             current: _step,
                             isComplete: _stepComplete,
                             onTap: onStepTap,
@@ -1223,7 +1386,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
                         VerticalDivider(
                           width: 1,
                           thickness: 1,
-                          color: LightColor.dividerColor,
+                          color: BookingsColors.cardBorder,
                         ),
                         Expanded(
                           child: Column(
@@ -1243,7 +1406,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
                 children: [
                   _StepTracker(
                     current: _step,
-                    isComplete: _stepComplete,
+                    titleOf: _stepTitle,
                     onTap: onStepTap,
                   ),
                   Expanded(child: form),
@@ -1262,8 +1425,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
                     a.costStepStatus != b.costStepStatus ||
                     a.publishStatus != b.publishStatus ||
                     a.draftStatus != b.draftStatus,
-                builder: (context, state) =>
-                    SizedBox(height: 120, child: _wizardActions(state)),
+                builder: (context, state) => _wizardActions(state),
               ),
       ),
     );
@@ -1273,17 +1435,17 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     return _BottomBar(
       inline: inline,
       text: _step == _Step.publish
-          ? StringConstants.publishRequest
+          ? _individual
+                ? StringConstants.soloPostGame
+                : StringConstants.publishRequest
           : StringConstants.continueLabel,
-      icon: _step == _Step.publish
-          ? Icons.campaign_rounded
-          : Icons.arrow_forward_rounded,
       onNext: _next,
       onBack: _back,
       backText: _step == _Step.match
           ? StringConstants.cancel
           : StringConstants.back,
       isBusy:
+          _posting ||
           state.isSavingMatchStep ||
           state.isSavingVenueStep ||
           state.isSavingCostStep ||
@@ -1295,21 +1457,13 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   // ── Step 1: team + match details ──
 
   List<Widget> _matchStep(OpponentMatchState state) => <Widget>[
-    OpponentGuidanceCard(
-      icon: Icons.sports_soccer_rounded,
-      title: StringConstants.whoPlaysAndWhatMatch,
-      message: StringConstants.whoPlaysGuidance,
-    ),
-    const SizedBox(height: AppDimens.paddingX18),
     ..._teamSection(state),
     const SizedBox(height: AppDimens.paddingX18),
     ..._matchDetailsSection(state),
-    const SizedBox(height: AppDimens.paddingX18),
-    ..._matchPreviewSection(state),
   ];
 
   List<Widget> _teamSection(OpponentMatchState state) => <Widget>[
-    OpponentSectionLabel(StringConstants.selectOrCreateTeam),
+    OpponentSectionLabel(StringConstants.whichTeamWillPlay),
     // Teams arrive asynchronously, so "no teams" is only true once the fetch
     // has actually settled — otherwise a slow load looked like an empty roster.
     if (state.teams.isEmpty &&
@@ -1350,7 +1504,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
         actionIcon: Icons.add_rounded,
         onAction: _openCreateTeamSheet,
       )
-    else
+    else ...<Widget>[
       ...state.teams.map(
         (team) => Padding(
           padding: AppUtils().getPadding(bottom: AppDimens.paddingX10),
@@ -1365,6 +1519,11 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
           ),
         ),
       ),
+      _CreateTeamTile(
+        creating: _pendingTeamName != null,
+        onTap: _openCreateTeamSheet,
+      ),
+    ],
     if (_submitted && _team == null) ...<Widget>[
       const SizedBox(height: AppDimens.paddingX8),
       _ValidationNote(message: _stepHint(_Step.match)),
@@ -1372,7 +1531,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   ];
 
   List<Widget> _matchDetailsSection(OpponentMatchState state) => <Widget>[
-    OpponentSectionLabel(StringConstants.matchFormat),
+    OpponentSectionLabel(StringConstants.match),
     OpponentCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1412,7 +1571,11 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
             },
           ),
           const SizedBox(height: AppDimens.paddingX14),
-          OpponentFieldLabel(StringConstants.opponentLevel),
+          OpponentFieldLabel(
+            _individual
+                ? StringConstants.soloSkillLevel
+                : StringConstants.opponentLevel,
+          ),
           // Same row treatment and the same pill height as Match Type, so the
           // two fields sit on a shared grid instead of looking like unrelated
           // controls that happen to share a card.
@@ -1433,114 +1596,232 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
     ),
   ];
 
-  List<Widget> _matchPreviewSection(OpponentMatchState state) => <Widget>[
-    OpponentSectionLabel(StringConstants.matchPreview),
-    OpponentCard(
-      child: Column(
+  // ── A game people join one by one ──
+
+  List<Widget> _playersStep(OpponentMatchState state) => <Widget>[
+    ..._matchDetailsSection(state),
+    const SizedBox(height: 24),
+    ..._playersSection(),
+  ];
+
+  List<Widget> _playersSection() => <Widget>[
+    // The match type sets how many play, and it loads after the page opens.
+    BlocBuilder<PublicCourtOptionsBloc, PublicCourtOptionsState>(
+      bloc: _optionsBloc,
+      builder: (BuildContext context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _MiniLine(
-            icon: Icons.shield_outlined,
-            text: _team == null
-                ? StringConstants.noTeamSelectedYet
-                : '${_team!.name} · '
-                      '${StringConstants.playerCount(_team!.players.length)}',
-          ),
-          const SizedBox(height: AppDimens.paddingX8),
-          _MiniLine(
-            icon: Icons.sports_soccer_rounded,
-            text: <String>[
-              _formatLabel,
-              _resolveLevel(_levelOptions(state)).name,
-            ].where((String s) => s.trim().isNotEmpty).join(' · '),
-          ),
-          const SizedBox(height: AppDimens.paddingX8),
-          _MiniLine(
-            icon: Icons.schedule_outlined,
-            text: StringConstants.dateTimeVenueSetOnNextStep,
+          OpponentSectionLabel(StringConstants.soloPlayersNeeded),
+          OpponentCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                _CountStepper(
+                  value: _spotsToFill,
+                  min: 1,
+                  max: _totalPlayers - 1,
+                  onChanged: (int v) => setState(() => _openSpots = v),
+                ),
+                const SizedBox(height: 14),
+                PlacesBar(
+                  taken: _totalPlayers - _spotsToFill,
+                  total: _totalPlayers,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  StringConstants.soloPlayersNeededHint(
+                    _totalPlayers,
+                    _totalPlayers - _spotsToFill,
+                  ),
+                  style: bookingsText(
+                    context,
+                    size: 14,
+                    color: BookingsColors.muted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
+    ),
+    const SizedBox(height: 24),
+    OpponentSectionLabel(StringConstants.soloWhichPositions),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: <Widget>[
+        IntrinsicWidth(
+          child: OpponentPillChip(
+            label: StringConstants.soloAnyPosition,
+            active: _wantedPositions.isEmpty,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            onTap: () => setState(_wantedPositions.clear),
+          ),
+        ),
+        for (final PlayerPosition position in PlayerPosition.values)
+          IntrinsicWidth(
+            child: OpponentPillChip(
+              label: position.label,
+              active: _wantedPositions.contains(position),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              onTap: () => setState(() {
+                if (!_wantedPositions.remove(position)) {
+                  _wantedPositions.add(position);
+                }
+              }),
+            ),
+          ),
+      ],
+    ),
+  ];
+
+  /// Rounded up, as on the game's own card.
+  int get _pricePerPlayer => ((_resolvedCourtFee ?? 0) / _totalPlayers).ceil();
+
+  List<Widget> _priceSection() => <Widget>[
+    OpponentOptionTile(
+      title: StringConstants.soloEveryonePays,
+      subtitle: StringConstants.amountPerPlayer(
+        OpponentFmt.npr(_pricePerPlayer),
+      ),
+      icon: Icons.groups_2_outlined,
+      selected: _costRule == IndividualCostRule.everyone,
+      onTap: () => setState(() => _costRule = IndividualCostRule.everyone),
+    ),
+    const SizedBox(height: AppDimens.paddingX10),
+    OpponentOptionTile(
+      title: StringConstants.soloIPay,
+      subtitle: StringConstants.soloIPayHint,
+      icon: Icons.person_outline_rounded,
+      selected: _costRule == IndividualCostRule.host,
+      onTap: () => setState(() => _costRule = IndividualCostRule.host),
+    ),
+    const SizedBox(height: 14),
+    Text(
+      '${StringConstants.totalCourtFee}: '
+      '${OpponentFmt.npr(_resolvedCourtFee ?? 0)}',
+      style: bookingsText(context, size: 14, color: BookingsColors.muted),
+    ),
+  ];
+
+  List<Widget> _postStep(OpponentMatchState state) => <Widget>[
+    OpponentCard(
+      child: Column(
+        children: <Widget>[
+          _SummaryRow(
+            icon: Icons.sports_soccer_rounded,
+            label: StringConstants.match,
+            value:
+                '${_resolveFormat(_optionsBloc.state.matchFormats)?.name ?? ''}'
+                ' · ${_resolveLevel(_levelOptions(state)).name}',
+            onEdit: () => _goTo(_Step.match),
+          ),
+          const SizedBox(height: 14),
+          _SummaryRow(
+            icon: Icons.groups_2_outlined,
+            label: StringConstants.soloPlayers,
+            value:
+                '${StringConstants.soloSpotsToFill(_spotsToFill)} · '
+                '${_wantedPositions.isEmpty ? StringConstants.soloAnyPosition : _sortedWantedPositions.map((PlayerPosition p) => p.label).join(', ')}',
+            onEdit: () => _goTo(_Step.match),
+          ),
+          const SizedBox(height: 14),
+          _SummaryRow(
+            icon: Icons.schedule_outlined,
+            label: StringConstants.kickoff,
+            value:
+                '$_kickoffWhen'
+                '${_slotLabel.isEmpty ? '' : ' · $_slotLabel'}',
+            onEdit: () => _goTo(_Step.venue),
+          ),
+          const SizedBox(height: 14),
+          _SummaryRow(
+            icon: Icons.location_on_outlined,
+            label: StringConstants.venue,
+            value: _venueLabelText.isEmpty
+                ? StringConstants.notSet
+                : _venueLabelText,
+            onEdit: () => _goTo(_Step.venue),
+          ),
+          const SizedBox(height: 14),
+          _SummaryRow(
+            icon: Icons.payments_outlined,
+            label: StringConstants.soloWhoPays,
+            value: _costRule == IndividualCostRule.host
+                ? StringConstants.soloIPay
+                : StringConstants.amountPerPlayer(
+                    OpponentFmt.npr(_pricePerPlayer),
+                  ),
+            onEdit: () => _goTo(_Step.cost),
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: 24),
+    OpponentSectionLabel(StringConstants.soloNoteToPlayers),
+    CustomTextField(
+      controller: _messageCtrl,
+      labelText: StringConstants.message,
+      hintText: StringConstants.soloNoteHint,
+      maxLines: 3,
+      minLines: 3,
+      textInputAction: TextInputAction.newline,
+      textCapitalization: TextCapitalization.sentences,
+      isRequired: false,
+    ),
+    const SizedBox(height: AppDimens.paddingX12),
+    Text(
+      StringConstants.soloPublishHint,
+      style: bookingsText(context, size: 14, color: BookingsColors.muted),
     ),
   ];
 
   // ── Step 2: venue ──
 
-  List<Widget> _venueStep() => <Widget>[
-    OpponentGuidanceCard(
-      icon: Icons.stadium_outlined,
-      title: StringConstants.venueAlreadyBooked,
-      message: StringConstants.venueAlreadyBookedMessage,
-    ),
-    const SizedBox(height: AppDimens.paddingX18),
-    ..._venueSection(),
-  ];
+  List<Widget> _venueStep() => _venueSection();
 
   List<Widget> _venueSection() => <Widget>[
-    OpponentSectionLabel(StringConstants.venueArrangement),
-    _VenuePlanOption(
-      title: StringConstants.yesAlreadyBookedVenue,
-      subtitle: StringConstants.yesAlreadyBookedVenueSubtitle,
+    OpponentSectionLabel(StringConstants.whereWillYouPlay),
+    OpponentOptionTile(
+      title: StringConstants.useMyBooking,
+      subtitle: StringConstants.useMyBookingHint,
       icon: Icons.event_available_outlined,
-      selected: _venuePlan == _VenuePlan.alreadyBooked,
-      onTap: () => _selectVenuePlan(_VenuePlan.alreadyBooked),
+      selected:
+          _venuePlan == _VenuePlan.alreadyBooked &&
+          _bookedSource == _BookedSource.existingBooking,
+      onTap: () => _selectBooked(_BookedSource.existingBooking),
     ),
     const SizedBox(height: AppDimens.paddingX10),
-    _VenuePlanOption(
-      title: StringConstants.noFindAndBookCourtNow,
-      subtitle: StringConstants.noFindAndBookCourtNowSubtitle,
+    OpponentOptionTile(
+      title: StringConstants.bookedElsewhere,
+      subtitle: StringConstants.bookedElsewhereHint,
+      icon: Icons.edit_outlined,
+      selected:
+          _venuePlan == _VenuePlan.alreadyBooked &&
+          _bookedSource == _BookedSource.manual,
+      onTap: () => _selectBooked(_BookedSource.manual),
+    ),
+    const SizedBox(height: AppDimens.paddingX10),
+    OpponentOptionTile(
+      title: StringConstants.bookACourtNow,
+      subtitle: StringConstants.bookACourtNowHint,
       icon: Icons.search_rounded,
       selected: _venuePlan == _VenuePlan.findAvailable,
       onTap: () => _selectVenuePlan(_VenuePlan.findAvailable),
     ),
     const SizedBox(height: AppDimens.paddingX18),
-    if (_venuePlan == _VenuePlan.alreadyBooked)
-      ..._alreadyBookedBranch()
-    else
-      ..._findAvailableBranch(),
-  ];
-
-  List<Widget> _alreadyBookedBranch() => <Widget>[
-    OpponentSectionLabel(StringConstants.selectExistingBooking),
-    OpponentCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: OpponentPillChip(
-                  label: StringConstants.myBookingsLower,
-                  active: _bookedSource == _BookedSource.existingBooking,
-                  compact: true,
-                  onTap: () => setState(
-                    () => _bookedSource = _BookedSource.existingBooking,
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppDimens.paddingX8),
-              Expanded(
-                child: OpponentPillChip(
-                  label: StringConstants.bookedElsewhere,
-                  active: _bookedSource == _BookedSource.manual,
-                  compact: true,
-                  onTap: () =>
-                      setState(() => _bookedSource = _BookedSource.manual),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppDimens.paddingX14),
-          if (_bookedSource == _BookedSource.existingBooking)
-            ..._existingBookingFields()
-          else
-            ..._manualVenueFields(),
-        ],
-      ),
-    ),
-    if (_submitted && !_venueSettled) ...<Widget>[
-      const SizedBox(height: AppDimens.paddingX8),
-      _ValidationNote(message: _stepHint(_Step.venue)),
+    if (_venuePlan == _VenuePlan.findAvailable)
+      ..._findAvailableBranch()
+    else ...<Widget>[
+      if (_bookedSource == _BookedSource.existingBooking)
+        ..._existingBookingFields()
+      else
+        ..._manualVenueFields(),
+      if (_submitted && !_venueSettled) ...<Widget>[
+        const SizedBox(height: AppDimens.paddingX8),
+        _ValidationNote(message: _stepHint(_Step.venue)),
+      ],
     ],
   ];
 
@@ -1566,17 +1847,6 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
             : StringConstants.change,
         onTap: _pickExistingBooking,
       ),
-      if (booking != null) ...<Widget>[
-        const SizedBox(height: AppDimens.paddingX12),
-        _ConfirmedVenueCard(
-          title: StringConstants.bookingAttached,
-          venue: _venueLabelText,
-          when: _kickoffWhen,
-          slot: _slotLabel,
-          fee: booking.bookingTotal.round(),
-          reference: booking.bookingRef,
-        ),
-      ],
     ];
   }
 
@@ -1700,73 +1970,70 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
   }
 
   List<Widget> _findAvailableBranch() => <Widget>[
-    OpponentSectionLabel(StringConstants.browseVenues),
-    OpponentCard(
-      child: BlocBuilder<PublicVenueBloc, PublicVenueState>(
-        bloc: _publicVenueBloc,
-        builder: (context, venueState) {
-          if ((venueState.status == PublicVenueStatus.idle ||
-                  venueState.status == PublicVenueStatus.loading) &&
-              venueState.venues.isEmpty) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(AppDimens.paddingX12),
-                child: CircularProgressIndicator(
-                  color: LightColor.secondaryColor,
-                ),
+    BlocBuilder<PublicVenueBloc, PublicVenueState>(
+      bloc: _publicVenueBloc,
+      builder: (context, venueState) {
+        if ((venueState.status == PublicVenueStatus.idle ||
+                venueState.status == PublicVenueStatus.loading) &&
+            venueState.venues.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(AppDimens.paddingX12),
+              child: CircularProgressIndicator(
+                color: LightColor.secondaryColor,
               ),
-            );
-          }
-          final PublicListingVenueModel? venue = _preferredVenue;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              _PickerTile(
-                icon: Icons.stadium_outlined,
-                label: venue == null
-                    ? StringConstants.preferredVenue
-                    : venue.name?.trim() ?? StringConstants.preferredVenue,
-                value: venue == null
-                    ? StringConstants.searchVenueToCheckSlots
-                    : (venue.exactLocation?.trim().isNotEmpty == true
-                          ? venue.exactLocation!.trim()
-                          : venue.address?.trim() ?? ''),
-                selected: venue != null,
-                actionLabel: venue == null
-                    ? StringConstants.search
-                    : StringConstants.change,
-                onTap: _pickPreferredVenue,
-              ),
-              if (venueState.status == PublicVenueStatus.failure) ...<Widget>[
-                const SizedBox(height: AppDimens.paddingX10),
-                _InlineRetry(
-                  message:
-                      venueState.errorMessage ??
-                      StringConstants.couldNotLoadVenues,
-                  onRetry: () =>
-                      _publicVenueBloc.add(const FetchPublicVenuesEvent()),
-                ),
-              ],
-              const SizedBox(height: AppDimens.paddingX14),
-              _PickerTile(
-                icon: Icons.event_seat_outlined,
-                label: StringConstants.findAndBookACourtNow,
-                value: _confirmedSlot == null
-                    ? StringConstants.chooseCourtDateAndSlot
-                    : '${_confirmedSlot!.courtName} · '
-                          '${OpponentFmt.shortDate(_confirmedSlot!.selectedDate)} · '
-                          '$_slotLabel',
-                selected: _confirmedSlot != null,
-                enabled: venue?.id != null,
-                actionLabel: _confirmedSlot == null
-                    ? StringConstants.open
-                    : StringConstants.change,
-                onTap: _confirmVenueBooking,
+            ),
+          );
+        }
+        final PublicListingVenueModel? venue = _preferredVenue;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            _PickerTile(
+              icon: Icons.stadium_outlined,
+              label: venue == null
+                  ? StringConstants.preferredVenue
+                  : venue.name?.trim() ?? StringConstants.preferredVenue,
+              value: venue == null
+                  ? StringConstants.searchVenueToCheckSlots
+                  : (venue.exactLocation?.trim().isNotEmpty == true
+                        ? venue.exactLocation!.trim()
+                        : venue.address?.trim() ?? ''),
+              selected: venue != null,
+              actionLabel: venue == null
+                  ? StringConstants.search
+                  : StringConstants.change,
+              onTap: _pickPreferredVenue,
+            ),
+            if (venueState.status == PublicVenueStatus.failure) ...<Widget>[
+              const SizedBox(height: AppDimens.paddingX10),
+              _InlineRetry(
+                message:
+                    venueState.errorMessage ??
+                    StringConstants.couldNotLoadVenues,
+                onRetry: () =>
+                    _publicVenueBloc.add(const FetchPublicVenuesEvent()),
               ),
             ],
-          );
-        },
-      ),
+            const SizedBox(height: AppDimens.paddingX10),
+            _PickerTile(
+              icon: Icons.schedule_outlined,
+              label: StringConstants.findAndBookACourtNow,
+              value: _confirmedSlot == null
+                  ? StringConstants.chooseCourtDateAndSlot
+                  : '${_confirmedSlot!.courtName} · '
+                        '${OpponentFmt.shortDate(_confirmedSlot!.selectedDate)} · '
+                        '$_slotLabel',
+              selected: _confirmedSlot != null,
+              enabled: venue?.id != null,
+              actionLabel: _confirmedSlot == null
+                  ? StringConstants.open
+                  : StringConstants.change,
+              onTap: _confirmVenueBooking,
+            ),
+          ],
+        );
+      },
     ),
     if (_confirmedSlot != null) ...<Widget>[
       const SizedBox(height: AppDimens.paddingX14),
@@ -1789,31 +2056,16 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
 
   // ── Step 3: cost split ──
 
-  List<Widget> _costStep() => <Widget>[
-    OpponentGuidanceCard(
-      icon: Icons.pie_chart_outline_rounded,
-      title: StringConstants.configureTheCostSplitRule,
-      message: StringConstants.configureCostSplitMessage,
-    ),
-    const SizedBox(height: AppDimens.paddingX18),
-    ..._costSection(),
-  ];
+  List<Widget> _costStep() => _costSection();
 
   List<Widget> _costSection() => <Widget>[
-    OpponentSectionLabel(StringConstants.costSplit),
+    OpponentSectionLabel(StringConstants.whoPaysForTheCourt),
     OpponentCostSplitCard(
       cost: _cost,
       onSplit: (v) => setState(() => _split = v),
       onBasisChange: (v) => setState(() => _basis = v),
       onPercentChange: (v) => setState(() => _myPercent = v),
       onLoserPctChange: (v) => setState(() => _loserPercent = v),
-    ),
-    const SizedBox(height: AppDimens.paddingX8),
-    Text(
-      StringConstants.finalPricingConfirmedByServer,
-      style: FutsalTheme.getTextTheme(
-        context,
-      ).bodyMiniSubTitle?.copyWith(color: LightColor.hintTextColor),
     ),
   ];
 
@@ -1828,27 +2080,7 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
               '${StringConstants.courtFeeNotSetYet.toLowerCase()}';
     final level = _resolveLevel(_levelOptions(state));
     return <Widget>[
-      OpponentGuidanceCard(
-        icon: Icons.campaign_outlined,
-        title: StringConstants.reviewAndPublish,
-        message: StringConstants.reviewAndPublishMessage,
-      ),
-      const SizedBox(height: AppDimens.paddingX18),
-      OpponentSectionLabel(StringConstants.addAMessageOptional),
-      OpponentCard(
-        child: CustomTextField(
-          controller: _messageCtrl,
-          labelText: StringConstants.message,
-          hintText: StringConstants.message,
-          maxLines: 3,
-          minLines: 3,
-          textInputAction: TextInputAction.newline,
-          textCapitalization: TextCapitalization.sentences,
-          isRequired: false,
-        ),
-      ),
-      const SizedBox(height: AppDimens.paddingX18),
-      OpponentSectionLabel(StringConstants.requestSummary),
+      OpponentSectionLabel(StringConstants.reviewAndPublish),
       OpponentCard(
         child: Column(
           children: <Widget>[
@@ -1898,15 +2130,24 @@ class _CreateOpponentRequestPageState extends State<CreateOpponentRequestPage> {
           ],
         ),
       ),
+      const SizedBox(height: AppDimens.paddingX18),
+      OpponentSectionLabel(StringConstants.addAMessageOptional),
+      CustomTextField(
+        controller: _messageCtrl,
+        labelText: StringConstants.message,
+        hintText: StringConstants.message,
+        maxLines: 3,
+        minLines: 3,
+        textInputAction: TextInputAction.newline,
+        textCapitalization: TextCapitalization.sentences,
+        isRequired: false,
+      ),
       const SizedBox(height: AppDimens.paddingX12),
-      OpponentCard(
-        child: Text(
-          StringConstants.afterPublishingNote,
-          style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-            color: LightColor.secondaryTextColor,
-            height: 1.4,
-          ),
-        ),
+      Text(
+        StringConstants.reviewAndPublishMessage,
+        style: FutsalTheme.getTextTheme(
+          context,
+        ).bodyTextSmall?.copyWith(color: BookingsColors.muted, height: 1.4),
       ),
     ];
   }
@@ -1974,7 +2215,7 @@ class _EditSheetState extends State<_EditSheet> {
                 width: AppDimens.sizeX36,
                 height: AppDimens.sizeX4,
                 decoration: BoxDecoration(
-                  color: LightColor.dividerColor,
+                  color: BookingsColors.cardBorder,
                   borderRadius: BorderRadius.circular(AppDimens.radiusX4),
                 ),
               ),
@@ -1995,7 +2236,7 @@ class _EditSheetState extends State<_EditSheet> {
                       child: Text(
                         widget.title,
                         style: textTheme.bodyTextLarge?.copyWith(
-                          color: LightColor.primaryTextColor,
+                          color: BookingsColors.ink,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -2007,7 +2248,7 @@ class _EditSheetState extends State<_EditSheet> {
                       icon: Icon(
                         Icons.close_rounded,
                         size: AppDimens.sizeX20,
-                        color: LightColor.iconGrey,
+                        color: BookingsColors.muted,
                       ),
                       tooltip: StringConstants.cancel,
                     ),
@@ -2017,7 +2258,7 @@ class _EditSheetState extends State<_EditSheet> {
               Divider(
                 height: 1,
                 thickness: 0.5,
-                color: LightColor.dividerColor,
+                color: BookingsColors.cardBorder,
               ),
               Flexible(
                 child: BlocBuilder<OpponentMatchBloc, OpponentMatchState>(
@@ -2026,10 +2267,11 @@ class _EditSheetState extends State<_EditSheet> {
                         valueListenable: widget.revision,
                         builder: (BuildContext context, _, _) => ListView(
                           physics: const BouncingScrollPhysics(),
-                          padding: AppUtils().getPadding(
-                            symmetricHorizontal: AppDimens.paddingX20,
-                            top: AppDimens.paddingX16,
-                            bottom: AppDimens.paddingX16,
+                          padding: EdgeInsets.fromLTRB(
+                            AppDimens.paddingX20,
+                            AppDimens.paddingX16,
+                            AppDimens.paddingX20,
+                            AppDimens.paddingX16,
                           ),
                           shrinkWrap: true,
                           children: widget.body(state),
@@ -2038,14 +2280,14 @@ class _EditSheetState extends State<_EditSheet> {
                 ),
               ),
               Padding(
-                padding: AppUtils().getPadding(
-                  symmetricHorizontal: AppDimens.paddingX20,
-                  top: AppDimens.paddingX8,
-                  bottom: AppDimens.paddingX16,
+                padding: EdgeInsets.fromLTRB(
+                  AppDimens.paddingX20,
+                  AppDimens.paddingX8,
+                  AppDimens.paddingX20,
+                  AppDimens.paddingX16,
                 ),
                 child: CustomButton(
                   text: StringConstants.saveChanges,
-                  icon: Icons.check_rounded,
                   isLoading: _saving,
                   onPressed: _save,
                 ),
@@ -2085,26 +2327,11 @@ class _StepMessageCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Container(
-                width: AppDimens.sizeX36,
-                height: AppDimens.sizeX36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: LightColor.secondaryColor.withValues(alpha: 0.10),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  size: AppDimens.sizeX20,
-                  color: LightColor.secondaryColor,
-                ),
-              ),
-              const SizedBox(width: AppDimens.paddingX10),
               Expanded(
                 child: Text(
                   title,
                   style: textTheme.bodyTextMedium?.copyWith(
-                    color: LightColor.primaryTextColor,
+                    color: BookingsColors.ink,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -2115,7 +2342,7 @@ class _StepMessageCard extends StatelessWidget {
           Text(
             message,
             style: textTheme.bodyTextSmall?.copyWith(
-              color: LightColor.secondaryTextColor,
+              color: BookingsColors.muted,
               height: 1.4,
             ),
           ),
@@ -2178,73 +2405,102 @@ class _PillRow extends StatelessWidget {
   }
 }
 
+/// Where the wizard stands: one bar per step, then the step's name.
 class _StepTracker extends StatelessWidget {
   const _StepTracker({
     required this.current,
-    required this.isComplete,
+    required this.titleOf,
     required this.onTap,
   });
 
   final _Step current;
-  final bool Function(_Step) isComplete;
+  final String Function(_Step) titleOf;
   final ValueChanged<_Step> onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final Widget row = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        for (final step in _Step.values) ...<Widget>[
-          if (step.index > 0)
-            // Connector sits on the dot's centre line and fills in as the
-            // wizard advances, so progress reads at a glance.
-            _StepConnector(passed: step.index <= current.index),
-          Expanded(
-            child: InkWell(
-              // Forward steps aren't reachable yet; leaving them tappable
-              // produced a tap that silently did nothing.
-              onTap: step.index <= current.index ? () => onTap(step) : null,
-              borderRadius: BorderRadius.circular(AppDimens.radiusX8),
-              child: _StepDot(
-                step: step,
-                current: current,
-                complete: step.index < current.index && isComplete(step),
-              ),
+  Widget build(BuildContext context) => Center(
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _kWizardColumnMaxWidth),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                for (final _Step step in _Step.values) ...<Widget>[
+                  if (step.index > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: Semantics(
+                      label: titleOf(step),
+                      button: step.index < current.index,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        // Only steps already reached can be reopened.
+                        onTap: step.index < current.index
+                            ? () => onTap(step)
+                            : null,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: step.index <= current.index
+                                  ? BookingsColors.greenFill
+                                  : BookingsColors.fieldBorder,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ),
-        ],
-      ],
-    );
-    return Container(
-      padding: AppUtils().getPadding(
-        symmetricHorizontal: AppDimens.paddingX16,
-        symmetricVertical: AppDimens.paddingX12,
-      ),
-      color: LightColor.cardColor,
-      // Tablet: the band spans the window, the steps keep to the form's
-      // column. heightFactor 1 keeps the band its natural height.
-      child: context.isTabletOrWider
-          ? Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: _kWizardColumnMaxWidth,
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    titleOf(current),
+                    style: bookingsText(
+                      context,
+                      size: 20,
+                      color: BookingsColors.ink,
+                      weight: FontWeight.w700,
+                      height: 1.3,
+                    ),
+                  ),
                 ),
-                child: row,
-              ),
-            )
-          : row,
-    );
-  }
+                Text(
+                  '${current.index + 1}/${_Step.values.length}',
+                  style: bookingsText(
+                    context,
+                    size: 14,
+                    color: BookingsColors.muted,
+                    weight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _VerticalStepList extends StatelessWidget {
   const _VerticalStepList({
+    required this.titleOf,
     required this.current,
     required this.isComplete,
     required this.onTap,
   });
 
+  final String Function(_Step) titleOf;
   final _Step current;
   final bool Function(_Step) isComplete;
   final ValueChanged<_Step> onTap;
@@ -2268,7 +2524,7 @@ class _VerticalStepList extends StatelessWidget {
               final bool reachable = step.index <= current.index;
               final Color accent = active || done
                   ? LightColor.secondaryColor
-                  : LightColor.hintTextColor;
+                  : BookingsColors.muted;
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppDimens.paddingX6),
                 child: Material(
@@ -2290,7 +2546,7 @@ class _VerticalStepList extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: active || done
                                   ? LightColor.secondaryColor
-                                  : LightColor.background,
+                                  : BookingsColors.page,
                               shape: BoxShape.circle,
                               border: Border.all(color: accent),
                             ),
@@ -2306,7 +2562,7 @@ class _VerticalStepList extends StatelessWidget {
                                       fontWeight: FontWeight.w700,
                                       color: active
                                           ? LightColor.inverseTextColor
-                                          : LightColor.hintTextColor,
+                                          : BookingsColors.muted,
                                     ),
                                   ),
                           ),
@@ -2316,11 +2572,11 @@ class _VerticalStepList extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
                                 Text(
-                                  step.title,
+                                  titleOf(step),
                                   style: textTheme.bodyTextSmall?.copyWith(
                                     color: active || done
-                                        ? LightColor.primaryTextColor
-                                        : LightColor.secondaryTextColor,
+                                        ? BookingsColors.ink
+                                        : BookingsColors.muted,
                                     fontWeight: active
                                         ? FontWeight.w700
                                         : FontWeight.w600,
@@ -2329,8 +2585,8 @@ class _VerticalStepList extends StatelessWidget {
                                 const SizedBox(height: AppDimens.sizeX2),
                                 Text(
                                   step.hint,
-                                  style: textTheme.bodyMiniSubTitle?.copyWith(
-                                    color: LightColor.hintTextColor,
+                                  style: textTheme.bodyTextSmall?.copyWith(
+                                    color: BookingsColors.muted,
                                   ),
                                 ),
                               ],
@@ -2349,91 +2605,50 @@ class _VerticalStepList extends StatelessWidget {
   }
 }
 
-class _StepConnector extends StatelessWidget {
-  const _StepConnector({required this.passed});
-
-  final bool passed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      // Half the dot height, so the line meets the dots' centres.
-      padding: const EdgeInsets.only(top: AppDimens.sizeX12 - 1),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: AppDimens.sizeX2,
-        width: AppDimens.sizeX16,
-        decoration: BoxDecoration(
-          color: passed ? LightColor.secondaryColor : LightColor.dividerColor,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX2),
-        ),
-      ),
-    );
-  }
-}
-
-class _StepDot extends StatelessWidget {
-  const _StepDot({
-    required this.step,
-    required this.current,
-    required this.complete,
+/// Minus, the number, plus.
+class _CountStepper extends StatelessWidget {
+  const _CountStepper({
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
   });
 
-  final _Step step;
-  final _Step current;
-  final bool complete;
+  final int value;
+  final int min;
+  final int max;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    final bool active = step == current;
-    final Color color = active || complete
-        ? LightColor.secondaryColor
-        : LightColor.hintTextColor;
-    return Column(
+    Widget button(IconData icon, int next) => IconButton.outlined(
+      key: ValueKey<String>(next < value ? 'fewer-players' : 'more-players'),
+      onPressed: next < min || next > max ? null : () => onChanged(next),
+      style: IconButton.styleFrom(
+        fixedSize: const Size(44, 44),
+        foregroundColor: BookingsColors.ink,
+        side: BorderSide(color: BookingsColors.fieldBorder),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      icon: Icon(icon, size: 20),
+    );
+    return Row(
       children: <Widget>[
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          width: AppDimens.sizeX24,
-          height: AppDimens.sizeX24,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: complete || active
-                ? LightColor.secondaryColor
-                : LightColor.background,
-            shape: BoxShape.circle,
-            border: Border.all(color: color),
-          ),
-          child: complete
-              ? Icon(
-                  Icons.check_rounded,
-                  size: 13,
-                  color: LightColor.inverseTextColor,
-                )
-              : Text(
-                  '${step.index + 1}',
-                  style: textTheme.bodyMiniSubTitle?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: active
-                        ? LightColor.inverseTextColor
-                        : LightColor.hintTextColor,
-                  ),
-                ),
-        ),
-        const SizedBox(height: AppDimens.sizeX4),
-        // The full name lives here now that the "Step 3 of 4 · …" line is gone.
-        // Two lines, because a column is roughly a quarter of the width.
-        Text(
-          step.title,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: textTheme.bodyMiniSubTitle?.copyWith(
-            color: color,
-            height: 1.25,
-            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+        button(Icons.remove_rounded, value - 1),
+        Expanded(
+          child: Text(
+            '$value',
+            textAlign: TextAlign.center,
+            style: bookingsText(
+              context,
+              size: 26,
+              color: BookingsColors.ink,
+              weight: FontWeight.w700,
+              height: 1.2,
+            ),
           ),
         ),
+        button(Icons.add_rounded, value + 1),
       ],
     );
   }
@@ -2462,7 +2677,6 @@ class _PillRowLoading extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.text,
-    required this.icon,
     required this.onNext,
     required this.onBack,
     required this.backText,
@@ -2473,7 +2687,6 @@ class _BottomBar extends StatelessWidget {
   final bool inline;
 
   final String text;
-  final IconData icon;
   final VoidCallback onNext;
   final VoidCallback onBack;
   final String backText;
@@ -2485,192 +2698,96 @@ class _BottomBar extends StatelessWidget {
     final Widget buttons = Row(
       children: <Widget>[
         Expanded(
-          child: SizedBox(
-            height: AppDimens.sizeX54,
-            child: OutlinedButton(
-              onPressed: isBusy ? null : onBack,
-              style: OutlinedButton.styleFrom(
-                side: BorderSide(color: LightColor.dividerColor),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-                ),
-              ),
-              child: Text(
-                backText,
-                style: FutsalTheme.getTextTheme(context).bodyTextSmall
-                    ?.copyWith(
-                      color: LightColor.secondaryTextColor,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-            ),
+          child: OpponentButton(
+            label: backText,
+            height: 48,
+            outlined: true,
+            onTap: isBusy ? null : onBack,
           ),
         ),
         const SizedBox(width: AppDimens.paddingX12),
         Expanded(
           flex: 2,
-          child: SizedBox(
-            height: AppDimens.sizeX54,
-            child: CustomButton(
-              text: text,
-              icon: icon,
-              isLoading: isBusy,
-              onPressed: isBusy ? null : onNext,
-            ),
+          child: OpponentButton(
+            label: text,
+            height: 48,
+            busy: isBusy,
+            onTap: onNext,
           ),
         ),
       ],
     );
-    if (inline) {
-      return Container(
-        padding: const EdgeInsets.fromLTRB(
-          AppDimens.paddingX20,
-          AppDimens.paddingX12,
-          AppDimens.paddingX20,
-          AppDimens.paddingX16,
-        ),
-        decoration: BoxDecoration(
-          color: LightColor.background,
-          border: Border(top: BorderSide(color: LightColor.dividerColor)),
-        ),
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: _kWizardColumnMaxWidth),
-            child: buttons,
-          ),
-        ),
-      );
-    }
+    if (!inline) return OpponentBottomBar(child: buttons);
     return Container(
-      padding: AppUtils().getPadding(all: AppDimens.paddingX12),
-      decoration: BoxDecoration(
-        color: LightColor.cardColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(AppDimens.radiusX20),
-          topRight: Radius.circular(AppDimens.radiusX20),
-        ),
-        border: Border.all(
-          color: LightColor.dividerColor.withValues(alpha: 0.7),
-        ),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: LightColor.shadowOf(0.12),
-            blurRadius: AppDimens.radiusX28,
-            offset: const Offset(0, AppDimens.sizeX10),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(
+        AppDimens.paddingX20,
+        AppDimens.paddingX12,
+        AppDimens.paddingX20,
+        AppDimens.paddingX16,
       ),
-      child: SafeArea(
-        top: false,
-        // Tablet: the buttons keep to the form's column. heightFactor 1 — a
-        // bottom bar must not fill the height it is allowed.
-        child: context.isTabletOrWider
-            ? Center(
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: _kWizardColumnMaxWidth,
-                  ),
-                  child: buttons,
-                ),
-              )
-            : buttons,
+      decoration: BoxDecoration(
+        color: BookingsColors.page,
+        border: Border(top: BorderSide(color: BookingsColors.cardBorder)),
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _kWizardColumnMaxWidth),
+          child: buttons,
+        ),
       ),
     );
   }
 }
 
-class _VenuePlanOption extends StatelessWidget {
-  const _VenuePlanOption({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
+/// Last row of the team list: same shape as a team, but an action.
+class _CreateTeamTile extends StatelessWidget {
+  const _CreateTeamTile({required this.creating, required this.onTap});
 
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final bool selected;
+  final bool creating;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = FutsalTheme.getTextTheme(context);
     return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(AppDimens.radiusX10),
+      color: LightColor.transparentColor,
+      borderRadius: BorderRadius.circular(AppDimens.radiusX12),
       child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+        onTap: creating ? null : onTap,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppDimens.sizeX48),
           padding: AppUtils().getPadding(all: AppDimens.paddingX12),
           decoration: BoxDecoration(
-            color: selected
-                ? LightColor.secondaryColor.withValues(alpha: 0.08)
-                : LightColor.cardColor,
-            borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-            border: Border.all(
-              color: selected
-                  ? LightColor.secondaryColor
-                  : LightColor.dividerColor,
-            ),
+            borderRadius: BorderRadius.circular(AppDimens.radiusX12),
+            border: Border.all(color: BookingsColors.cardBorder),
           ),
           child: Row(
             children: <Widget>[
-              Container(
-                width: AppDimens.sizeX38,
-                height: AppDimens.sizeX38,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? LightColor.secondaryColor.withValues(alpha: 0.13)
-                      : LightColor.background,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  size: AppDimens.sizeX20,
-                  color: selected
-                      ? LightColor.secondaryColor
-                      : LightColor.secondaryTextColor,
-                ),
+              SizedBox.square(
+                dimension: AppDimens.sizeX20,
+                child: creating
+                    ? const CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: LightColor.secondaryColor,
+                      )
+                    : const Icon(
+                        Icons.add_rounded,
+                        size: AppDimens.sizeX20,
+                        color: LightColor.secondaryColor,
+                      ),
               ),
-              const SizedBox(width: AppDimens.paddingX10),
+              const SizedBox(width: AppDimens.paddingX12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      title,
-                      style: textTheme.bodyTextSmall?.copyWith(
-                        color: LightColor.primaryTextColor,
+                child: Text(
+                  StringConstants.createNewTeam,
+                  style: FutsalTheme.getTextTheme(context).bodyTextMedium
+                      ?.copyWith(
+                        color: LightColor.secondaryColor,
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    const SizedBox(height: AppDimens.sizeX2),
-                    Text(
-                      subtitle,
-                      style: textTheme.bodyMiniSubTitle?.copyWith(
-                        color: LightColor.secondaryTextColor,
-                        height: 1.3,
-                      ),
-                    ),
-                  ],
                 ),
-              ),
-              const SizedBox(width: AppDimens.paddingX8),
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                color: selected
-                    ? LightColor.secondaryColor
-                    : LightColor.hintTextColor,
-                size: AppDimens.sizeX20,
               ),
             ],
           ),
@@ -2708,14 +2825,12 @@ class _SelectableTile extends StatelessWidget {
           duration: const Duration(milliseconds: 160),
           padding: AppUtils().getPadding(all: AppDimens.paddingX12),
           decoration: BoxDecoration(
-            color: selected
-                ? LightColor.secondaryColor.withValues(alpha: 0.08)
-                : LightColor.cardColor,
+            color: BookingsColors.surface,
             borderRadius: BorderRadius.circular(AppDimens.radiusX12),
             border: Border.all(
               color: selected
                   ? LightColor.secondaryColor
-                  : LightColor.dividerColor,
+                  : BookingsColors.cardBorder,
             ),
           ),
           child: Row(
@@ -2725,7 +2840,7 @@ class _SelectableTile extends StatelessWidget {
                 size: AppDimens.sizeX20,
                 color: selected
                     ? LightColor.secondaryColor
-                    : LightColor.secondaryTextColor,
+                    : BookingsColors.muted,
               ),
               const SizedBox(width: AppDimens.paddingX12),
               Expanded(
@@ -2737,15 +2852,15 @@ class _SelectableTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyTextMedium?.copyWith(
-                        color: LightColor.primaryTextColor,
+                        color: BookingsColors.ink,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: AppDimens.sizeX2),
                     Text(
                       subtitle,
-                      style: textTheme.bodyMiniSubTitle?.copyWith(
-                        color: LightColor.secondaryTextColor,
+                      style: textTheme.bodyTextSmall?.copyWith(
+                        color: BookingsColors.muted,
                       ),
                     ),
                   ],
@@ -2757,7 +2872,7 @@ class _SelectableTile extends StatelessWidget {
                     : Icons.radio_button_off_rounded,
                 color: selected
                     ? LightColor.secondaryColor
-                    : LightColor.hintTextColor,
+                    : BookingsColors.muted,
                 size: AppDimens.sizeX20,
               ),
             ],
@@ -2791,10 +2906,10 @@ class _PickerTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = FutsalTheme.getTextTheme(context);
     final Color accent = !enabled
-        ? LightColor.hintTextColor
+        ? BookingsColors.muted
         : selected
         ? LightColor.secondaryColor
-        : LightColor.secondaryTextColor;
+        : BookingsColors.muted;
     return Opacity(
       opacity: enabled ? 1 : 0.55,
       child: Material(
@@ -2806,12 +2921,12 @@ class _PickerTile extends StatelessWidget {
           child: Container(
             padding: AppUtils().getPadding(all: AppDimens.paddingX12),
             decoration: BoxDecoration(
-              color: LightColor.background,
-              borderRadius: BorderRadius.circular(AppDimens.radiusX10),
+              color: BookingsColors.surface,
+              borderRadius: BorderRadius.circular(AppDimens.radiusX12),
               border: Border.all(
                 color: selected
                     ? LightColor.secondaryColor.withValues(alpha: 0.55)
-                    : LightColor.dividerColor,
+                    : BookingsColors.cardBorder,
               ),
             ),
             child: Row(
@@ -2827,7 +2942,7 @@ class _PickerTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodyTextSmall?.copyWith(
-                          color: LightColor.primaryTextColor,
+                          color: BookingsColors.ink,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -2836,8 +2951,8 @@ class _PickerTile extends StatelessWidget {
                         value,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodyMiniSubTitle?.copyWith(
-                          color: LightColor.secondaryTextColor,
+                        style: textTheme.bodyTextSmall?.copyWith(
+                          color: BookingsColors.muted,
                           height: 1.3,
                         ),
                       ),
@@ -2847,7 +2962,7 @@ class _PickerTile extends StatelessWidget {
                 const SizedBox(width: AppDimens.paddingX8),
                 Text(
                   actionLabel,
-                  style: textTheme.bodyMiniSubTitle?.copyWith(
+                  style: textTheme.bodyTextSmall?.copyWith(
                     color: LightColor.secondaryColor,
                     fontWeight: FontWeight.w700,
                   ),
@@ -2855,7 +2970,7 @@ class _PickerTile extends StatelessWidget {
                 Icon(
                   Icons.chevron_right_rounded,
                   size: AppDimens.sizeX18,
-                  color: LightColor.hintTextColor,
+                  color: BookingsColors.muted,
                 ),
               ],
             ),
@@ -2890,11 +3005,9 @@ class _ConfirmedVenueCard extends StatelessWidget {
       width: double.infinity,
       padding: AppUtils().getPadding(all: AppDimens.paddingX14),
       decoration: BoxDecoration(
-        color: LightColor.secondaryColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-        border: Border.all(
-          color: LightColor.secondaryColor.withValues(alpha: 0.35),
-        ),
+        color: BookingsColors.surface,
+        borderRadius: BorderRadius.circular(AppDimens.radiusX14),
+        border: Border.all(color: BookingsColors.cardBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2911,7 +3024,7 @@ class _ConfirmedVenueCard extends StatelessWidget {
                 title,
                 style: textTheme.bodyTextSmall?.copyWith(
                   color: LightColor.secondaryColor,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -2954,13 +3067,13 @@ class _MiniLine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(icon, size: 14, color: LightColor.secondaryTextColor),
+        Icon(icon, size: 14, color: BookingsColors.muted),
         const SizedBox(width: AppDimens.paddingX8),
         Expanded(
           child: Text(
             text,
             style: FutsalTheme.getTextTheme(context).bodyTextSmall?.copyWith(
-              color: LightColor.primaryTextColor,
+              color: BookingsColors.ink,
               fontWeight: FontWeight.w600,
               height: 1.35,
             ),
@@ -2990,7 +3103,7 @@ class _SummaryRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(icon, size: AppDimens.sizeX18, color: LightColor.hintTextColor),
+        Icon(icon, size: AppDimens.sizeX18, color: BookingsColors.muted),
         const SizedBox(width: AppDimens.paddingX10),
         Expanded(
           child: Column(
@@ -2998,15 +3111,15 @@ class _SummaryRow extends StatelessWidget {
             children: <Widget>[
               Text(
                 label,
-                style: textTheme.bodyMiniSubTitle?.copyWith(
-                  color: LightColor.hintTextColor,
+                style: textTheme.bodyTextSmall?.copyWith(
+                  color: BookingsColors.muted,
                 ),
               ),
               const SizedBox(height: AppDimens.sizeX2),
               Text(
                 value,
                 style: textTheme.bodyTextSmall?.copyWith(
-                  color: LightColor.primaryTextColor,
+                  color: BookingsColors.ink,
                   fontWeight: FontWeight.w600,
                   height: 1.35,
                 ),
@@ -3022,7 +3135,7 @@ class _SummaryRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             child: Text(
               StringConstants.edit,
-              style: textTheme.bodyMiniSubTitle?.copyWith(
+              style: textTheme.bodyTextSmall?.copyWith(
                 color: LightColor.secondaryColor,
                 fontWeight: FontWeight.w700,
               ),
@@ -3064,8 +3177,8 @@ class _InlineRetry extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: textTheme.bodyMiniSubTitle?.copyWith(
-                color: LightColor.primaryTextColor,
+              style: textTheme.bodyTextSmall?.copyWith(
+                color: BookingsColors.ink,
                 fontWeight: FontWeight.w600,
                 height: 1.3,
               ),
@@ -3082,9 +3195,9 @@ class _InlineRetry extends StatelessWidget {
               ),
               child: Text(
                 StringConstants.retry,
-                style: textTheme.bodyMiniSubTitle?.copyWith(
+                style: textTheme.bodyTextSmall?.copyWith(
                   color: LightColor.secondaryColor,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

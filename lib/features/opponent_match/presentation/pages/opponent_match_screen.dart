@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/responsive.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_common.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,29 +10,53 @@ import 'package:hamro_futsal/core/utils/dimens.dart';
 import 'package:hamro_futsal/core/widgets/custom_app_bar.dart';
 import 'package:hamro_futsal/core/widgets/custom_button.dart';
 import 'package:hamro_futsal/core/widgets/custom_confirm_dialog.dart';
+import 'package:hamro_futsal/features/dashboard/presentation/widgets/home_header_style.dart';
 import 'package:hamro_futsal/features/opponent_match/data/repositories/opponent_match_repository_impl.dart';
+import 'package:hamro_futsal/features/opponent_match/data/repositories/preview_individual_game_repository.dart';
+import 'package:hamro_futsal/features/opponent_match/domain/repository/individual_game_repository.dart';
+import 'package:hamro_futsal/features/opponent_match/presentation/bloc/individual_games_cubit/individual_games_cubit.dart';
+import 'package:hamro_futsal/features/opponent_match/presentation/widgets/individual_games_view.dart';
 import 'package:hamro_futsal/features/opponent_match/data/model/opponent_match_model.dart';
 import 'package:hamro_futsal/features/opponent_match/domain/usecase/opponent_match_usecase.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/bloc/opponent_match_bloc/opponent_match_bloc.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/pages/create_opponent_request_page.dart';
+import 'package:hamro_futsal/features/opponent_match/presentation/pages/individual_coming_soon_page.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_requests_view.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_sheets.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_teams_view.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 
 class OpponentMatchScreen extends StatelessWidget {
-  const OpponentMatchScreen({super.key, this.bloc});
+  const OpponentMatchScreen({super.key, this.bloc, this.individualGames});
 
   @visibleForTesting
   final OpponentMatchBloc? bloc;
 
+  /// Where individual games come from; the samples until there is a server.
+  /// Given one, the section is on whatever [kIndividualGamesEnabled] says.
+  @visibleForTesting
+  final IndividualGameRepository? individualGames;
+
+  bool get _gamesOn => kIndividualGamesEnabled || individualGames != null;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => HomeHeaderTheme(
+    child: !_gamesOn
+        ? _teamScope()
+        : BlocProvider<IndividualGamesCubit>(
+            create: (_) => IndividualGamesCubit(
+              individualGames ?? PreviewIndividualGameRepository.instance,
+            )..load(),
+            child: _teamScope(),
+          ),
+  );
+
+  Widget _teamScope() {
     final OpponentMatchBloc? injected = bloc;
     if (injected != null) {
       return BlocProvider<OpponentMatchBloc>.value(
         value: injected,
-        child: const _OpponentMatchView(),
+        child: _OpponentMatchView(gamesOn: _gamesOn),
       );
     }
     return BlocProvider(
@@ -42,13 +67,16 @@ class OpponentMatchScreen extends StatelessWidget {
             ..add(const LoadPositionsEvent())
             ..add(const LoadOpponentLevelsEvent())
             ..add(const LoadOpponentRequestsEvent()),
-      child: const _OpponentMatchView(),
+      child: _OpponentMatchView(gamesOn: _gamesOn),
     );
   }
 }
 
 class _OpponentMatchView extends StatefulWidget {
-  const _OpponentMatchView();
+  const _OpponentMatchView({required this.gamesOn});
+
+  /// Off, the individual tab says the games are coming soon.
+  final bool gamesOn;
 
   @override
   State<_OpponentMatchView> createState() => _OpponentMatchViewState();
@@ -60,6 +88,10 @@ class _OpponentMatchViewState extends State<_OpponentMatchView>
   // team management lives on its own tab.
   late final TabController _tabCtrl;
   RequestFilter _requestFilter = RequestFilter.open;
+
+  /// Playing alone instead of with a team.
+  bool _individual = false;
+  bool _showMyGames = false;
 
   @override
   void initState() {
@@ -82,6 +114,28 @@ class _OpponentMatchViewState extends State<_OpponentMatchView>
     setState(() => _requestFilter = filter);
     context.read<OpponentMatchBloc>().add(
       LoadOpponentRequestsEvent(tab: filter.tab, force: force),
+    );
+  }
+
+  Future<void> _hostGame() async {
+    final OpponentMatchBloc bloc = context.read<OpponentMatchBloc>();
+    final IndividualGamesCubit games = context.read<IndividualGamesCubit>();
+    final bool? posted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => BlocProvider<OpponentMatchBloc>.value(
+          value: bloc,
+          child: HomeHeaderTheme(
+            child: CreateOpponentRequestPage.individual(games: games),
+          ),
+        ),
+      ),
+    );
+    if (posted != true || !mounted) return;
+    setState(() => _showMyGames = true);
+    AppUtils().showSnackBar(
+      context,
+      MsgType.success,
+      StringConstants.soloPosted,
     );
   }
 
@@ -115,7 +169,9 @@ class _OpponentMatchViewState extends State<_OpponentMatchView>
         // and dispatches the send event on the same instance.
         builder: (_) => BlocProvider.value(
           value: bloc,
-          child: CreateOpponentRequestPage(draft: draft),
+          child: HomeHeaderTheme(
+            child: CreateOpponentRequestPage(draft: draft),
+          ),
         ),
       ),
     );
@@ -170,145 +226,114 @@ class _OpponentMatchViewState extends State<_OpponentMatchView>
       );
   }
 
-  String _subtitle(OpponentMatchState state) {
-    if (_tabCtrl.index == 1) {
-      final total = state.teams.length;
-      return StringConstants.teamCount(total);
-    }
-    final total = state.requests.length;
-    final open = state.openRequestCount;
-    return '${StringConstants.requestCount(total)}'
-        '${open > 0 ? ' · ${StringConstants.openCount(open)}' : ''}';
-  }
+  /// The four request sections, then my teams.
+  Widget _sectionTabs(OpponentMatchState state) => OpponentSectionTabs(
+    labels: <String>[
+      for (final RequestFilter filter in RequestFilter.values) filter.label,
+      StringConstants.myTeams,
+    ],
+    counts: <int>[
+      for (final RequestFilter filter in RequestFilter.values)
+        state.totalFor(filter.tab),
+      state.teams.length,
+    ],
+    selectedIndex: _tabCtrl.index == 1
+        ? RequestFilter.values.length
+        : _requestFilter.index,
+    onSelected: (int i) {
+      if (i == RequestFilter.values.length) {
+        _tabCtrl.animateTo(1);
+        return;
+      }
+      _tabCtrl.animateTo(0);
+      _setFilter(RequestFilter.values[i]);
+    },
+  );
 
-  Widget _tabBar(OpponentMatchState state) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    return Padding(
-      padding: AppUtils().getPadding(symmetricHorizontal: AppDimens.paddingX20),
-      child: Container(
-        height: AppDimens.sizeX46,
-        padding: AppUtils().getPadding(all: AppDimens.paddingX4),
-        decoration: BoxDecoration(
-          color: LightColor.cardColor,
-          borderRadius: BorderRadius.circular(AppDimens.radiusX12),
-          border: Border.all(color: LightColor.dividerColor),
-        ),
-        child: TabBar(
+  bool get _comingSoon => _individual && !widget.gamesOn;
+
+  bool get _hasMainAction =>
+      !_comingSoon && (_individual || _tabCtrl.index == 0);
+  VoidCallback get _mainAction => _individual ? _hostGame : _openCreateRequest;
+  String get _mainActionLabel => _individual
+      ? StringConstants.soloHostGame
+      : StringConstants.findAnOpponent;
+
+  Widget _teamBody(OpponentMatchState state) => Column(
+    children: <Widget>[
+      _sectionTabs(state),
+      Expanded(
+        child: TabBarView(
           controller: _tabCtrl,
-          indicator: BoxDecoration(
-            color: LightColor.secondaryColor,
-            borderRadius: BorderRadius.circular(AppDimens.radiusX10),
-            boxShadow: [
-              BoxShadow(
-                color: LightColor.secondaryColor.withValues(alpha: 0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          dividerColor: Colors.transparent,
-          splashBorderRadius: BorderRadius.circular(AppDimens.radiusX10),
-          overlayColor: WidgetStateProperty.all(Colors.transparent),
-          labelColor: LightColor.inverseTextColor,
-          unselectedLabelColor: LightColor.secondaryTextColor,
-          labelStyle: textTheme.bodyTextSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          unselectedLabelStyle: textTheme.bodyTextSmall?.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
-          tabs: [
-            _tabItem(
-              label: StringConstants.requests,
-              count: state.requests.length,
-              selected: _tabCtrl.index == 0,
+          // The request sections swipe among themselves.
+          physics: const NeverScrollableScrollPhysics(),
+          children: <Widget>[
+            _RequestsTabBody(
+              state: state,
+              filter: _requestFilter,
+              onFilter: _setFilter,
+              onCompleteDraft: _openDraft,
             ),
-            _tabItem(
-              label: StringConstants.myTeams,
-              count: state.teams.length,
-              selected: _tabCtrl.index == 1,
-            ),
+            _TeamsTabBody(state: state),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _tabItem({
-    required String label,
-    required int count,
-    required bool selected,
-  }) {
-    final textTheme = FutsalTheme.getTextTheme(context);
-    return Tab(
-      height: AppDimens.sizeX36,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(label),
-          const SizedBox(width: AppDimens.paddingX6),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOut,
-            padding: AppUtils().getPadding(
-              symmetricHorizontal: AppDimens.paddingX6,
-              symmetricVertical: AppDimens.paddingX2,
-            ),
-            decoration: BoxDecoration(
-              color: selected
-                  ? LightColor.whiteColor.withValues(alpha: 0.22)
-                  : LightColor.dividerColor.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(AppDimens.radiusX20),
-            ),
-            child: Text(
-              '$count',
-              style: textTheme.bodyTextSmall?.copyWith(
-                fontSize: AppDimens.fontBodySubTitle,
-                fontWeight: FontWeight.w700,
-                color: selected
-                    ? LightColor.inverseTextColor
-                    : LightColor.secondaryTextColor,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LightColor.background,
-      appBar: CustomAppBar(title: StringConstants.opponentMatch),
+      backgroundColor: BookingsColors.page,
+      appBar: CustomAppBar(
+        title: StringConstants.opponentMatch,
+        backgroundColor: BookingsColors.page,
+        actions: <Widget>[
+          // Nothing to explain about what is not there yet.
+          if (!_comingSoon)
+            IconButton(
+              tooltip: StringConstants.howItWorks,
+              icon: Icon(
+                Icons.help_outline_rounded,
+                size: 22,
+                color: BookingsColors.ink,
+              ),
+              onPressed: () => OpponentHowItWorksSheet.show(
+                context,
+                individual: _individual,
+              ),
+            ),
+          const SizedBox(width: AppDimens.paddingX4),
+        ],
+      ),
       // Requests tab only: "Find an Opponent" starts a request, which is not
       // what the Teams tab is for — there the bottom bar below adds a team.
       // Tablet / desktop carry it in the page header instead, inside the
       // content column rather than in the window's corner.
-      floatingActionButton: _tabCtrl.index != 0 || context.isTabletOrWider
+      floatingActionButton: !_hasMainAction || context.isTabletOrWider
           ? null
           : SizedBox(
-              height: 44,
+              height: 48,
               child: FloatingActionButton.extended(
-                onPressed: _openCreateRequest,
-                backgroundColor: LightColor.secondaryColor,
+                onPressed: _mainAction,
+                backgroundColor: BookingsColors.greenFill,
                 foregroundColor: LightColor.inverseTextColor,
-                elevation: 0,
-                extendedPadding: const EdgeInsets.symmetric(horizontal: 16),
+                elevation: 2,
+                extendedPadding: const EdgeInsets.symmetric(horizontal: 18),
                 shape: const StadiumBorder(),
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const Icon(Icons.add_rounded, size: 20),
                 label: Text(
-                  StringConstants.findAnOpponent,
-                  style: FutsalTheme.getTextTheme(context).bodyTextSmall
-                      ?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: LightColor.inverseTextColor,
-                      ),
+                  _mainActionLabel,
+                  style: bookingsText(
+                    context,
+                    size: 14,
+                    color: LightColor.inverseTextColor,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-      bottomNavigationBar: _tabCtrl.index != 1
+      bottomNavigationBar: _individual || _tabCtrl.index != 1
           ? null
           : _NewTeamBottomBar(
               onTap: () =>
@@ -356,86 +381,56 @@ class _OpponentMatchViewState extends State<_OpponentMatchView>
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Padding(
-                      padding: AppUtils().getPadding(
-                        symmetricHorizontal: AppDimens.paddingX20,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
                       child: Row(
                         children: <Widget>[
-                          Expanded(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 180),
-                              // Left-aligned like the plain text it replaces.
-                              layoutBuilder:
-                                  (Widget? current, List<Widget> previous) =>
-                                      Stack(
-                                        alignment: Alignment.centerLeft,
-                                        children: <Widget>[
-                                          ...previous,
-                                          ?current,
-                                        ],
-                                      ),
-                              child: Text(
-                                _subtitle(state),
-                                key: ValueKey(_subtitle(state)),
-                                style: FutsalTheme.getTextTheme(context)
-                                    .bodyTextSmall
-                                    ?.copyWith(
-                                      color: LightColor.secondaryTextColor,
-                                    ),
+                          Flexible(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: context.isTabletOrWider
+                                    ? 360
+                                    : double.infinity,
+                              ),
+                              child: BookingsSegmentedChoice(
+                                labels: <String>[
+                                  StringConstants.matchModeTeam,
+                                  StringConstants.matchModeIndividual,
+                                ],
+                                selectedIndex: _individual ? 1 : 0,
+                                onSelected: (int i) =>
+                                    setState(() => _individual = i == 1),
                               ),
                             ),
                           ),
-                          if (context.isTabletOrWider && _tabCtrl.index == 0)
+                          if (context.isTabletOrWider &&
+                              _hasMainAction) ...<Widget>[
+                            const Spacer(),
                             SizedBox(
-                              height: 40,
-                              child: FilledButton.icon(
-                                onPressed: _openCreateRequest,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: LightColor.secondaryColor,
-                                  foregroundColor: LightColor.inverseTextColor,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AppDimens.radiusX10,
-                                    ),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.add_rounded, size: 18),
-                                label: Text(
-                                  StringConstants.findAnOpponent,
-                                  style: FutsalTheme.getTextTheme(context)
-                                      .bodyTextSmall
-                                      ?.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: LightColor.inverseTextColor,
-                                      ),
-                                ),
+                              width: 180,
+                              child: OpponentButton(
+                                label: _mainActionLabel,
+                                onTap: _mainAction,
                               ),
                             ),
+                          ],
                         ],
                       ),
                     ),
-                    const SizedBox(height: AppDimens.paddingX12),
-                    _tabBar(state),
-                    const SizedBox(height: AppDimens.paddingX10),
                     Expanded(
-                      child: TabBarView(
-                        controller: _tabCtrl,
-                        physics: const BouncingScrollPhysics(),
-                        children: [
-                          _RequestsTabBody(
-                            state: state,
-                            filter: _requestFilter,
-                            onFilter: _setFilter,
-                            onCompleteDraft: _openDraft,
-                          ),
-                          _TeamsTabBody(state: state),
-                        ],
-                      ),
+                      child: _comingSoon
+                          ? IndividualComingSoonPage(
+                              onPlayWithTeam: () =>
+                                  setState(() => _individual = false),
+                            )
+                          : _individual
+                          ? IndividualGamesView(
+                              showMine: _showMyGames,
+                              onSection: (bool mine) =>
+                                  setState(() => _showMyGames = mine),
+                            )
+                          : _teamBody(state),
                     ),
                   ],
                 ),
@@ -462,8 +457,8 @@ class _NewTeamBottomBar extends StatelessWidget {
         if (state.teams.isEmpty) return const SizedBox.shrink();
         return Container(
           decoration: BoxDecoration(
-            color: LightColor.cardColor,
-            border: Border(top: BorderSide(color: LightColor.dividerColor)),
+            color: BookingsColors.surface,
+            border: Border(top: BorderSide(color: BookingsColors.cardBorder)),
           ),
           child: SafeArea(
             top: false,
@@ -581,14 +576,14 @@ class _LoadError extends StatelessWidget {
             Icon(
               Icons.cloud_off_rounded,
               size: 40,
-              color: LightColor.hintTextColor,
+              color: BookingsColors.muted,
             ),
             const SizedBox(height: AppDimens.paddingX14),
             Text(
               message,
               textAlign: TextAlign.center,
               style: textTheme.bodyTextMedium?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
               ),
             ),
             const SizedBox(height: AppDimens.paddingX18),

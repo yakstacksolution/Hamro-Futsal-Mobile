@@ -362,6 +362,8 @@ List<(int, int)> bookingIntervalsOn(BookingModel booking, String date) {
 }
 
 OpsPaymentState paymentStateOf(BookingModel b) {
+  // A free booking has nothing to collect.
+  if (b.amount <= 0 && b.balanceDue <= 0) return OpsPaymentState.paid;
   final String status = b.paymentStatus?.trim().toLowerCase() ?? '';
   if (status == 'paid') return OpsPaymentState.paid;
   if (status == 'partial' || status == 'partially_paid') {
@@ -720,6 +722,8 @@ class OpsCourtOccupancy extends Equatable {
 class OpsSummary extends Equatable {
   const OpsSummary({
     this.bookingCount = 0,
+    this.availableSlots = 0,
+    this.paymentCounts = const <OpsPaymentState, int>{},
     this.bookedMinutes = 0,
     this.sellableMinutes = 0,
     this.availableMinutes = 0,
@@ -733,6 +737,15 @@ class OpsSummary extends Equatable {
   });
 
   final int bookingCount;
+
+  /// Slots that can still be booked.
+  final int availableSlots;
+
+  /// Bookings by how their payment stands; together they are [bookingCount].
+  final Map<OpsPaymentState, int> paymentCounts;
+
+  int countOf(OpsPaymentState state) => paymentCounts[state] ?? 0;
+
   final int bookedMinutes;
 
   final int sellableMinutes;
@@ -759,6 +772,8 @@ class OpsSummary extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     bookingCount,
+    availableSlots,
+    paymentCounts,
     bookedMinutes,
     sellableMinutes,
     availableMinutes,
@@ -772,57 +787,74 @@ class OpsSummary extends Equatable {
   ];
 }
 
-OpsSummary summarizeBoard(OpsBoard board) {
+OpsSummary summarizeBoard(OpsBoard board) => _summarize(<OpsCourtRow>[
+  for (final OpsVenueRow venue in board.venues) ...venue.courts,
+]);
+
+/// One court's week, counted as its table shows it.
+OpsSummary summarizeWeek(OpsWeekTable table) =>
+    _summarize(table.dayRows, availableSlots: table.freeCount);
+
+OpsSummary _summarize(List<OpsCourtRow> rows, {int? availableSlots}) {
   final Map<int, BookingModel> bookings = <int, BookingModel>{};
   final Map<int, OpsBookingPhase> phases = <int, OpsBookingPhase>{};
   final List<OpsCourtOccupancy> courts = <OpsCourtOccupancy>[];
   int booked = 0;
   int sellable = 0;
   int available = 0;
+  int slots = 0;
   int pastUnbooked = 0;
-  for (final OpsVenueRow venue in board.venues) {
-    for (final OpsCourtRow row in venue.courts) {
-      sellable += row.sellableMinutes;
-      int courtBooked = 0;
-      for (final OpsCell cell in row.cells) {
-        switch (cell.kind) {
-          case OpsCellKind.booked:
-            booked += cell.minutes;
-            courtBooked += cell.minutes;
-            final int id = cell.booking!.id;
-            bookings[id] = cell.booking!;
-            if (phases[id] != OpsBookingPhase.inProgress) {
-              phases[id] = cell.phase ?? OpsBookingPhase.confirmed;
-            }
-          case OpsCellKind.available:
-            available += cell.minutes;
-          case OpsCellKind.past:
-            pastUnbooked += cell.minutes;
-          case OpsCellKind.closed:
-            break;
-        }
+  for (final OpsCourtRow row in rows) {
+    sellable += row.sellableMinutes;
+    int courtBooked = 0;
+    for (final OpsCell cell in row.cells) {
+      switch (cell.kind) {
+        case OpsCellKind.booked:
+          booked += cell.minutes;
+          courtBooked += cell.minutes;
+          final int id = cell.booking!.id;
+          bookings[id] = cell.booking!;
+          if (phases[id] != OpsBookingPhase.inProgress) {
+            phases[id] = cell.phase ?? OpsBookingPhase.confirmed;
+          }
+        case OpsCellKind.available:
+          available += cell.minutes;
+          slots++;
+        case OpsCellKind.past:
+          pastUnbooked += cell.minutes;
+        case OpsCellKind.closed:
+          break;
       }
-      courts.add(
-        OpsCourtOccupancy(
-          courtId: row.court.id,
-          courtName: row.court.name,
-          venueName: venue.venueName,
-          bookedMinutes: courtBooked,
-          sellableMinutes: row.sellableMinutes,
-          closedReason: row.closedReason,
-        ),
-      );
     }
+    courts.add(
+      OpsCourtOccupancy(
+        courtId: row.court.id,
+        courtName: row.court.name,
+        venueName: row.court.venueName,
+        bookedMinutes: courtBooked,
+        sellableMinutes: row.sellableMinutes,
+        closedReason: row.closedReason,
+      ),
+    );
   }
   double value = 0;
   double paid = 0;
   double outstanding = 0;
   int outstandingCount = 0;
+  final Map<OpsPaymentState, int> payments = <OpsPaymentState, int>{};
   for (final BookingModel b in bookings.values) {
     value += b.amount;
     paid += b.paidAmount;
-    if (b.balanceDue > 0) {
-      outstanding += b.balanceDue;
+    final OpsPaymentState state = paymentStateOf(b);
+    payments[state] = (payments[state] ?? 0) + 1;
+    // Without a balance from the server, what is left of the price.
+    final double due = b.reportsBalanceDue
+        ? b.balanceDue
+        : state == OpsPaymentState.paid
+        ? 0
+        : b.amount - b.paidAmount;
+    if (due > 0) {
+      outstanding += due;
       outstandingCount++;
     }
   }
@@ -832,6 +864,8 @@ OpsSummary summarizeBoard(OpsBoard board) {
   }
   return OpsSummary(
     bookingCount: bookings.length,
+    availableSlots: availableSlots ?? slots,
+    paymentCounts: payments,
     bookedMinutes: booked,
     sellableMinutes: sellable,
     availableMinutes: available,
@@ -1032,7 +1066,8 @@ enum OpsWeekStart {
 
   static OpsWeekStart fromKey(String? key) => values.firstWhere(
     (OpsWeekStart m) => m.key == key,
-    orElse: () => OpsWeekStart.sunday,
+    // From today, like the days of the Day view.
+    orElse: () => OpsWeekStart.today,
   );
 }
 
@@ -1099,6 +1134,7 @@ class OpsCourtWeekAvailability extends Equatable {
     this.days = const <String, List<OpsServerSlot>>{},
     this.fetchedAt,
     this.type = OpsAvailabilityResponseType.week,
+    this.channels = const <String>[],
   });
 
   final int courtId;
@@ -1108,6 +1144,9 @@ class OpsCourtWeekAvailability extends Equatable {
   final DateTime? fetchedAt;
 
   final OpsAvailabilityResponseType type;
+
+  /// Where the server announces changes to these days, as it named them.
+  final List<String> channels;
 
   static String keyOf(
     int courtId,
@@ -1131,6 +1170,7 @@ class OpsCourtWeekAvailability extends Equatable {
     days,
     fetchedAt,
     type,
+    channels,
   ];
 }
 
@@ -1183,6 +1223,7 @@ class OpsWeekTable extends Equatable {
     required this.rows,
     required this.cells,
     required this.closedDays,
+    this.dayRows = const <OpsCourtRow>[],
     this.todayIndex,
     this.nowMinute,
     this.rowEnds = const <int, int>{},
@@ -1198,6 +1239,9 @@ class OpsWeekTable extends Equatable {
   final List<List<OpsWeekCell>> cells;
 
   final Map<int, String> closedDays;
+
+  /// Each day of [days] in full, as the cells were cut from.
+  final List<OpsCourtRow> dayRows;
 
   final int? todayIndex;
   final int? nowMinute;
@@ -1222,6 +1266,7 @@ class OpsWeekTable extends Equatable {
     rows,
     cells,
     closedDays,
+    dayRows,
     todayIndex,
     nowMinute,
     rowEnds,
@@ -1315,6 +1360,7 @@ OpsWeekTable buildWeekTable({
     rows: rows,
     cells: cells,
     closedDays: closedDays,
+    dayRows: dayRows,
     todayIndex: todayIndex < 0 ? null : todayIndex,
     nowMinute: todayIndex < 0 ? null : nowMinute,
     rowEnds: rowEnds,

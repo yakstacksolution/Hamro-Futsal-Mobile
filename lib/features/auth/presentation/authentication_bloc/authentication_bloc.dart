@@ -10,6 +10,7 @@ import 'package:hamro_futsal/core/helper/exception_helper.dart';
 import 'package:hamro_futsal/core/helper/fcm_helper.dart';
 import 'package:hamro_futsal/features/auth/data/model/token_model.dart';
 import 'package:hamro_futsal/features/auth/domain/entities/auth_entities.dart';
+import 'package:hamro_futsal/features/auth/domain/otp_request_limit.dart';
 import 'package:hamro_futsal/features/auth/domain/usecase/authentication_usecase.dart';
 import 'package:hamro_futsal/core/utils/string_constants.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -423,6 +424,19 @@ class AuthenticationBloc
     }
   }
 
+  /// Called before the failure is emitted, so that the screens already find the
+  /// wait when they hear about it.
+  void _rememberOtpLimit(
+    AppException failure, {
+    required String email,
+    required String purpose,
+  }) {
+    if (failure is! TooManyRequestsException) return;
+    final Duration? wait = failure.retryAfter;
+    if (wait == null) return;
+    OtpRequestLimit.block(email: email, purpose: purpose, duration: wait);
+  }
+
   FutureOr<void> _onResendOtp(
     ResendOtpEvent event,
     Emitter<AuthenticationState> emit,
@@ -453,12 +467,19 @@ class AuthenticationBloc
       }
 
       response.fold(
-        (AppException failure) => emit(
-          state.copyWith(
-            resendOtpStatus: AuthStatus.failure,
-            errorMessage: failure.errorMessage,
-          ),
-        ),
+        (AppException failure) {
+          _rememberOtpLimit(
+            failure,
+            email: event.email,
+            purpose: event.purpose ?? OtpPurpose.registration,
+          );
+          emit(
+            state.copyWith(
+              resendOtpStatus: AuthStatus.failure,
+              errorMessage: failure.errorMessage,
+            ),
+          );
+        },
         (Map<String, dynamic> data) => emit(
           state.copyWith(
             resendOtpStatus: AuthStatus.success,
@@ -505,12 +526,19 @@ class AuthenticationBloc
       }
 
       response.fold(
-        (AppException failure) => emit(
-          state.copyWith(
-            forgotPasswordStatus: AuthStatus.failure,
-            errorMessage: failure.errorMessage,
-          ),
-        ),
+        (AppException failure) {
+          _rememberOtpLimit(
+            failure,
+            email: event.email,
+            purpose: OtpPurpose.passwordReset,
+          );
+          emit(
+            state.copyWith(
+              forgotPasswordStatus: AuthStatus.failure,
+              errorMessage: failure.errorMessage,
+            ),
+          );
+        },
         (String message) => emit(
           state.copyWith(
             forgotPasswordStatus: AuthStatus.success,

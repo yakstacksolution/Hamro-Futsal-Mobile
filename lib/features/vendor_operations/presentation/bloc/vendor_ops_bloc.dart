@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
+import 'package:hamro_futsal/core/helper/bookings_changed_signal.dart';
 import 'package:hamro_futsal/core/helper/exception_helper.dart';
 import 'package:hamro_futsal/core/utils/kathmandu_time.dart';
 import 'package:hamro_futsal/features/bookings/data/model/booking_model.dart';
@@ -18,7 +19,7 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
   VendorOpsBloc({
     VendorOpsRepository? repository,
     VendorOpsSocketService? socket,
-    OpsWeekStart weekStartMode = OpsWeekStart.sunday,
+    OpsWeekStart weekStartMode = OpsWeekStart.today,
   }) : this._(
          repository ?? VendorOpsRepository(),
          socket ?? ReverbVendorOpsSocketService(),
@@ -39,9 +40,11 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
         ),
       ) {
     _live = _socket.events.listen(_onLiveEvent);
+    _changed = BookingsChangedSignal.instance.stream.listen(_onOwnChange);
     on<VendorOpsStarted>(_onStarted);
     on<VendorOpsDateChanged>(_onDateChanged);
     on<VendorOpsRefreshed>(_onRefreshed);
+    on<VendorOpsShown>(_onShown);
     on<VendorOpsVenuesFiltered>((e, emit) async {
       emit(_rebuild(state.copyWith(venueIds: e.venueIds)));
       // The filter may have taken the table's court away: load the court
@@ -79,30 +82,69 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
   static const Duration _liveDelay = Duration(milliseconds: 600);
   bool _liveRefreshPending = false;
 
+  /// Bookings made or changed on this device, on whichever page.
+  late final StreamSubscription<void> _changed;
+  Timer? _changeTimer;
+
+  /// Only long enough for what one tap changes to end in one request.
+  static const Duration _changeDelay = Duration(milliseconds: 150);
+
+  /// Counts the changes, to tell answers asked for before the last one.
+  int _changes = 0;
+
+  /// Kept days and weeks read before the last change, by their key.
+  final Set<String> _outdated = <String>{};
+
+  void _markOutdated() {
+    _changes++;
+    _outdated.addAll(state.weekSlots.keys);
+    // A request already on its way may answer with how things were.
+    _outdated.addAll(_weekSlotsPending.keys);
+    _weekSlotsPending.clear();
+  }
+
+  void _onOwnChange(void _) {
+    _markOutdated();
+    _changeTimer?.cancel();
+    _changeTimer = Timer(_changeDelay, () {
+      if (isClosed) return;
+      add(const VendorOpsRefreshed(silent: true, background: true));
+    });
+  }
+
+  /// When the board was last asked for.
+  DateTime? _askedAt;
+  static const Duration _shownFresh = Duration(seconds: 30);
+
+  void _onShown(VendorOpsShown event, Emitter<VendorOpsState> emit) {
+    final DateTime? at = _askedAt;
+    if (at == null || KathmanduClock.now().difference(at) < _shownFresh) return;
+    add(const VendorOpsRefreshed(silent: true, background: true));
+  }
+
   List<String> _liveChannels = const <String>[];
 
-  static List<String> _channelsFor(VendorOpsState s) {
-    if (s.view == OpsAvailabilityView.day) {
-      return <String>[VendorOpsChannels.day(s.date)];
+  /// The channels of what is showing; null until it is read, for its answer
+  /// names them.
+  static List<String>? _channelsFor(VendorOpsState s) {
+    if (s.view == OpsAvailabilityView.week) {
+      final OpsCourt? court = s.tableCourt;
+      return court == null
+          ? null
+          : s.weekSlotsFor(court.id, s.weekStart)?.channels;
     }
-    final OpsCourt? court = s.tableCourt;
-    if (court == null) return const <String>[];
-    final DateTime start = s.weekStart;
-    return <String>[
-      VendorOpsChannels.week(
-        start: start,
-        end: DateTime(start.year, start.month, start.day + 6),
-        venueId: court.venueId,
-        courtId: court.id,
-      ),
-    ];
+    // One answer brings every court's day, so any of them will do.
+    final OpsCourt? court = s.courts.firstOrNull;
+    return court == null ? null : s.daySlotsFor(court.id, s.date)?.channels;
   }
 
   @override
   void onChange(Change<VendorOpsState> change) {
     super.onChange(change);
-    final List<String> channels = _channelsFor(change.nextState);
-    if (_sameChannels(channels, _liveChannels)) return;
+    final List<String>? channels = _channelsFor(change.nextState);
+    // Until then the old ones stay: another court shares the days' channels,
+    // which would otherwise be left and joined again.
+    if (channels == null || _sameChannels(channels, _liveChannels)) return;
     _liveChannels = channels;
     _socket.watch(channels);
   }
@@ -112,6 +154,7 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
       Iterable<int>.generate(a.length).every((int i) => a[i] == b[i]);
 
   void _onLiveEvent(VendorOpsLiveEvent event) {
+    _markOutdated();
     _liveRefreshPending = true;
     _liveDebounce?.cancel();
     _liveDebounce = Timer(_liveDelay, () {
@@ -182,8 +225,11 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
     final OpsCourt? court = state.tableCourt;
     if (court == null) return;
     final OpsCourtWeekAvailability? kept = state.weekSlotsFor(court.id, start);
-    if (!force && kept != null && _isFresh(kept)) return;
     final String key = OpsCourtWeekAvailability.keyOf(court.id, start);
+    if (!force && kept != null && _isFresh(kept) && !_outdated.contains(key)) {
+      return;
+    }
+    final int changes = _changes;
 
     final int request = ++_weekSlotsRequest;
     final bool quiet = silent || prefetch;
@@ -204,6 +250,14 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
           _weekSlotsPending.remove(key);
         }));
     if (emit.isDone) return;
+    if (loaded.containsKey(key)) {
+      if (changes == _changes) {
+        _outdated.remove(key);
+      } else if (!_outdated.contains(key)) {
+        // Asked for before a change, and overtaken by a later answer.
+        return;
+      }
+    }
     // Weeks are keyed by court and week, so what an older request loaded is
     // still right; only the newest request owns the spinner and the warning.
     final bool latest = request == _weekSlotsRequest;
@@ -246,10 +300,19 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
     );
   }
 
+  static String _dayKey(int courtId, DateTime date) =>
+      OpsCourtWeekAvailability.keyOf(
+        courtId,
+        date,
+        OpsAvailabilityResponseType.day,
+      );
+
   bool get _dayLoaded =>
       state.bookingsLoaded &&
       state.courts.every(
-        (OpsCourt c) => state.daySlotsFor(c.id, state.date) != null,
+        (OpsCourt c) =>
+            state.daySlotsFor(c.id, state.date) != null &&
+            !_outdated.contains(_dayKey(c.id, state.date)),
       );
 
   Future<void> _loadDay(
@@ -263,6 +326,7 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
     }
     if (!force && _dayLoaded) return;
     final int request = ++_dayRequest;
+    final int changes = _changes;
     final DateTime date = state.date;
     if (showLoading) {
       emit(state.copyWith(bookingsLoading: true, clearError: true));
@@ -288,6 +352,11 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
               ),
       ),
       (OpsDayAvailability day) {
+        if (changes == _changes) {
+          for (final OpsCourt c in day.courts) {
+            _outdated.remove(_dayKey(c.id, date));
+          }
+        }
         if (emitOnlyIfChanged && _sameDay(day, state)) return;
         emit(
           _rebuild(
@@ -332,6 +401,7 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
     VendorOpsStarted event,
     Emitter<VendorOpsState> emit,
   ) async {
+    _askedAt = KathmanduClock.now();
     emit(state.copyWith(status: VendorOpsStatus.loading, clearError: true));
     // Courts come with the day: one request draws the whole board.
     await _loadDay(emit, showLoading: true, force: true);
@@ -419,6 +489,11 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
         if (!event.silent && !event.background) add(const VendorOpsStarted());
         return;
       }
+      // This one brings whatever changed up to now.
+      _changeTimer?.cancel();
+      _liveDebounce?.cancel();
+      _liveRefreshPending = false;
+      _askedAt = KathmanduClock.now();
       await Future.wait(<Future<void>>[
         _loadDay(
           emit,
@@ -608,6 +683,8 @@ class VendorOpsBloc extends Bloc<VendorOpsEvent, VendorOpsState> {
     _clock?.cancel();
     _autoRefresh?.cancel();
     _liveDebounce?.cancel();
+    _changeTimer?.cancel();
+    _changed.cancel();
     _live.cancel();
     _socket.dispose();
     return super.close();

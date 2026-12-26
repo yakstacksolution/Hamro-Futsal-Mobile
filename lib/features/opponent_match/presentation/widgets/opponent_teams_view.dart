@@ -1,3 +1,4 @@
+import 'package:hamro_futsal/features/bookings/presentation/widgets/bookings_phone_style.dart';
 import 'package:hamro_futsal/core/utils/bloc_safe_add.dart';
 import 'package:flutter/material.dart';
 import 'package:hamro_futsal/features/opponent_match/presentation/widgets/opponent_common.dart';
@@ -152,10 +153,11 @@ class OpponentTeamsView extends StatelessWidget {
         final bool single = state.teams.length == 1;
         return LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            final EdgeInsets padding = AppUtils().getPadding(
-              symmetricHorizontal: AppDimens.paddingX20,
-              top: AppDimens.paddingX6,
-              bottom: AppDimens.paddingX20,
+            final EdgeInsets padding = EdgeInsets.fromLTRB(
+              AppDimens.paddingX20,
+              AppDimens.paddingX6,
+              AppDimens.paddingX20,
+              AppDimens.paddingX20,
             );
             // Phone: one team per row. Tablet / desktop: rows of [columns],
             // aligned at the top — opening a roster grows only that card.
@@ -225,25 +227,11 @@ class _EmptyTeams extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: LightColor.secondaryColor.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.groups_2_outlined,
-                size: 32,
-                color: LightColor.secondaryColor.withValues(alpha: 0.7),
-              ),
-            ),
-            const SizedBox(height: AppDimens.paddingX14),
             Text(
               StringConstants.noTeamsYet,
               style: textTheme.bodyTextMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: LightColor.primaryTextColor,
+                color: BookingsColors.ink,
               ),
             ),
             const SizedBox(height: AppDimens.paddingX6),
@@ -251,13 +239,12 @@ class _EmptyTeams extends StatelessWidget {
               StringConstants.createTeamAndAddPlayersHint,
               textAlign: TextAlign.center,
               style: textTheme.bodyTextSmall?.copyWith(
-                color: LightColor.secondaryTextColor,
+                color: BookingsColors.muted,
               ),
             ),
             const SizedBox(height: AppDimens.paddingX18),
             CustomButton(
               text: StringConstants.createTeam,
-              icon: Icons.add_rounded,
               onPressed: onCreateTeam,
             ),
           ],

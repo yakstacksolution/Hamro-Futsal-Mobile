@@ -64,45 +64,39 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('nothing saved: opens on Calendar week', (tester) async {
+  testWidgets('nothing saved: opens on today', (tester) async {
     await openWeek(tester, visit: 1);
-    expect(find.text('Sun – Sat'), findsOneWidget);
-    expect(find.text('Sep 20 – 26, 2026'), findsOneWidget);
+    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
     // Opening is not a choice: nothing is written until one is made.
     expect(prefs.getString(key), isNull);
   });
 
-  testWidgets('picking Starting today is saved and comes back', (tester) async {
+  testWidgets('picking Calendar week is saved and comes back', (tester) async {
     await openWeek(tester, visit: 1);
-    await pick(tester, 'Starting today');
-    expect(prefs.getString(key), 'today');
-    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
+    await pick(tester, 'Calendar week');
+    expect(prefs.getString(key), 'sunday');
+    expect(find.text('Sep 20 – 26, 2026'), findsOneWidget);
 
     // A later visit opens where the vendor left it.
     await openWeek(tester, visit: 2);
-    expect(find.text('From today'), findsOneWidget);
-    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
-
-    // And back to Calendar week, which is saved too.
-    await pick(tester, 'Calendar week');
-    expect(prefs.getString(key), 'sunday');
-    await openWeek(tester, visit: 3);
-    expect(find.text('Sun – Sat'), findsOneWidget);
     expect(find.text('Sep 20 – 26, 2026'), findsOneWidget);
+
+    // And back to starting today, which is saved too.
+    await pick(tester, 'Starting today');
+    expect(prefs.getString(key), 'today');
+    await openWeek(tester, visit: 3);
+    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
   });
 
   testWidgets('a value saved before launch is applied', (tester) async {
-    await prefs.setString(key, 'today');
+    await prefs.setString(key, 'sunday');
     await openWeek(tester, visit: 1);
-    expect(find.text('From today'), findsOneWidget);
-    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
+    expect(find.text('Sep 20 – 26, 2026'), findsOneWidget);
   });
 
-  testWidgets('an unknown saved value falls back to Calendar week', (
-    tester,
-  ) async {
+  testWidgets('an unknown saved value falls back to today', (tester) async {
     await prefs.setString(key, 'monday');
     await openWeek(tester, visit: 1);
-    expect(find.text('Sun – Sat'), findsOneWidget);
+    expect(find.text('Sep 26 – Oct 2, 2026'), findsOneWidget);
   });
 }

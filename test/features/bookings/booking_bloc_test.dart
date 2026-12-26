@@ -171,7 +171,12 @@ void main() {
         emitted.add,
       );
       done = settled();
-      bloc.add(const FetchMyBookingsEvent.refresh(BookingStatusFilter.pending));
+      bloc.add(
+        const FetchMyBookingsEvent.select(
+          BookingStatusFilter.pending,
+          force: true,
+        ),
+      );
       final BookingState state = await done;
       await sub.cancel();
 
@@ -204,9 +209,13 @@ void main() {
 
       // Hold the first request open, then swipe onto the same status again.
       repository.myGate = Completer<void>();
-      bloc.add(const FetchMyBookingsEvent.refresh(BookingStatusFilter.all));
+      bloc.add(
+        const FetchMyBookingsEvent.select(BookingStatusFilter.all, force: true),
+      );
       await Future<void>.delayed(Duration.zero);
-      bloc.add(const FetchMyBookingsEvent.refresh(BookingStatusFilter.all));
+      bloc.add(
+        const FetchMyBookingsEvent.select(BookingStatusFilter.all, force: true),
+      );
       await Future<void>.delayed(Duration.zero);
 
       // The second is dropped rather than stacked: whichever answered last

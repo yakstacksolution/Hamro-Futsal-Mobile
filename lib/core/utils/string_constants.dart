@@ -199,6 +199,7 @@ final class StringConstants {
   static String get booking => _s.booking;
   static String get manualBooking => _s.manualBooking;
   static String get bookingTypeManual => _s.bookingTypeManual;
+  static String get bookingTypeRegular => _s.bookingTypeRegular;
   static String get bookingTypeOnline => _s.bookingTypeOnline;
   static String get bookingAlerts => _s.bookingAlerts;
   static String get bookingAndCancellationTerms =>
@@ -426,6 +427,7 @@ final class StringConstants {
   static String get createReusableBookingSlotsWithDaysAndTimes =>
       _s.createReusableBookingSlotsWithDaysAndTimes;
   static String get createShopPayload => _s.createShopPayload;
+  static String get createNewTeam => _s.createNewTeam;
   static String get createTeam => _s.createTeam;
   static String get customDatePrice => _s.customDatePrice;
   static String get customDatePrices => _s.customDatePrices;
@@ -542,6 +544,25 @@ final class StringConstants {
   static String get futsalBookingSimplified => _s.futsalBookingSimplified;
   static String get futsalBookings => _s.futsalBookings;
   static String get futsalClubName => _s.futsalClubName;
+  static String get venueType => _s.venueType;
+  static String get addBooking => _s.addBooking;
+  static String get venueBookings => _s.venueBookings;
+  static String get playerCourtOrBookingId => _s.playerCourtOrBookingId;
+  static String get venueCourtOrBookingId => _s.venueCourtOrBookingId;
+  static String get allSports => _s.allSports;
+  static String get needsYourConfirmation => _s.needsYourConfirmation;
+  static String get verifyPaymentBeforeConfirming =>
+      _s.verifyPaymentBeforeConfirming;
+  static String bookingsShown(int count) => _s.bookingsShown(count);
+  static String get allVenueTypes => _s.allVenueTypes;
+  static String get noBookingsForVenueType => _s.noBookingsForVenueType;
+  static String get selectVenueType => _s.selectVenueType;
+  static String get loadingVenueTypes => _s.loadingVenueTypes;
+  static String get couldNotLoadVenueTypes => _s.couldNotLoadVenueTypes;
+  static String get venueTypeLockedAfterApproval =>
+      _s.venueTypeLockedAfterApproval;
+  static String get chooseVenueTypeYouPrefer => _s.chooseVenueTypeYouPrefer;
+  static String get noVenueTypesAvailable => _s.noVenueTypesAvailable;
   static String get futsalGmailCom => _s.futsalGmailCom;
   static String get futsalInformation => _s.futsalInformation;
   static String get futsalName => _s.futsalName;
@@ -1868,8 +1889,6 @@ final class StringConstants {
   static String get liveSlotsDidNotLoad => _s.liveSlotsDidNotLoad;
   static String get bookingLower => _s.bookingLower;
   static String get bookingsLower => _s.bookingsLower;
-  static String get bookedLower => _s.bookedLower;
-  static String get freeLower => _s.freeLower;
   static String get valueLower => _s.valueLower;
   static String get dueLower => _s.dueLower;
   static String get paidLower => _s.paidLower;
@@ -1905,7 +1924,7 @@ final class StringConstants {
   static String get loadingCourtsSlots => _s.loadingCourtsSlots;
   static String courtsFreeSummary(int count, Object free) =>
       _s.courtsFreeSummary(count, free);
-  static String freeCount(Object count) => _s.freeCount(count);
+  static String get availableThisWeek => _s.availableThisWeek;
   static String slotsDuration(Object duration) => _s.slotsDuration(duration);
   static String showEarlier(int count) => _s.showEarlier(count);
   static String bookingTill(Object name, Object time) =>
@@ -1924,7 +1943,6 @@ final class StringConstants {
   static String closedSlotSemantics(String time) =>
       _s.closedSlotSemantics(time);
   static String pastSlotSemantics(String time) => _s.pastSlotSemantics(time);
-  static String percentBooked(int percent) => _s.percentBooked(percent);
   static String get there => _s.there;
   static String get previousDay => _s.previousDay;
   static String get nextDay => _s.nextDay;
@@ -2427,6 +2445,9 @@ final class StringConstants {
   static String get failedToLoadBookings => _s.failedToLoadBookings;
   static String get failedToLoadFutsalBookings => _s.failedToLoadFutsalBookings;
   static String get failedToLoadRecentBookings => _s.failedToLoadRecentBookings;
+  static String searchedLatestBookings(int count, int total) =>
+      _s.searchedLatestBookings(count, total);
+  static String get searchOlderBookings => _s.searchOlderBookings;
   static String get noMatchingBookings => _s.noMatchingBookings;
   static String get noBookingsYet => _s.noBookingsYet;
   static String get noFutsalBookingsYet => _s.noFutsalBookingsYet;
@@ -2454,7 +2475,7 @@ final class StringConstants {
   static String get monthShortNov => _s.monthShortNov;
   static String get monthShortDec => _s.monthShortDec;
   static String get editDateFilter => _s.editDateFilter;
-  static String get newestFirst => _s.newestFirst;
+  static String get nearestFirst => _s.nearestFirst;
   static String get oldestFirst => _s.oldestFirst;
   static String get everyBookingShownWhateverDate =>
       _s.everyBookingShownWhateverDate;
@@ -2498,22 +2519,16 @@ final class StringConstants {
       _s.couldNotReadCandidatesFromServer;
   static String get enterAmountLikeExample => _s.enterAmountLikeExample;
   static String get enterAmountGreaterThanZero => _s.enterAmountGreaterThanZero;
-  static String get manualBookingAndAdjustments =>
-      _s.manualBookingAndAdjustments;
+  static String get bookForCustomer => _s.bookForCustomer;
+  static String get bookForCustomerIntro => _s.bookForCustomerIntro;
   static String get noVenuesToBookYet => _s.noVenuesToBookYet;
   static String get noVenuesToBookYetMessage => _s.noVenuesToBookYetMessage;
-  static String get chooseWhereBookingWillBeCreated =>
-      _s.chooseWhereBookingWillBeCreated;
   static String get selectAVenueDot => _s.selectAVenueDot;
   static String get customerDetails => _s.customerDetails;
-  static String get walkInCustomerContactInfo => _s.walkInCustomerContactInfo;
   static String get enterCustomerPhoneNumber => _s.enterCustomerPhoneNumber;
   static String get bookingDetailsSentenceCase => _s.bookingDetailsSentenceCase;
-  static String get setInitialPaymentAndBookingStatus =>
-      _s.setInitialPaymentAndBookingStatus;
   static String get totalAmountNpr => _s.totalAmountNpr;
   static String get leaveBlankToUseSlotPrices => _s.leaveBlankToUseSlotPrices;
-  static String get enterBookingDetails => _s.enterBookingDetails;
   static String get nextSelectDateAndTimeSlot => _s.nextSelectDateAndTimeSlot;
   static String get noExistingCandidateFound => _s.noExistingCandidateFound;
   static String get continueToSlotSelection => _s.continueToSlotSelection;
@@ -2554,6 +2569,9 @@ final class StringConstants {
   static String get couldNotAddProductsTryAgain =>
       _s.couldNotAddProductsTryAgain;
   static String get couldNotLoadProducts => _s.couldNotLoadProducts;
+  static String get noProductsForBooking => _s.noProductsForBooking;
+  static String get addProductFirst => _s.addProductFirst;
+  static String get goToProducts => _s.goToProducts;
   static String get noProductsAvailable => _s.noProductsAvailable;
   static String get venueHasNoActiveProducts => _s.venueHasNoActiveProducts;
   static String get sellAddOnsForBooking => _s.sellAddOnsForBooking;
@@ -3102,6 +3120,12 @@ final class StringConstants {
   static String get method => _s.method;
   // Messages
   static String get couldNotDownloadChatMedia => _s.couldNotDownloadChatMedia;
+  static String tooManyRequestsTryAgainInMinutes(int minutes) =>
+      _s.tooManyRequestsTryAgainInMinutes(minutes);
+  static String get tooManyRequestsTryLater => _s.tooManyRequestsTryLater;
+  static String get tooManyCodesForThisEmail => _s.tooManyCodesForThisEmail;
+  static String tryAgainInTime(String time) => _s.tryAgainInTime(time);
+  static String resendCodeInTime(String time) => _s.resendCodeInTime(time);
   static String tooManyRequestsTryAgainIn(int seconds) =>
       _s.tooManyRequestsTryAgainIn(seconds);
   static String get parseTargetConversations => _s.parseTargetConversations;
@@ -3685,4 +3709,135 @@ final class StringConstants {
   static String get noPlanForVenueYet => _s.noPlanForVenueYet;
   static String get showLess => _s.showLess;
   static String showAllCount(int count) => _s.showAllCount(count);
+
+  // Opponent match
+  static String get howItWorks => _s.howItWorks;
+  static String get opponentHintOpen => _s.opponentHintOpen;
+  static String get opponentHintMine => _s.opponentHintMine;
+  static String get opponentHintAsked => _s.opponentHintAsked;
+  static String get opponentHintConfirmed => _s.opponentHintConfirmed;
+  static String get opponentHintTeams => _s.opponentHintTeams;
+  static String get joinAMatch => _s.joinAMatch;
+  static String get joinMatchStep1 => _s.joinMatchStep1;
+  static String get joinMatchStep2 => _s.joinMatchStep2;
+  static String get joinMatchStep3 => _s.joinMatchStep3;
+  static String get postYourOwnMatch => _s.postYourOwnMatch;
+  static String get postMatchStep1 => _s.postMatchStep1;
+  static String get postMatchStep2 => _s.postMatchStep2;
+  static String get postMatchStep3 => _s.postMatchStep3;
+  static String youPayOfTotal(String share, String total) =>
+      _s.youPayOfTotal(share, total);
+  static String loserPaysOfTotal(String amount, String total) =>
+      _s.loserPaysOfTotal(amount, total);
+  static String get finishAndPost => _s.finishAndPost;
+  static String get whereWillYouPlay => _s.whereWillYouPlay;
+  static String get useMyBooking => _s.useMyBooking;
+  static String get useMyBookingHint => _s.useMyBookingHint;
+  static String get bookedElsewhereHint => _s.bookedElsewhereHint;
+  static String get bookACourtNow => _s.bookACourtNow;
+  static String get bookACourtNowHint => _s.bookACourtNowHint;
+  static String get whoPaysForTheCourt => _s.whoPaysForTheCourt;
+  static String get splitEqually => _s.splitEqually;
+  static String get splitEquallyHint => _s.splitEquallyHint;
+  static String get chooseMyShare => _s.chooseMyShare;
+  static String get chooseMyShareHint => _s.chooseMyShareHint;
+  static String get loserPaysMore => _s.loserPaysMore;
+  static String get loserPaysMoreHint => _s.loserPaysMoreHint;
+  static String winAndYouPay(String amount) => _s.winAndYouPay(amount);
+  static String get payAtTheVenueNote => _s.payAtTheVenueNote;
+  static String get teamsThatWantToPlay => _s.teamsThatWantToPlay;
+  static String get chooseThisTeam => _s.chooseThisTeam;
+  static String get seeOpenMatches => _s.seeOpenMatches;
+
+  // Games people join one by one
+  static String get matchModeTeam => _s.matchModeTeam;
+  static String get matchModeIndividual => _s.matchModeIndividual;
+  static String get individualComingSoon => _s.individualComingSoon;
+  static String get individualComingSoonMessage =>
+      _s.individualComingSoonMessage;
+  static String get playWithTeam => _s.playWithTeam;
+  static String get soloYou => _s.soloYou;
+  static String get soloOpenGames => _s.soloOpenGames;
+  static String get soloMyGames => _s.soloMyGames;
+  static String get soloHostGame => _s.soloHostGame;
+  static String get soloPreviewNote => _s.soloPreviewNote;
+  static String soloJoinedOf(int joined, int total) =>
+      _s.soloJoinedOf(joined, total);
+  static String soloSpotsLeft(int count) => _s.soloSpotsLeft(count);
+  static String get soloFull => _s.soloFull;
+  static String get soloFreeToJoin => _s.soloFreeToJoin;
+  static String get soloAnyPosition => _s.soloAnyPosition;
+  static String soloLookingFor(String positions) =>
+      _s.soloLookingFor(positions);
+  static String get soloHosting => _s.soloHosting;
+  static String get soloJoined => _s.soloJoined;
+  static String get soloJoinGame => _s.soloJoinGame;
+  static String get soloGroupChat => _s.soloGroupChat;
+  static String get soloOpenGroupChat => _s.soloOpenGroupChat;
+  static String get soloChatNotReady => _s.soloChatNotReady;
+  static String get soloChatLocked => _s.soloChatLocked;
+  static String get soloChatJoined => _s.soloChatJoined;
+  static String get soloWhereDoYouPlay => _s.soloWhereDoYouPlay;
+  static String get soloYouPayAtVenue => _s.soloYouPayAtVenue;
+  static String get soloYouAreIn => _s.soloYouAreIn;
+  static String get soloGameDetails => _s.soloGameDetails;
+  static String get soloTheGame => _s.soloTheGame;
+  static String get soloHostedBy => _s.soloHostedBy;
+  static String get soloHost => _s.soloHost;
+  static String get soloPositionsNeeded => _s.soloPositionsNeeded;
+  static String get soloHostPays => _s.soloHostPays;
+  static String get soloFromTheHost => _s.soloFromTheHost;
+  static String get soloPlayers => _s.soloPlayers;
+  static String soloFriendsOfHost(int count) => _s.soloFriendsOfHost(count);
+  static String get soloLeaveGame => _s.soloLeaveGame;
+  static String get soloLeaveGameMessage => _s.soloLeaveGameMessage;
+  static String get soloCancelGame => _s.soloCancelGame;
+  static String get soloCancelGameMessage => _s.soloCancelGameMessage;
+  static String get soloGameNotAvailable => _s.soloGameNotAvailable;
+  static String get soloCouldNotLoad => _s.soloCouldNotLoad;
+  static String get soloNoOpenGames => _s.soloNoOpenGames;
+  static String get soloNoOpenGamesMessage => _s.soloNoOpenGamesMessage;
+  static String get soloNoGamesOfMine => _s.soloNoGamesOfMine;
+  static String get soloNoGamesOfMineMessage => _s.soloNoGamesOfMineMessage;
+  static String get soloSeeOpenGames => _s.soloSeeOpenGames;
+  static String get soloGameAndPlayers => _s.soloGameAndPlayers;
+  static String get soloPlayersNeeded => _s.soloPlayersNeeded;
+  static String soloPlayersNeededHint(int total, int have) =>
+      _s.soloPlayersNeededHint(total, have);
+  static String get soloWhichPositions => _s.soloWhichPositions;
+  static String get soloSkillLevel => _s.soloSkillLevel;
+  static String get soloWhoPays => _s.soloWhoPays;
+  static String get soloEveryonePays => _s.soloEveryonePays;
+  static String get soloIPay => _s.soloIPay;
+  static String get soloIPayHint => _s.soloIPayHint;
+  static String soloSpotsToFill(int count) => _s.soloSpotsToFill(count);
+  static String get soloNoteToPlayers => _s.soloNoteToPlayers;
+  static String get soloNoteHint => _s.soloNoteHint;
+  static String get soloPublishHint => _s.soloPublishHint;
+  static String get soloPostGame => _s.soloPostGame;
+  static String get soloPosted => _s.soloPosted;
+  static String get soloHowJoin1 => _s.soloHowJoin1;
+  static String get soloHowJoin2 => _s.soloHowJoin2;
+  static String get soloHowJoin3 => _s.soloHowJoin3;
+  static String get soloHowHost1 => _s.soloHowHost1;
+  static String get soloHowHost2 => _s.soloHowHost2;
+  static String get soloHowHost3 => _s.soloHowHost3;
+
+  // A share of a booking whose price is not known yet
+
+  // Vendor home
+  static String receivedOfTotal(String received, String total) =>
+      _s.receivedOfTotal(received, total);
+  static String get partial => _s.partial;
+  static String get paymentDue => _s.paymentDue;
+  static String freeOfTotal(int free, int total) => _s.freeOfTotal(free, total);
+  static String hourSlots(int count) => _s.hourSlots(count);
+  static String hoursLong(int count) => _s.hoursLong(count);
+  static String get slotEnded => _s.slotEnded;
+  static String get slotNow => _s.slotNow;
+  static String get slotNext => _s.slotNext;
+  static String get bookSlot => _s.bookSlot;
+  static String get showFewer => _s.showFewer;
+  static String get nothingHere => _s.nothingHere;
+  static String amountStillDue(String amount) => _s.amountStillDue(amount);
 }
